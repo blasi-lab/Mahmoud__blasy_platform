@@ -13,8 +13,8 @@ const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => `${Number(n || 0).toLocaleString("ar-EG")} ج.م`;
-const DASHBOARD = { teacher: "teacher.html", secretary: "secretary.html", student: "student.html" };
-const ROLE_LABEL = { teacher: "مدرس", secretary: "سكرتارية", student: "طالب" };
+const DASHBOARD = { teacher: "teacher.html", secretary: "secretary.html", student: "student.html", parent: "parent.html" };
+const ROLE_LABEL = { teacher: "مدرس", secretary: "سكرتارية", student: "طالب", parent: "ولي أمر" };
 const PENDING_GROUP_KEY = "blasy_pending_group";
 
 function toast(msg) { const el = $("#toast"); if (!el) return; el.textContent = msg; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 3200); }
@@ -131,6 +131,16 @@ async function initRegister() {
 }
 
 function initLogin() {
+  /* الباب الوحيد: أي حساب مسجل دخوله بيتحوّل لواجهته حسب دوره، من غير ما يعرف اللينك */
+  if (sb) {
+    const fromLink = /access_token|refresh_token/.test(location.hash || "");
+    const sendHome = async () => {
+      const { data } = await sb.auth.getSession();
+      if (data?.session) { await routeByRole(); return; }
+      if (fromLink) message("#login-message", "اللينك ده انتهت صلاحيته. سجّل دخولك بالبريد وكلمة المرور.");
+    };
+    if (fromLink) setTimeout(sendHome, 500); else sendHome();
+  }
   $("#login-form")?.addEventListener("submit", async e => {
     e.preventDefault();
     if (needConfig()) return;
@@ -288,6 +298,97 @@ function renderRoster(roster, old, sessionId, ctx) {
   });
 }
 
+/* ---------- لوحة ولي الأمر (عرض فقط) ---------- */
+let parentChildren = [];
+async function initParent() {
+  const ctx = await requireRole("parent");
+  if (!ctx) return;
+  commonDash(ctx);
+
+  const { data: links, error: linkError } = await sb.from("parent_students").select("student_id,relation").eq("parent_id", ctx.user.id);
+  if (linkError) { toast(friendlyError(linkError)); return; }
+  const ids = (links || []).map(x => x.student_id);
+  if (!ids.length) { renderParentEmpty(); return; }
+
+  const { data: kids, error: kidError } = await sb.from("profiles").select("id,name").in("id", ids);
+  if (kidError) { toast(friendlyError(kidError)); return; }
+  parentChildren = (links || []).map(l => {
+    const kid = (kids || []).find(k => k.id === l.student_id) || {};
+    return { id: l.student_id, name: kid.name || "طالب", relation: l.relation };
+  });
+
+  const picker = $("#parent-child");
+  if (parentChildren.length > 1 && picker) {
+    picker.innerHTML = parentChildren.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+    picker.onchange = () => renderParentChild(picker.value);
+    const box = $("#parent-child-picker"); if (box) box.hidden = false;
+  }
+  await renderParentChild(parentChildren[0].id);
+}
+
+function renderParentEmpty() {
+  $("#child-name").textContent = "—";
+  $("#child-group").textContent = "—";
+  $("#child-attendance-rate").textContent = "—";
+  $("#child-latest-grade").textContent = "—";
+  ["#child-sessions", "#child-payments-summary"].forEach(id => { const el = $(id); if (el) el.innerHTML = '<div class="empty-state">لسه مفيش طالب مرتبط بحسابك. كلّم السكرتارية تربطك بابنك.</div>'; });
+  ["#child-attendance", "#child-grades", "#child-payments"].forEach(id => { const el = $(id); if (el) el.innerHTML = '<div class="empty-state">مفيش بيانات للعرض لسه.</div>'; });
+}
+
+async function renderParentChild(childId) {
+  const child = parentChildren.find(c => c.id === childId) || {};
+  $("#child-name").textContent = child.name || "طالب";
+  $("#child-relation").textContent = child.relation || "ابنك / ابنتك";
+
+  const { data: enrolls } = await sb.from("enrollments").select("group_id,groups(id,name,schedule,price)").eq("student_id", childId);
+  const groups = (enrolls || []).map(x => x.groups).filter(Boolean);
+  const groupIds = groups.map(g => g.id);
+  $("#child-group").textContent = groups[0]?.name || "غير محددة";
+  $("#child-schedule").textContent = groups[0]?.schedule || "لسه مسجلش في مجموعة";
+
+  let sessions = [], attendance = [], grades = [], payments = [];
+  if (groupIds.length) {
+    const [sRes, aRes, gRes, pRes] = await Promise.all([
+      sb.from("sessions").select("id,date,topic").in("group_id", groupIds).gte("date", new Date().toISOString().slice(0, 10)).order("date"),
+      sb.from("attendance").select("status,session_id,sessions(date,topic)").eq("student_id", childId),
+      sb.from("grades").select("title,score,total,created_at").eq("student_id", childId).order("created_at", { ascending: false }),
+      sb.from("payments").select("amount,paid_at").eq("student_id", childId).order("paid_at", { ascending: false })
+    ]);
+    sessions = sRes.data || []; attendance = aRes.data || []; grades = gRes.data || []; payments = pRes.data || [];
+  }
+
+  const present = attendance.filter(x => x.status === "present").length;
+  const rate = $("#child-attendance-rate"); if (rate) rate.textContent = attendance.length ? `${Math.round(present / attendance.length * 100)}%` : "—";
+  const latest = $("#child-latest-grade"); if (latest) latest.textContent = grades[0] ? `${grades[0].score}/${grades[0].total}` : "—";
+  const latestLabel = $("#child-latest-grade-label"); if (latestLabel) latestLabel.textContent = grades[0]?.title || "مفيش درجات بعد";
+
+  const sHost = $("#child-sessions");
+  if (sHost) sHost.innerHTML = sessions.length ? sessions.map(s => `<div class="data-row"><div><b>${esc(s.topic || "حصة")}</b><small>${formatDate(s.date)}</small></div></div>`).join("") : '<div class="empty-state">مفيش حصص قادمة مسجلة.</div>';
+
+  const aHost = $("#child-attendance");
+  if (aHost) aHost.innerHTML = attendance.length ? table(["الحصة", "التاريخ", "الحالة"], attendance.map(a => [esc(a.sessions?.topic || "حصة"), formatDate(a.sessions?.date), attLabel(a.status)])) : '<div class="empty-state">مفيش حضور مسجل لسه.</div>';
+
+  const gHost = $("#child-grades");
+  if (gHost) gHost.innerHTML = grades.length ? table(["التقييم", "الدرجة", "التاريخ"], grades.map(g => [esc(g.title), `${g.score}/${g.total}`, formatDate(g.created_at)])) : '<div class="empty-state">مفيش درجات مسجلة لسه.</div>';
+
+  const monthKey = new Date().toISOString().slice(0, 7);
+  const monthlyFee = groups.reduce((a, g) => a + Number(g.price || 0), 0);
+  const paidThisMonth = payments.filter(p => String(p.paid_at || "").slice(0, 7) === monthKey).reduce((a, p) => a + Number(p.amount || 0), 0);
+  const due = Math.max(0, monthlyFee - paidThisMonth);
+  const sumHost = $("#child-payments-summary");
+  if (sumHost) sumHost.innerHTML = `
+    <div class="data-row"><div><b>الاشتراك الشهري</b><small>حسب المجموعة</small></div><strong>${money(monthlyFee)}</strong></div>
+    <div class="data-row"><div><b>المدفوع هذا الشهر</b><small>${new Date().toLocaleDateString("ar-EG", { month: "long", year: "numeric" })}</small></div><strong>${money(paidThisMonth)}</strong></div>
+    <div class="data-row"><div><b>${due > 0 ? "المتبقي" : "الحساب منتظم"}</b><small>${due > 0 ? "مطلوب سداده" : "شكراً لكم"}</small></div><strong>${due > 0 ? money(due) : "—"}</strong></div>`;
+
+  const pHost = $("#child-payments");
+  if (pHost) pHost.innerHTML = payments.length ? table(["المبلغ", "التاريخ"], payments.map(p => [money(p.amount), formatDate(p.paid_at)])) : '<div class="empty-state">مفيش مدفوعات مسجلة لسه.</div>';
+}
+
+function attLabel(status) {
+  return ({ present: "حاضر", absent: "غائب", late: "متأخر" })[status] || "—";
+}
+
 /* ---------- لوحة السكرتارية ---------- */
 let staffGroups = [], staffStudents = [], staffEnrollments = [], staffSessions = [];
 async function initSecretary() {
@@ -382,6 +483,45 @@ async function initSecretary() {
     toast("تم تسجيل الدفعة");
     setTimeout(() => location.reload(), 700);
   });
+
+  /* ---------- أولياء الأمور ---------- */
+  const [plRes, linkRes] = await Promise.all([
+    sb.from("profiles").select("id,name,email,phone").eq("role", "parent").order("name"),
+    sb.from("parent_students").select("id,parent_id,student_id,relation,created_at").order("created_at", { ascending: false })
+  ]);
+  const staffParents = plRes.data || [];
+  const parentLinks = linkRes.data || [];
+  if (plRes.error) toast(friendlyError(plRes.error));
+  if (linkRes.error) toast(friendlyError(linkRes.error));
+  fillSelect($("#parent-student"), staffStudents, "اختار الطالب", x => x.name || x.email);
+
+  const host = $("#staff-parents");
+  if (host) {
+    if (!parentLinks.length) host.innerHTML = '<div class="empty-state">مفيش أولياء أمور مربوطين لسه.</div>';
+    else {
+      host.innerHTML = table(["ولي الأمر", "الطالب", "القرابة", "تاريخ الربط", ""], parentLinks.map(l => {
+        const par = staffParents.find(x => x.id === l.parent_id) || {};
+        const st = staffStudents.find(x => x.id === l.student_id) || {};
+        return [esc(par.name || par.email || "—"), esc(st.name || "—"), esc(l.relation || "—"), formatDate(l.created_at), `<button class="btn btn-ghost btn-sm" data-unlink="${l.id}">فك الربط</button>`];
+      }));
+      $$("#staff-parents [data-unlink]").forEach(b => b.onclick = async () => {
+        const { error } = await sb.from("parent_students").delete().eq("id", b.dataset.unlink);
+        if (error) { toast(friendlyError(error)); return; }
+        toast("تم فك الربط");
+        setTimeout(() => location.reload(), 600);
+      });
+    }
+  }
+
+  $("#parent-link-form")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    const studentId = $("#parent-student").value, email = $("#parent-email").value.trim();
+    if (!studentId || !email) { toast("اختار الطالب واكتب بريد ولي الأمر"); return; }
+    const { error } = await sb.rpc("link_parent", { p_email: email, p_student_id: studentId, p_relation: $("#parent-relation").value.trim() || null });
+    if (error) { toast(friendlyError(error)); return; }
+    toast("تم ربط ولي الأمر بالطالب");
+    setTimeout(() => location.reload(), 700);
+  });
 }
 
 function renderStaffEnrollments(query) {
@@ -409,4 +549,5 @@ document.addEventListener("DOMContentLoaded", () => {
   if (page === "student") initStudent();
   if (page === "teacher") initTeacher();
   if (page === "secretary") initSecretary();
+  if (page === "parent") initParent();
 });
