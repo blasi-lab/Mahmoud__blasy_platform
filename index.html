@@ -49,8 +49,16 @@ body[data-page="home"] .brand-anim__copy h1 em::after {
   background:linear-gradient(90deg,transparent,rgba(241,217,166,.55) 16%,rgba(241,217,166,.55) 84%,transparent);
 }
 body[data-page="home"] .brand-anim__copy .hero-lead { max-width:520px; color:rgba(255,255,255,.76); font-size:15.5px; line-height:2.05; margin:0 0 28px; }
-body[data-page="home"] .brand-anim .hero-facts li { color:rgba(255,255,255,.82); }
-body[data-page="home"] .brand-anim .hero-facts svg { width:20px; height:20px; color:var(--gold-2,#F1D9A6); }
+body[data-page="home"] .brand-anim .hero-facts { gap:8px; margin:30px 0 0; }
+body[data-page="home"] .brand-anim .hero-facts li {
+  display:inline-flex; align-items:center; gap:6px;
+  height:22px; padding:0 9px; border-radius:999px;
+  font-size:10.5px; font-weight:800; letter-spacing:.02em;
+}
+body[data-page="home"] .brand-anim .hero-facts svg { width:13px; height:13px; flex:0 0 auto; }
+body[data-page="home"] .brand-anim .hero-facts li.fact-pill--task { background:#FBF3E2; color:#8A6220; }
+body[data-page="home"] .brand-anim .hero-facts li.fact-pill--att { background:#EDF3EC; color:#2F6B45; }
+body[data-page="home"] .brand-anim .hero-facts li.fact-pill--grade { background:#F1EEF7; color:#4A3F72; }
 body[data-page="home"] .brand-anim .btn-outline.btn-lg { background:transparent; border:1.5px solid rgba(241,217,166,.40); color:#fff; }
 body[data-page="home"] .brand-anim .btn-outline.btn-lg:hover { background:rgba(241,217,166,.10); border-color:rgba(241,217,166,.72); color:#fff; }
 .brand-anim__media { display:flex; justify-content:center; }
@@ -70,6 +78,46 @@ body[data-page="home"] .brand-anim .btn-outline.btn-lg:hover { background:rgba(2
   .brand-anim video { display:none; }
   .brand-anim__fallback { display:block; background-image:url("hero-poster.png"); }
 }
+
+/* ===== توحيد لغة التصميم مع لوحة التحكم ===== */
+body[data-page="home"]{
+  --hair:rgba(15,44,70,.10);
+  --r-card:18px; --r-ctl:11px;
+  --sh-1:0 1px 2px rgba(15,44,70,.05);
+  --sh-2:0 2px 4px rgba(15,44,70,.04),0 12px 28px -12px rgba(15,44,70,.16);
+  --sh-3:0 18px 40px -18px rgba(15,44,70,.28);
+  --ink-head:#0B2237; --gold-ink:#8A6220; --body-2:#6C7F90;
+}
+body[data-page="home"] .step-card,
+body[data-page="home"] .feature-card,
+body[data-page="home"] .group-card,
+body[data-page="home"] .gallery-card,
+body[data-page="home"] .stage-card,
+body[data-page="home"] .media-block{
+  border-radius:18px; border-color:rgba(15,44,70,.10);
+  box-shadow:0 2px 4px rgba(15,44,70,.04),0 12px 28px -12px rgba(15,44,70,.16);
+}
+body[data-page="home"] .step-card:hover,
+body[data-page="home"] .feature-card:hover,
+body[data-page="home"] .group-card:hover,
+body[data-page="home"] .gallery-card:hover,
+body[data-page="home"] .stage-card:hover{
+  box-shadow:0 18px 40px -18px rgba(15,44,70,.28);
+}
+body[data-page="home"] .cta-section{border-radius:18px;box-shadow:0 18px 40px -18px rgba(15,44,70,.28)}
+body[data-page="home"] .feature-icon{width:44px;height:44px;border-radius:13px}
+body[data-page="home"] .btn{border-radius:11px}
+body[data-page="home"] .btn-lg{border-radius:12px}
+body[data-page="home"] .section-heading h2,
+body[data-page="home"] .step-card h3,
+body[data-page="home"] .feature-card h3,
+body[data-page="home"] .group-card h3,
+body[data-page="home"] .stage-card h3{color:#0B2237;font-weight:800;letter-spacing:-.01em}
+body[data-page="home"] .eyebrow{color:#8A6220}
+body[data-page="home"] .feature-card p,
+body[data-page="home"] .group-card p,
+body[data-page="home"] .step-card p,
+body[data-page="home"] .stage-card p{color:#6C7F90;font-size:12.5px;line-height:1.75}
 </style>
 </head>
 <body data-page="home">
@@ -115,18 +163,9 @@ body[data-page="home"] .brand-anim .btn-outline.btn-lg:hover { background:rgba(2
           <a class="btn btn-outline btn-lg" href="#about">اكتشف المنصة</a>
         </div>
         <ul class="hero-facts">
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><circle cx="5" cy="6.5" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="5" cy="17.5" r="1.5"/></svg>
-            شرح منظم
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15.4 3.6H9A1.5 1.5 0 0 0 7.5 5.1v11.3"/><path d="M12 7.6h4.1l3.4 3.4v7.4a1.5 1.5 0 0 1-1.5 1.5h-6a1.5 1.5 0 0 1-1.5-1.5V9.1a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M15.9 7.7v3.5h3.5"/></svg>
-            ملازم وملفات
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 17.4l4.7-4.9 3.2 3 5.2-6.2"/><path d="M13.1 9.3h3.7v3.7"/><path d="M3.6 20.4h16.8"/></svg>
-            متابعة مستمرة
-          </li>
+          <li class="fact-pill fact-pill--task"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><circle cx="5" cy="6.5" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="5" cy="17.5" r="1.5"/></svg>شرح منظم</li>
+          <li class="fact-pill fact-pill--att"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15.4 3.6H9A1.5 1.5 0 0 0 7.5 5.1v11.3"/><path d="M12 7.6h4.1l3.4 3.4v7.4a1.5 1.5 0 0 1-1.5 1.5h-6a1.5 1.5 0 0 1-1.5-1.5V9.1a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M15.9 7.7v3.5h3.5"/></svg>ملازم وملفات</li>
+          <li class="fact-pill fact-pill--grade"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 17.4l4.7-4.9 3.2 3 5.2-6.2"/><path d="M13.1 9.3h3.7v3.7"/><path d="M3.6 20.4h16.8"/></svg>متابعة مستمرة</li>
         </ul>
       </div>
     </div>
