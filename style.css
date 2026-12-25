@@ -414,3 +414,49 @@ body.dashboard-page .prog-weak b{color:#4A3A12}
   body.dashboard-page .prog-score{grid-column:1/-1;order:3;font-size:11px}
   body.dashboard-page .prog-name{white-space:normal}
 }
+
+/* ==========================================================================
+   لغة الكارت + الشيبس: كل فكرة في كارت، ونوعها في شيبس صغير
+   (الماركب بييجي من app.js — الكلاسات هنا جاهزة له)
+   ========================================================================== */
+body.dashboard-page .pill--task{background:#FBF3E2;color:#8A6220}
+body.dashboard-page .pill--msg{background:#EAF1F6;color:#2C5470}
+body.dashboard-page .pill--att{background:#EDF3EC;color:#2F6B45}
+body.dashboard-page .pill--grade{background:#F1EEF7;color:#4A3F72}
+body.dashboard-page .pill--money{background:#FBEDEA;color:#8D3A30}
+body.dashboard-page .pill--muted{background:#F1F4F7;color:#6C7F90}
+
+body.dashboard-page .note-list{display:grid;gap:10px}
+body.dashboard-page .note-card{
+  display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;
+  background:#fff;border:1px solid var(--hair);border-radius:14px;padding:14px 15px;box-shadow:var(--sh-1);
+}
+body.dashboard-page .note-card .note-body{display:grid;gap:2px;min-width:0}
+body.dashboard-page .note-card .note-title{font-size:13px;font-weight:800;color:var(--navy-ink);line-height:1.5}
+body.dashboard-page .note-card .note-detail{font-size:12px;color:#6C7F90;line-height:1.7}
+body.dashboard-page .note-card .note-date{font-size:11px;color:#93A2AE;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.dashboard-page .note-card .pill{align-self:start;margin-top:2px}
+
+body.dashboard-page .today-card{
+  background:linear-gradient(170deg,#0B2237,#16344C);color:#fff;border-radius:18px;padding:20px;
+  box-shadow:0 24px 46px -30px rgba(11,34,55,.8);display:grid;gap:10px;
+}
+body.dashboard-page .today-card .pill--task{background:rgba(241,217,166,.16);color:#F1D9A6}
+body.dashboard-page .today-card h3{margin:0;font-size:clamp(16px,2.2vw,19px);font-weight:800;line-height:1.5;color:#fff}
+body.dashboard-page .today-card p{margin:0;font-size:12.5px;line-height:1.8;color:rgba(255,255,255,.72)}
+body.dashboard-page .today-card .btn{align-self:flex-start;margin-top:4px}
+body.dashboard-page .today-card .btn-gold{box-shadow:0 10px 22px -12px rgba(0,0,0,.7)}
+
+body.dashboard-page .index-card{
+  background:#fff;border:1px solid var(--hair);border-radius:18px;padding:18px 20px;box-shadow:var(--sh-2);
+  display:grid;grid-template-columns:auto 1fr;gap:8px 18px;align-items:center;
+}
+body.dashboard-page .index-card .index-num{font-size:clamp(28px,4vw,38px);font-weight:800;color:var(--navy-ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+body.dashboard-page .index-card .index-say{font-size:12.5px;line-height:1.8;color:#6C7F90}
+body.dashboard-page .index-card .index-bar{grid-column:1/-1;height:8px;border-radius:99px;background:#EDF1F5;overflow:hidden;margin-top:6px}
+body.dashboard-page .index-card .index-bar i{display:block;height:100%;width:calc(var(--p,0) * 1%);border-radius:99px;background:linear-gradient(90deg,#D8AD59,#E9C57F)}
+@media(max-width:600px){
+  body.dashboard-page .note-card{grid-template-columns:1fr auto;row-gap:6px}
+  body.dashboard-page .note-card .note-date{grid-column:1/-1;order:3}
+  body.dashboard-page .index-card{padding:16px}
+}
