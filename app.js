@@ -371,7 +371,12 @@ function initTabs() {
     $$(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${key}` || p.id.endsWith(`-tab-${key}`)));
   }));
 }
-function initModals() { $$("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").classList.remove("open")); }
+function initModals() {
+  $$("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").classList.remove("open"));
+  /* قفل بالضغط بره الكارت أو بزر Esc */
+  $$(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") $$(".modal.open").forEach(m => m.classList.remove("open")); });
+}
 $$("[data-logout]").forEach(b => b.addEventListener("click", async () => { if (sb) await sb.auth.signOut(); location.href = "index.html"; }));
 
 /* ---------- لوحة الطالب ---------- */
@@ -1206,10 +1211,20 @@ async function initShell() {
     try {
       const doc = frame.contentDocument;
       if (!doc) return;
+      /* على الموبايل الفريم بياخد ارتفاع الشاشة الفاضل بس. لو خدناه بطول المحتوى
+         كله، أي حاجة position:fixed جوه الواجهة (التابس السفلية، مودال بطاقة QR)
+         بتتثبت على صندوق الفريم مش على شاشة الموبايل، فتطلع بره الشاشة. */
+      if (window.innerWidth <= 700) {
+        const top = frame.getBoundingClientRect().top;
+        frame.style.height = Math.max(320, Math.round(window.innerHeight - top)) + "px";
+        return;
+      }
       const h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
       if (h > 200) frame.style.height = (h + 8) + "px";
     } catch (e) { /* بنسيب الارتفاع الافتراضي */ }
   }
+  window.addEventListener("resize", () => Object.values(frames).forEach(f => sizeFrame(f.frame)));
+  window.addEventListener("orientationchange", () => setTimeout(() => Object.values(frames).forEach(f => sizeFrame(f.frame)), 250));
   function show(role) {
     const t = tabs.find(x => x.role === role) || tabs[0];
     if (!frames[t.role]) {
