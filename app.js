@@ -244,11 +244,13 @@ async function initStaff(p, role) {
   const dashName = $("#dash-name"); if (dashName) dashName.textContent = ctx.profile.name || ctx.user.email;
   initTabs(); initModals();
 
-  const S = { groups: [], people: [], students: [], enrollments: [], sessions: [], grades: [], payments: [], links: [], parents: [], targets: [], stats: [], shifts: [], editingGroup: null, editingGrade: null, editingStudent: null, qrStudent: null };
+  const S = { groups: [], people: [], students: [], enrollments: [], sessions: [], grades: [], payments: [], links: [], parents: [], targets: [], stats: [], shifts: [], settings: [], audit: [], editingGroup: null, editingGrade: null, editingStudent: null, qrStudent: null };
   const el = id => $("#" + p + "-" + id);
   const say = (id, text, bad) => { const e = el(id); if (e) { e.textContent = text || ""; e.style.color = bad ? "#a33" : "#1d6b58"; } };
   const opt = (rows, label, placeholder) => '<option value="">' + esc(placeholder || "اختار") + '</option>' + rows.map(r => `<option value="${r.id}">${esc(label(r))}</option>`).join("");
   const today = () => new Date().toISOString().slice(0, 10);
+  const inline = (tbl, id, field, value, type, pk) => `<input class="inline-edit" data-tbl="${tbl}" data-id="${esc(String(id ?? ""))}" data-field="${field}" data-pk="${pk || "id"}" type="${type || "text"}" value="${esc(value ?? "")}">`;
+  const pick = (attr, rows, current, label) => `<select data-${attr}>` + rows.map(r => `<option value="${r.id}" ${r.id === current ? "selected" : ""}>${esc(label(r))}</option>`).join("") + '</select>';
 
   async function loadAll() {
     const [g, pe, e, s, gr, pay, lnk] = await Promise.all([
@@ -284,9 +286,11 @@ async function initStaff(p, role) {
     if (!rows.length) { host.innerHTML = '<div class="empty-state">مفيش طلاب مسجلين لسه. ضيف طالب من فوق بالبريد اللي سجل بيه.</div>'; return; }
     host.innerHTML = table(["الطالب", "الموبايل", "المجموعة", "الكود", ""], rows.map(e => {
       const st = studentOf(e.student_id);
-      return [esc(st.name || "—"), esc(st.phone || "—"), esc(groupName(e.group_id)), `<code>${esc(st.qr_code || "—")}</code>`,
-        `<button class="btn btn-ghost btn-sm" data-qr="${e.student_id}">بطاقة QR</button><button class="btn btn-ghost btn-sm" data-edit-student="${e.student_id}">تعديل</button><button class="btn btn-ghost btn-sm" data-drop="${e.id}">إزالة</button>`];
+      return [inline("profiles", st.id, "name", st.name), inline("profiles", st.id, "phone", st.phone),
+        pick("enr", S.groups, e.group_id, g => g.name), `<code>${esc(st.qr_code || "—")}</code>`,
+        `<button class="btn btn-ghost btn-sm" data-qr="${e.student_id}">بطاقة QR</button><button class="btn btn-ghost btn-sm" data-drop="${e.id}">إزالة</button>`];
     }));
+    $$("#" + p + "-students select[data-enr]").forEach((sel, i) => sel.dataset.enr = rows[i].id);
   }
   el("student-search")?.addEventListener("input", ev => renderStudents(ev.target.value.trim()));
 
@@ -318,9 +322,10 @@ async function initStaff(p, role) {
     const host = el("groups"); if (!host) return;
     if (!S.groups.length) { host.innerHTML = '<div class="empty-state">مفيش مجموعات لسه.</div>'; return; }
     host.innerHTML = table(["المجموعة", "المرحلة", "السعر", "المواعيد", "الطلاب", ""], S.groups.map(g => [
-      esc(g.name), esc(g.grade || "—"), money(g.price), esc(g.schedule || "—"),
+      inline("groups", g.id, "name", g.name), inline("groups", g.id, "grade", g.grade),
+      inline("groups", g.id, "price", g.price, "number"), inline("groups", g.id, "schedule", g.schedule),
       S.enrollments.filter(e => e.group_id === g.id).length,
-      `<button class="btn btn-ghost btn-sm" data-edit-group="${g.id}">تعديل</button><button class="btn btn-ghost btn-sm" data-del-group="${g.id}">حذف</button>`
+      `<button class="btn btn-ghost btn-sm" data-del-group="${g.id}">حذف</button>`
     ]));
   }
 
@@ -461,8 +466,9 @@ async function initStaff(p, role) {
     const host = el("grades"); if (!host) return;
     if (!S.grades.length) { host.innerHTML = '<div class="empty-state">مفيش درجات مسجلة لسه.</div>'; return; }
     host.innerHTML = table(["الطالب", "المجموعة", "التقييم", "الدرجة", "التاريخ", ""], S.grades.map(g => [
-      esc(studentOf(g.student_id).name || "—"), esc(groupName(g.group_id)), esc(g.title), `${g.score}/${g.total}`, formatDate(g.created_at),
-      `<button class="btn btn-ghost btn-sm" data-edit-grade="${g.id}">تعديل</button><button class="btn btn-ghost btn-sm" data-del-grade="${g.id}">حذف</button>`
+      esc(studentOf(g.student_id).name || "—"), esc(groupName(g.group_id)), inline("grades", g.id, "title", g.title),
+      inline("grades", g.id, "score", g.score, "number") + " / " + inline("grades", g.id, "total", g.total, "number"),
+      formatDate(g.created_at), `<button class="btn btn-ghost btn-sm" data-del-grade="${g.id}">حذف</button>`
     ]));
   }
   el("grade-cancel")?.addEventListener("click", () => {
@@ -487,10 +493,10 @@ async function initStaff(p, role) {
     const host = el("payments"); if (!host) return;
     if (!S.payments.length) { host.innerHTML = '<div class="empty-state">مفيش مدفوعات مسجلة لسه.</div>'; return; }
     host.innerHTML = table(["الطالب", "المجموعة", "المبلغ", "الحالة", "التاريخ", ""], S.payments.map(x => [
-      esc(studentOf(x.student_id).name || "—"), esc(groupName(x.group_id)), money(x.amount),
-      x.status === "paid" ? '<span class="pill ok">مدفوعة</span>' : '<span class="pill due">غير مدفوعة</span>',
+      esc(studentOf(x.student_id).name || "—"), esc(groupName(x.group_id)), inline("payments", x.id, "amount", x.amount, "number"),
+      `<select data-pay="${x.id}"><option value="paid" ${x.status === "paid" ? "selected" : ""}>مدفوعة</option><option value="unpaid" ${x.status === "unpaid" ? "selected" : ""}>غير مدفوعة</option></select>`,
       x.paid_at ? formatDate(x.paid_at) : "—",
-      `<button class="btn btn-ghost btn-sm" data-toggle-pay="${x.id}">${x.status === "paid" ? "تحديد كغير مدفوعة" : "تحديد كمدفوعة"}</button><button class="btn btn-ghost btn-sm" data-del-pay="${x.id}">حذف</button>`
+      `<button class="btn btn-ghost btn-sm" data-del-pay="${x.id}">حذف</button>`
     ]));
   }
   el("payment-form")?.addEventListener("submit", async ev => {
@@ -537,8 +543,9 @@ async function initStaff(p, role) {
     if (!S.shifts.length) { host.innerHTML = '<div class="empty-state">مفيش تسجيل حضور للسكرتارية لسه.</div>'; return; }
     host.innerHTML = table(["السكرتير", "اليوم", "الحضور", "الانصراف", "المدة"], S.shifts.slice(0, 60).map(x => {
       const who = S.people.find(y => y.id === x.profile_id) || {};
-      return [esc(who.name || "—"), formatDate(x.work_date), x.check_in ? new Date(x.check_in).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : "—",
-        x.check_out ? new Date(x.check_out).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : "—",
+      const hhmm = v => v ? new Date(v).toTimeString().slice(0, 5) : "";
+      const tcell = (field, v) => `<input type="time" data-shift="${x.id}" data-field="${field}" data-day="${String(x.work_date).slice(0, 10)}" value="${hhmm(v)}">`;
+      return [esc(who.name || "—"), formatDate(x.work_date), tcell("check_in", x.check_in), tcell("check_out", x.check_out),
         x.check_in && x.check_out ? `${Math.round((new Date(x.check_out) - new Date(x.check_in)) / 60000)} دقيقة` : "—"];
     }));
   }
@@ -555,6 +562,25 @@ async function initStaff(p, role) {
     if (error) { toast(friendlyError(error)); return; }
     toast("تم حفظ التارجت"); await refresh();
   });
+
+  /* ---------- الإعدادات والسجل (المدرس) ---------- */
+  function renderSettings() {
+    const host = el("settings"); if (!host) return;
+    const labels = { stages: "المراحل (مفصولة بـ |)", currency: "العملة", brand: "اسم المنصة", tagline: "الجملة التعريفية" };
+    host.innerHTML = table(["الإعداد", "القيمة"], S.settings.map(x => [
+      esc(labels[x.key] || x.key), inline("settings", x.key, "value", x.value, "text", "key")
+    ]));
+  }
+  function renderLog() {
+    const host = el("log"); if (!host) return;
+    if (!S.audit.length) { host.innerHTML = '<div class="empty-state">مفيش تغييرات مسجلة لسه.</div>'; return; }
+    const names = { groups: "مجموعة", profiles: "حساب", enrollments: "تسجيل", sessions: "حصة", attendance: "حضور", grades: "درجة", payments: "دفعة", staff_shifts: "حضور سكرتير", staff_targets: "تارجت", settings: "إعداد" };
+    const acts = { INSERT: "إضافة", UPDATE: "تعديل", DELETE: "حذف" };
+    host.innerHTML = table(["الوقت", "مين", "إيه", "العملية"], S.audit.slice(0, 60).map(a => [
+      new Date(a.changed_at).toLocaleString("ar-EG"), esc(a.changed_by_email || "—"),
+      esc(names[a.table_name] || a.table_name), esc(acts[a.action] || a.action)
+    ]));
+  }
 
   /* ---------- أولياء الأمور (السكرتارية) ---------- */
   function renderParents() {
@@ -703,6 +729,36 @@ async function initStaff(p, role) {
       }
     });
     document.addEventListener("change", async ev => {
+      const inp = ev.target.closest("input.inline-edit");
+      if (inp) {
+        const raw = inp.value;
+        const value = inp.type === "number" ? (raw === "" ? null : Number(raw)) : (raw.trim() === "" ? null : raw.trim());
+        const { error } = await sb.from(inp.dataset.tbl).update({ [inp.dataset.field]: value }).eq(inp.dataset.pk || "id", inp.dataset.id);
+        toast(error ? friendlyError(error) : "تم الحفظ");
+        if (error) return;
+        return refresh();
+      }
+      const enr = ev.target.closest("select[data-enr]");
+      if (enr) {
+        const { error } = await sb.from("enrollments").update({ group_id: enr.value }).eq("id", enr.dataset.enr);
+        toast(error ? friendlyError(error) : "تم نقل الطالب للمجموعة الجديدة");
+        return refresh();
+      }
+      const pay = ev.target.closest("select[data-pay]");
+      if (pay) {
+        const status = pay.value;
+        const { error } = await sb.from("payments").update({ status, paid_at: status === "paid" ? today() : null }).eq("id", pay.dataset.pay);
+        toast(error ? friendlyError(error) : "تم تحديث حالة الدفعة");
+        return refresh();
+      }
+      const sh = ev.target.closest("input[data-shift]");
+      if (sh) {
+        const id = sh.dataset.shift, field = sh.dataset.field, day = sh.dataset.day;
+        const value = sh.value ? new Date(day + "T" + sh.value).toISOString() : null;
+        const { error } = await sb.from("staff_shifts").update({ [field]: value }).eq("id", id);
+        toast(error ? friendlyError(error) : "تم تصحيح وقت السكرتير");
+        return refresh();
+      }
       const sel = ev.target.closest("select[data-role-for]"); if (!sel) return;
       const person = S.people.find(x => x.id === sel.dataset.roleFor) || {};
       const { error } = await sb.rpc("set_user_role", { p_email: person.email, p_role: sel.value });
@@ -717,7 +773,7 @@ async function initStaff(p, role) {
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
     renderGroups(); renderGrades(); renderPayments();
     if (p === "t") {
-      renderAccounts(); renderStaffStats(); renderShifts();
+      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
     } else { renderParents(); renderMyShift(); }
     const tm = el("today-date"); if (tm) tm.textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
@@ -731,6 +787,11 @@ async function initStaff(p, role) {
         sb.from("staff_targets").select("*")
       ]);
       S.shifts = sh.data || []; S.stats = Array.isArray(st.data) ? st.data : []; S.targets = tg.data || [];
+      const [setRes, auRes] = await Promise.all([
+        sb.from("settings").select("key,value").order("key"),
+        sb.from("audit_log").select("table_name,action,changed_by_email,changed_at,row_id").order("changed_at", { ascending: false }).limit(80)
+      ]);
+      S.settings = setRes.data || []; S.audit = auRes.data || [];
     } else {
       const [sh, st, tg] = await Promise.all([
         sb.from("staff_shifts").select("*").eq("profile_id", ctx.user.id).order("work_date", { ascending: false }).limit(60),
@@ -744,7 +805,7 @@ async function initStaff(p, role) {
   bindTableEvents();
   await refresh();
   await loadStaffExtra();
-  if (p === "t") { renderStaffStats(); renderShifts(); } else { renderMyShift(); }
+  if (p === "t") { renderStaffStats(); renderShifts(); renderSettings(); renderLog(); } else { renderMyShift(); }
   const d = el("sess-date"); if (d && !d.value) d.value = today();
 }
 
