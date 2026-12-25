@@ -525,7 +525,7 @@ async function initStaff(p, role) {
       esc(x.name || "—"), esc(x.email || "—"),
       x.role === "teacher" ? '<span class="pill ok">مدرس</span>'
         : `<select data-role-for="${x.id}"><option value="student" ${x.role === "student" ? "selected" : ""}>طالب</option><option value="secretary" ${x.role === "secretary" ? "selected" : ""}>سكرتارية</option><option value="parent" ${x.role === "parent" ? "selected" : ""}>ولي أمر</option></select>`,
-      x.role === "teacher" ? "—" : `<button class="btn btn-ghost btn-sm" data-del-user="${x.id}">حذف الحساب</button>`
+      x.role === "teacher" ? "—" : `<button class="btn btn-ghost btn-sm" data-pass-user="${x.id}">كلمة المرور</button><button class="btn btn-ghost btn-sm" data-del-user="${x.id}">حذف الحساب</button>`
     ]));
   }
 
@@ -560,6 +560,17 @@ async function initStaff(p, role) {
     }));
   }
   const currentMonth = () => new Date().toISOString().slice(0, 7);
+
+  el("staff-create")?.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const name = el("new-name").value.trim(), email = el("new-email").value.trim(), pass = el("new-pass").value;
+    if (pass.length < 6) { toast("كلمة المرور لازم 6 حروف على الأقل"); return; }
+    const { error } = await sb.rpc("create_staff", { p_name: name, p_email: email, p_password: pass, p_role: "secretary" });
+    if (error) { toast(friendlyError(error)); return; }
+    el("new-name").value = ""; el("new-email").value = ""; el("new-pass").value = "";
+    toast("تم إنشاء حساب السكرتير. اديله البريد وكلمة المرور وهو يدخل من صفحة الدخول.");
+    await refresh();
+  });
 
   el("target-form")?.addEventListener("submit", async ev => {
     ev.preventDefault();
@@ -730,6 +741,14 @@ async function initStaff(p, role) {
         const { error } = await sb.from("parent_students").delete().eq("id", t.dataset.unlink);
         toast(error ? friendlyError(error) : "تم فك الربط");
         return refresh();
+      }
+      if (t.dataset.passUser) {
+        const person = S.people.find(x => x.id === t.dataset.passUser) || {};
+        const np = prompt("كلمة مرور جديدة لـ " + (person.name || person.email) + " (6 حروف على الأقل)");
+        if (!np) return;
+        const { error } = await sb.rpc("reset_user_password", { p_email: person.email, p_password: np });
+        toast(error ? friendlyError(error) : "تم تغيير كلمة المرور");
+        return;
       }
       if (t.dataset.delUser) {
         if (!confirm("حذف الحساب نهائي؟")) return;
