@@ -679,7 +679,6 @@ async function initStaff(p, role) {
   /* ---------- صفحة الموقع ---------- */
   function renderSite() {
     const host = el("site"); if (!host) return;
-    if (!S.site.length) { host.innerHTML = '<div class="empty-state">مفيش محتوى محفوظ لسه.</div>'; return; }
     const byKey = new Map(S.site.map(r => [r.key, r.value]));
     host.innerHTML = table(["العنصر", "القيمة (فاضي = النص الأصلي في الصفحة)", ""], SITE_KEYS.map(def => {
       const v = byKey.get(def.k) || "";
