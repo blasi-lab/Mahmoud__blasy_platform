@@ -850,3 +850,6 @@ body.dashboard-page .next-body small{display:block;font-size:11px;font-weight:60
 .site-quick-form textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(198,160,74,.18)}
 .site-quick-form small{font-weight:400;color:var(--muted);font-size:.78rem}
 @media (max-width:430px){.site-quick-form textarea{font-size:16px}}
+
+/* ---------- شارة المجموعة اتملت ---------- */
+.seats-full{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;background:#fdecea;color:#a3271b;font-size:.72rem;font-weight:700;white-space:nowrap}

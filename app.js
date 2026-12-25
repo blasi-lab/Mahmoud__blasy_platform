@@ -43,11 +43,20 @@ function fmtTime(t) {
   h = h % 12; if (h === 0) h = 12;
   return `${h}:${mm} ${ap}`;
 }
+/* الحصة بتعدي بعد ميعادها: التاريخ لوحده مش كفاية (حصة 6:00 م مش "جاية" 7:26 م) */
+function sessionStart(s) {
+  const d = String((s && s.date) || "").slice(0, 10);
+  if (!d) return null;
+  const t = s.start_time ? String(s.start_time).slice(0, 5) : "23:59";
+  const dt = new Date(d + "T" + t + ":00");
+  return isNaN(dt.getTime()) ? null : dt;
+}
+function isUpcoming(s) { const dt = sessionStart(s); return !!dt && dt.getTime() >= Date.now(); }
 /* كارت الحصص القادمة: أقرب 4 حصص على كل المجموعات */
 function nextSessionsHTML(sessions, nameOf, today) {
   const rows = (sessions || [])
-    .filter(s => s && s.date && s.date >= today)
-    .sort((a, b) => (a.date + (a.start_time || "")).localeCompare(b.date + (b.start_time || "")))
+    .filter(s => isUpcoming(s))
+    .sort((a, b) => (sessionStart(a)?.getTime() || 0) - (sessionStart(b)?.getTime() || 0))
     .slice(0, 4);
   const head = '<div class="panel-heading"><div><span class="eyebrow">الجدول</span><h2>الحصص القادمة</h2></div></div>';
   if (!rows.length) {
@@ -408,7 +417,7 @@ async function initStudent() {
       sb.from("grades").select("*").eq("student_id", uid).order("created_at", { ascending: false }).limit(10),
       sb.from("attendance").select("status,session_id").eq("student_id", uid)
     ]);
-    sessions = s.data || []; materials = m.data || []; grades = g.data || []; attendance = a.data || [];
+    sessions = (s.data || []).filter(isUpcoming); materials = m.data || []; grades = g.data || []; attendance = a.data || [];
   }
 
   const present = attendance.filter(x => x.status === "present").length;
@@ -438,6 +447,39 @@ async function initStudent() {
     sessionsHost.innerHTML = sessions.length
       ? sessions.map(s => '<article class="row-card"><span class="pill pill--task">حصة</span><div class="rc-body"><span class="rc-title">' + esc(s.topic || "حصة") + '</span><span class="rc-meta">' + esc(formatDate(s.date)) + (s.start_time ? " · " + esc(fmtTime(s.start_time)) : "") + ' · ' + esc(group?.name || "مجموعتك") + '</span></div></article>').join("")
       : emptyCard("مفيش حصص جاية", "أول ما تتحجز حصة لمجموعتك هتلاقيها هنا بموعدها وموضوعها.");
+  }
+
+  /* الحساب: المطلوب والاستحقاق وسجل المدفوعات - نفس منطق شاشة ولي الأمر */
+  const moneyHost = $("#student-money"), payHost = $("#student-payments");
+  if (moneyHost || payHost) {
+    const [balRes, payRes, setRes] = await Promise.all([
+      sb.from("student_balances").select("*").eq("student_id", uid),
+      sb.from("payments").select("amount,paid_at,status").eq("student_id", uid).order("paid_at", { ascending: false }),
+      sb.from("settings").select("value").eq("key", "currency").maybeSingle()
+    ]);
+    const cur = (setRes.data && setRes.data.value) || "";
+    /* المبلغ دايمًا موجب بأرقام لاتينية؛ الاتجاه هو اللي بيقول الإشارة */
+    const cash = n => Math.abs(Number(n) || 0).toLocaleString("en-US") + (cur ? " " + esc(cur) : "");
+    const balances = balRes.data || [];
+    const pays = payRes.data || [];
+    const due = balances.reduce((a, r) => a + (Number(r.due_total) || 0), 0);
+    const paid = balances.reduce((a, r) => a + (Number(r.paid_total) || 0), 0);
+    const bal = balances.reduce((a, r) => a + (Number(r.balance) || 0), 0);
+    const monthly = balances.reduce((a, r) => a + (Number(r.price) || 0), 0);
+    const nextDue = balances.map(r => r.due_date).filter(Boolean).sort()[0] || null;
+    if (moneyHost) {
+      moneyHost.innerHTML = balances.length
+        ? '<div class="data-row"><div><b>المطلوب</b><small>' + (bal > 0 ? "متأخرات عليك" : bal < 0 ? "دفعت مقدماً" : "حسابك مظبوط") + '</small></div><strong class="' + (bal > 0 ? "bal bal-due" : bal < 0 ? "bal bal-ahead" : "bal bal-ok") + '">' + (bal > 0 ? cash(bal) : bal < 0 ? cash(bal) : "—") + '</strong></div>'
+          + (nextDue ? '<div class="data-row"><div><b>الاستحقاق</b><small>معاد السداد الجاي</small></div><strong>' + esc(formatDate(nextDue)) + '</strong></div>' : '')
+          + '<div class="data-row"><div><b>الاشتراك الشهري</b><small>حسب مجموعتك</small></div><strong>' + cash(monthly) + '</strong></div>'
+          + '<div class="data-row"><div><b>إجمالي المدفوع</b><small>من إجمالي ' + cash(due) + '</small></div><strong>' + cash(paid) + '</strong></div>'
+        : emptyCard("حسابك مش مسجل لسه", "أول ما تتسجل في مجموعة ويتسجل حسابها، هتلاقي المطلوب والاستحقاق هنا.");
+    }
+    if (payHost) {
+      payHost.innerHTML = pays.length
+        ? table(["المبلغ", "التاريخ", "الحالة"], pays.map(x => [cash(x.amount), x.paid_at ? formatDate(x.paid_at) : "—", x.status === "paid" ? "مدفوعة" : "غير مدفوعة"]))
+        : "";
+    }
   }
 
   /* الملفات */
@@ -623,7 +665,7 @@ async function initStaff(p, role) {
 
   async function loadAll() {
     const [g, pe, e, s, gr, pay, lnk, gs, bal] = await Promise.all([
-      sb.from("groups").select("id,name,grade,price,schedule,created_at").order("created_at", { ascending: false }),
+      sb.from("groups").select("id,name,grade,price,schedule,capacity,created_at").order("created_at", { ascending: false }),
       sb.from("profiles").select("id,name,email,phone,role,qr_code").order("name"),
       sb.from("enrollments").select("id,student_id,group_id,created_at").order("created_at", { ascending: false }).limit(1000),
       sb.from("sessions").select("*").order("date", { ascending: false }).limit(500),
@@ -672,7 +714,7 @@ async function initStaff(p, role) {
       }
       return [inline("profiles", st.id, "name", st.name), inline("profiles", st.id, "phone", st.phone),
         pick("enr", S.groups, e.group_id, g => g.name), balCell, `<code>${esc(st.qr_code || "—")}</code>`,
-        `<button class="btn btn-ghost btn-sm" data-qr="${e.student_id}">بطاقة QR</button><button class="btn btn-ghost btn-sm" data-drop="${e.id}">إزالة</button>`];
+        `<button class="btn btn-ghost btn-sm" data-qr="${e.student_id}">بطاقة QR</button><button class="btn btn-ghost btn-sm" data-link-parent="${e.student_id}">ولي أمر</button><button class="btn btn-ghost btn-sm" data-drop="${e.id}">إزالة</button>`];
     }));
     $$("#" + p + "-students select[data-enr]").forEach((sel, i) => sel.dataset.enr = rows[i].id);
   }
@@ -680,14 +722,31 @@ async function initStaff(p, role) {
 
   el("student-add")?.addEventListener("submit", async ev => {
     ev.preventDefault();
-    const email = el("student-email").value.trim().toLowerCase(), gid = el("student-group").value;
-    const st = S.people.find(x => (x.email || "").toLowerCase() === email);
-    if (!st) { toast("مفيش حساب بالبريد ده. خلّي الطالب يعمل حساب من صفحة التسجيل الأول."); return; }
-    if (st.role !== "student") { toast("الحساب ده مش طالب. غيّر دوره من تاب الحسابات الأول."); return; }
-    if (S.enrollments.some(e => e.student_id === st.id && e.group_id === gid)) { toast("الطالب مسجل في المجموعة دي بالفعل."); return; }
-    const { error } = await sb.from("enrollments").insert({ student_id: st.id, group_id: gid, registered_by: ctx.user.id });
+    const nameEl = el("student-name"), phoneEl = el("student-phone"), emailEl = el("student-email");
+    const name = nameEl ? nameEl.value.trim() : "";
+    const phone = phoneEl ? phoneEl.value.trim() : "";
+    const email = emailEl ? emailEl.value.trim().toLowerCase() : "";
+    const gid = el("student-group").value;
+    if (!gid) { toast("اختار المجموعة الأول"); return; }
+    /* لو اتكتب بريد: بنلاقي الحساب القديم ونضمه للمجموعة */
+    if (email) {
+      const st = S.people.find(x => (x.email || "").toLowerCase() === email);
+      if (!st) { toast("مفيش حساب بالبريد ده. سيب البريد فاضي وهنعمل حساب جديد بالاسم والموبايل."); return; }
+      if (st.role !== "student") { toast("الحساب ده مش طالب. غيّر دوره من تاب الحسابات الأول."); return; }
+      if (S.enrollments.some(e => e.student_id === st.id && e.group_id === gid)) { toast("الطالب مسجل في المجموعة دي بالفعل."); return; }
+      const { error } = await sb.from("enrollments").insert({ student_id: st.id, group_id: gid, registered_by: ctx.user.id });
+      if (error) { toast(friendlyError(error)); return; }
+      toast("تمت إضافة الطالب للمجموعة");
+      return refresh();
+    }
+    /* من غير بريد: حساب جديد بالاسم والموبايل، والدخول يتظبط بعدين بكلمة مرور */
+    if (!name) { toast("اكتب اسم الطالب"); return; }
+    if (!phone) { toast("اكتب موبايل الطالب عشان يوصله تذكير الواتساب"); return; }
+    const { data, error } = await sb.rpc("create_student", { p_name: name, p_phone: phone, p_group_id: gid });
     if (error) { toast(friendlyError(error)); return; }
-    toast("تمت إضافة الطالب للمجموعة");
+    if (nameEl) nameEl.value = ""; if (phoneEl) phoneEl.value = "";
+    const created = Array.isArray(data) ? data[0] : data;
+    toast("تمت إضافة " + (created?.name || name) + " للمجموعة");
     await refresh();
   });
 
@@ -705,17 +764,21 @@ async function initStaff(p, role) {
   function renderGroups() {
     const host = el("groups"); if (!host) return;
     if (!S.groups.length) { host.innerHTML = '<div class="empty-state">مفيش مجموعات لسه.</div>'; return; }
-    host.innerHTML = table(["المجموعة", "المرحلة", "السعر", "المواعيد", "الطلاب", ""], S.groups.map(g => [
-      inline("groups", g.id, "name", g.name), inline("groups", g.id, "grade", g.grade),
-      inline("groups", g.id, "price", g.price, "number"), inline("groups", g.id, "schedule", g.schedule),
-      S.enrollments.filter(e => e.group_id === g.id).length,
-      `<button class="btn btn-ghost btn-sm" data-del-group="${g.id}">حذف</button>`
-    ]));
+    host.innerHTML = table(["المجموعة", "المرحلة", "السعر", "المواعيد", "الطلاب", ""], S.groups.map(g => {
+      const st = S.gstats.find(x => x.group_id === g.id) || null;
+      const used = st ? Number(st.students) || 0 : S.enrollments.filter(e => e.group_id === g.id).length;
+      const cap = st && st.capacity != null ? Number(st.capacity) : (g.capacity != null ? Number(g.capacity) : null);
+      const seats = cap ? `${used} من ${cap}` + (used >= cap ? ' <span class="seats-full">المجموعة اتملت</span>' : '') : String(used);
+      return [inline("groups", g.id, "name", g.name), inline("groups", g.id, "grade", g.grade),
+        inline("groups", g.id, "price", g.price, "number"), inline("groups", g.id, "schedule", g.schedule),
+        seats,
+        `<button class="btn btn-ghost btn-sm" data-edit-group="${g.id}">تعديل</button><button class="btn btn-ghost btn-sm" data-del-group="${g.id}">حذف</button>`];
+    }));
   }
 
   function resetGroupForm() {
     S.editingGroup = null;
-    ["group-name", "group-stage", "group-price", "group-schedule"].forEach(id => { const e = el(id); if (e) e.value = ""; });
+    ["group-name", "group-stage", "group-price", "group-schedule", "group-capacity"].forEach(id => { const e = el(id); if (e) e.value = ""; });
     const b = el("group-save"); if (b) b.textContent = "إضافة مجموعة";
     const c = el("group-cancel"); if (c) c.hidden = true;
   }
@@ -723,7 +786,10 @@ async function initStaff(p, role) {
   el("group-cancel")?.addEventListener("click", resetGroupForm);
   el("group-form")?.addEventListener("submit", async ev => {
     ev.preventDefault();
-    const payload = { name: el("group-name").value.trim(), grade: el("group-stage").value.trim() || null, price: Number(el("group-price").value || 0), schedule: el("group-schedule").value.trim() || null };
+    const capEl = el("group-capacity");
+    const capacity = capEl && capEl.value.trim() !== "" ? Number(capEl.value) : null;
+    if (capacity !== null && (!Number.isFinite(capacity) || capacity < 1)) { toast("السعة لازم تكون رقم أكبر من صفر، أو سيبها فاضية"); return; }
+    const payload = { name: el("group-name").value.trim(), grade: el("group-stage").value.trim() || null, price: Number(el("group-price").value || 0), schedule: el("group-schedule").value.trim() || null, capacity };
     if (!payload.name) { toast("اكتب اسم المجموعة"); return; }
     const res = S.editingGroup
       ? await sb.from("groups").update(payload).eq("id", S.editingGroup)
@@ -742,7 +808,7 @@ async function initStaff(p, role) {
       s.innerHTML = opt(S.groups, g => g.name, "اختار المجموعة");
       if (keep) s.value = keep;
     });
-    if (p === "s") { const s = el("parent-student"); if (s) s.innerHTML = opt(S.students, x => x.name || x.email, "اختار الطالب"); }
+    { const s = el("parent-student"); if (s) s.innerHTML = opt(S.students, x => (x.name || x.email) + (x.phone ? " · " + x.phone : ""), "اختار الطالب"); }
     const t = el("target-staff"); if (t) t.innerHTML = opt(S.people.filter(x => x.role === "secretary"), x => x.name || x.email, "اختار السكرتير");
   }
 
@@ -1176,6 +1242,13 @@ async function initStaff(p, role) {
         el("student-modal").classList.add("open");
         return;
       }
+      if (t.dataset.linkParent) {
+        const tabBtn = $('#' + p + '-tabs .tab[data-tab="parents"]');
+        if (tabBtn) tabBtn.click();
+        const sel = el("parent-student"); if (sel) sel.value = t.dataset.linkParent;
+        const mail = el("parent-email"); if (mail) mail.focus();
+        return;
+      }
       if (t.dataset.drop) {
         const { error } = await sb.from("enrollments").delete().eq("id", t.dataset.drop);
         toast(error ? friendlyError(error) : "تمت إزالة الطالب من المجموعة");
@@ -1186,6 +1259,7 @@ async function initStaff(p, role) {
         S.editingGroup = g.id;
         el("group-name").value = g.name || ""; el("group-stage").value = g.grade || "";
         el("group-price").value = g.price ?? ""; el("group-schedule").value = g.schedule || "";
+        const capEl = el("group-capacity"); if (capEl) capEl.value = g.capacity ?? "";
         el("group-save").textContent = "حفظ التعديل"; el("group-cancel").hidden = false;
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
@@ -1303,7 +1377,7 @@ async function initStaff(p, role) {
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
     renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics(); renderNextSessions();
     if (p === "t") {
-      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick();
+      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); renderParents();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
     } else { renderParents(); renderMyShift(); }
     const tm = el("today-date"); if (tm) tm.textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
@@ -1494,7 +1568,7 @@ async function renderParentChild(childId) {
       sb.from("grades").select("title,score,total,created_at").eq("student_id", childId).order("created_at", { ascending: false }),
       sb.from("payments").select("amount,paid_at").eq("student_id", childId).order("paid_at", { ascending: false })
     ]);
-    sessions = sRes.data || []; attendance = aRes.data || []; grades = gRes.data || []; payments = pRes.data || [];
+    sessions = (sRes.data || []).filter(isUpcoming); attendance = aRes.data || []; grades = gRes.data || []; payments = pRes.data || [];
   }
 
   await paintMetrics($("#child-metrics"), childId, groupIds);
