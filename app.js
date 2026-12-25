@@ -809,6 +809,62 @@ async function initStaff(p, role) {
   const d = el("sess-date"); if (d && !d.value) d.value = today();
 }
 
+/* ---------- الشل: كل الواجهات في صفحة واحدة بتابات ---------- */
+async function initShell() {
+  if (needConfig()) return;
+  const ctx = await getProfile();
+  if (!ctx) { location.href = "login.html"; return; }
+  commonDash(ctx);
+  const tabs = ROLE_TABS[ctx.profile.role] || [];
+  const loading = $("#shell-loading");
+  if (!tabs.length) {
+    if (loading) loading.textContent = `دور حسابك «${ctx.profile.role || "غير محدد"}» مش متسجل في المنصة. كلّم د محمود.`;
+    return;
+  }
+  if (loading) loading.remove();
+  const bar = $("#shell-tabs"), host = $("#shell-panels");
+  bar.innerHTML = tabs.map((t, i) => `<button class="tab${i === 0 ? " active" : ""}" data-shell-tab="${t.role}">${esc(t.label)}</button>`).join("");
+  const note = $("#shell-note");
+  if (tabs.length > 1 && note) { note.hidden = false; note.textContent = "عندك أكتر من دور: بتنقل بين الواجهات من التابات فوق."; }
+
+  const frames = {};
+  function sizeFrame(frame) {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      const h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+      if (h > 200) frame.style.height = (h + 8) + "px";
+    } catch (e) { /* بنسيب الارتفاع الافتراضي */ }
+  }
+  function show(role) {
+    const t = tabs.find(x => x.role === role) || tabs[0];
+    if (!frames[t.role]) {
+      const frame = document.createElement("iframe");
+      frame.className = "shell-frame";
+      frame.title = t.label;
+      frame.src = t.page;
+      const wrap = document.createElement("div");
+      wrap.className = "shell-panel";
+      wrap.dataset.shellPanel = t.role;
+      wrap.appendChild(frame);
+      host.appendChild(wrap);
+      frames[t.role] = { wrap, frame };
+      frame.addEventListener("load", () => sizeFrame(frame));
+    }
+    Object.keys(frames).forEach(r => frames[r].wrap.classList.toggle("active", r === t.role));
+    $$("#shell-tabs .tab").forEach(b => b.classList.toggle("active", b.dataset.shellTab === t.role));
+    history.replaceState(null, "", SHELL + "?tab=" + encodeURIComponent(t.role));
+    if (frames[t.role]) setTimeout(() => sizeFrame(frames[t.role].frame), 600);
+  }
+  bar.addEventListener("click", e => {
+    const btn = e.target.closest("[data-shell-tab]");
+    if (!btn) return;
+    show(btn.dataset.shellTab);
+  });
+  const wanted = new URLSearchParams(location.search).get("tab");
+  show(tabs.some(t => t.role === wanted) ? wanted : tabs[0].role);
+}
+
 /* ---------- لوحة ولي الأمر (عرض فقط) ---------- */
 let parentChildren = [];
 async function initParent() {
