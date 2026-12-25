@@ -105,6 +105,92 @@ async function requireRole(...roles) {
   }
 }
 
+
+/* ---------- محتوى الصفحة الرئيسية من قاعدة البيانات ---------- */
+const SITE_KEYS = [
+  { k: "header.cta_login",    l: "زر الدخول في الهيدر",        s: "header .btn-ghost",            m: "text" },
+  { k: "header.cta_register", l: "زر التسجيل في الهيدر",        s: "header .btn-gold",             m: "text" },
+  { k: "hero.brand",          l: "اسم المنصة في الهيرو",        s: ".hero-brand b",                m: "text" },
+  { k: "hero.brand_sub",      l: "سطر تحت اسم المنصة",          s: ".hero-brand-sub",              m: "text" },
+  { k: "hero.title_line1",    l: "عنوان الهيرو - السطر الأول",  s: "#hero-title",                  m: "lines1" },
+  { k: "hero.title_accent",   l: "عنوان الهيرو - السطر الذهبي", s: "#hero-title",                  m: "lines2" },
+  { k: "hero.lead",           l: "وصف الهيرو",                  s: ".hero-lead",                   m: "text" },
+  { k: "hero.cta_primary",    l: "زر الهيرو الأساسي",           s: ".hero .btn-gold.btn-lg",       m: "btn" },
+  { k: "hero.cta_secondary",  l: "زر الهيرو الثاني",            s: ".hero .btn-outline.btn-lg",    m: "text" },
+  { k: "hero.video_src",      l: "فيديو الهيرو",                s: "video",                        m: "attr:data-src" },
+  { k: "hero.video_poster",   l: "صورة غلاف الفيديو",           s: "video",                        m: "attr:poster" },
+  { k: "hero.portrait_src",   l: "صورة البورتريه",              s: ".lesson-still",                m: "attr:src" },
+  { k: "hero.portrait_alt",   l: "وصف صورة البورتريه",          s: ".lesson-still",                m: "attr:alt" },
+  { k: "ticker.items",        l: "الشريط المتحرك (افصل بـ ·)",  s: ".ticker-track",                m: "ticker" },
+  { k: "stages.title",        l: "عنوان قسم المراحل",           s: "#stages h2",                   m: "text" },
+  { k: "stages.intro",        l: "وصف قسم المراحل",             s: "#stages .stages-head p",       m: "text" },
+  { k: "about.title_line1",   l: "عنوان قسم الفلسفة",           s: "#about h2",                    m: "lines1" },
+  { k: "about.title_accent",  l: "سطر الفلسفة الذهبي",          s: "#about h2",                    m: "lines2" },
+  { k: "about.pull_quote",    l: "الجملة المميزة",              s: "#about .pull-quote",           m: "text" },
+  { k: "how.title",           l: "عنوان قسم الخطوات",           s: "#how h2",                      m: "text" },
+  { k: "how.intro",           l: "وصف قسم الخطوات",             s: "#how p",                       m: "text" },
+  { k: "gallery.title",       l: "عنوان قسم السبورات",          s: "#material h2",                 m: "text" },
+  { k: "gallery.intro",       l: "وصف قسم السبورات",            s: "#material p",                  m: "text" },
+  { k: "features.title",      l: "عنوان قسم المميزات",          s: "#features h2",                 m: "text" },
+  { k: "features.intro",      l: "وصف قسم المميزات",            s: "#features p",                  m: "text" },
+  { k: "groups.title",        l: "عنوان قسم المجموعات",         s: "#groups h2",                   m: "text" },
+  { k: "groups.intro",        l: "وصف قسم المجموعات",           s: "#groups p",                    m: "text" },
+  { k: "lab.title_line1",     l: "عنوان قسم التجربة",           s: "#lab-title",                   m: "lines1" },
+  { k: "lab.title_accent",    l: "سطر التجربة الذهبي",          s: "#lab-title",                   m: "lines2" }
+];
+
+function siteApply(rows) {
+  const val = key => {
+    const r = rows.find(x => x.key === key);
+    return r && r.value && String(r.value).trim() ? String(r.value).trim() : null;
+  };
+  for (const def of SITE_KEYS) {
+    const v = val(def.k);
+    if (!v) continue;
+    const node = document.querySelector(def.s);
+    if (!node) continue;
+    try {
+      if (def.m === "text") node.textContent = v;
+      else if (def.m === "btn") {                       /* الزرار فيه سهم svg: بنغيّر النص بس */
+        const textNode = [...node.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+        if (textNode) textNode.textContent = v + " "; else node.insertBefore(document.createTextNode(v + " "), node.firstChild);
+      }
+      else if (def.m === "lines1" || def.m === "lines2") {
+        /* بنعيد بناء السطرين بعناصر آمنة، مفيش innerHTML من الداتا */
+        const em = node.querySelector("em");
+        const accent = val(def.k.replace("lines1", "lines2").replace("title_line1", "title_accent")) || (em ? em.textContent : "");
+        const first = val(def.k.replace("lines2", "lines1").replace("title_accent", "title_line1")) || (node.childNodes[0] ? node.childNodes[0].textContent.trim() : "");
+        node.textContent = "";
+        node.appendChild(document.createTextNode(def.m === "lines1" ? v : first));
+        if (accent) { node.appendChild(document.createElement("br")); const e2 = document.createElement("em"); e2.textContent = accent; node.appendChild(e2); }
+      }
+      else if (def.m.startsWith("attr:")) node.setAttribute(def.m.slice(5), v);
+      else if (def.m === "ticker") {
+        const items = v.split("·").map(x => x.trim()).filter(Boolean);
+        if (!items.length) continue;
+        const track = node;
+        track.textContent = "";
+        for (let round = 0; round < 2; round++) {
+          for (const it of items) {
+            const sp = document.createElement("span"); sp.textContent = it;
+            const sep = document.createElement("i"); sep.textContent = "✦"; sep.setAttribute("aria-hidden", "true");
+            track.appendChild(sp); track.appendChild(sep);
+          }
+        }
+      }
+    } catch (e) { /* عنصر واحد فشل ميفسدش الصفحة */ }
+  }
+}
+
+async function loadSiteContent() {
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.from("site_content").select("key,value");
+    if (error || !data || !data.length) return;   /* النص المكتوب في الصفحة هو الافتراضي */
+    siteApply(data);
+  } catch (e) { /* الصفحة تفضل على الافتراضي */ }
+}
+
 /* ---------- الصفحة الرئيسية والتسجيل والدخول ---------- */
 async function loadPublicGroups() {
   if (!sb) return;
@@ -594,11 +680,13 @@ async function initStaff(p, role) {
   function renderSite() {
     const host = el("site"); if (!host) return;
     if (!S.site.length) { host.innerHTML = '<div class="empty-state">مفيش محتوى محفوظ لسه.</div>'; return; }
-    host.innerHTML = table(["العنصر", "القيمة", ""], S.site.map(x => {
-      const isImage = x.kind === "image" || x.kind === "media";
-      return [esc(x.label || x.key),
-        isImage ? `<span class="muted">${esc(x.value || "—")}</span>` : inline("site_content", x.key, "value", x.value, "text", "key"),
-        isImage ? `<input type="file" accept="${x.kind === "media" ? "video/*" : "image/*"}" data-upload="${x.key}" data-kind="${x.kind}">` : ""];
+    const byKey = new Map(S.site.map(r => [r.key, r.value]));
+    host.innerHTML = table(["العنصر", "القيمة (فاضي = النص الأصلي في الصفحة)", ""], SITE_KEYS.map(def => {
+      const v = byKey.get(def.k) || "";
+      const isMedia = def.m.indexOf("attr:") === 0;
+      return [esc(def.l),
+        isMedia ? `<span class="muted">${esc(v || "—")}</span>` : inline("site_content", def.k, "value", v, "text", "key"),
+        isMedia ? `<input type="file" accept="${def.m.indexOf("poster") > -1 || def.m.indexOf("src") > -1 ? "image/*" : "video/*"}" data-upload="${def.k}" data-kind="media">` : ""];
     }));
     $$("#" + p + "-site input[data-upload]").forEach(inp => inp.addEventListener("change", async ev => {
       const file = ev.target.files && ev.target.files[0];
@@ -610,7 +698,7 @@ async function initStaff(p, role) {
       const { error } = await sb.storage.from("site").upload(path, file, { upsert: true });
       if (error) { toast(friendlyError(error)); return; }
       const { data } = sb.storage.from("site").getPublicUrl(path);
-      const { error: e2 } = await sb.from("site_content").update({ value: data.publicUrl }).eq("key", key);
+      const { error: e2 } = await sb.from("site_content").upsert({ key, value: data.publicUrl }, { onConflict: "key" });
       toast(e2 ? friendlyError(e2) : "تم رفع الصورة وتحديث الصفحة");
       await refresh();
     }));
@@ -794,7 +882,13 @@ async function initStaff(p, role) {
       if (inp) {
         const raw = inp.value;
         const value = inp.type === "number" ? (raw === "" ? null : Number(raw)) : (raw.trim() === "" ? null : raw.trim());
-        const { error } = await sb.from(inp.dataset.tbl).update({ [inp.dataset.field]: value }).eq(inp.dataset.pk || "id", inp.dataset.id);
+        const payload = inp.dataset.tbl === "site_content"
+          ? { key: inp.dataset.id, value }
+          : { [inp.dataset.field]: value };
+        const q = inp.dataset.tbl === "site_content"
+          ? sb.from("site_content").upsert(payload, { onConflict: "key" })
+          : sb.from(inp.dataset.tbl).update(payload).eq(inp.dataset.pk || "id", inp.dataset.id);
+        const { error } = await q;
         toast(error ? friendlyError(error) : "تم الحفظ");
         if (error) return;
         return refresh();
@@ -1115,7 +1209,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $(".menu-toggle")?.addEventListener("click", () => $("nav")?.classList.toggle("open"));
   if (window.self !== window.top) document.body.classList.add("embedded");
   const page = document.body.dataset.page;
-  if (page === "home") loadPublicGroups();
+  if (page === "home") { loadPublicGroups(); loadSiteContent(); }
   if (page === "register") initRegister();
   if (page === "login") initLogin();
   if (page === "student") initStudent();
