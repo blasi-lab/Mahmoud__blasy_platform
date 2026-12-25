@@ -743,3 +743,54 @@ body[data-page="app"] .modal{z-index:200}
   body[data-page="app"] .preview-tabs{margin-top:-4px}
   body[data-page="app"] .preview-tabs .tab{padding:7px 11px;font-size:11.5px}
 }
+
+/* ==========================================================================
+   تحليلات التحصيل في تاب المدفوعات: أرقام فوق + بار لكل مجموعة
+   ========================================================================== */
+body.dashboard-page .pay-analytics{margin:0 0 14px}
+body.dashboard-page .pay-kpis{margin:0 0 12px}
+body.dashboard-page .pay-kpis .metric-card strong{font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+body.dashboard-page .pay-board{
+  background:#fff;border:1px solid var(--hair);border-radius:14px;box-shadow:var(--sh-1);padding:14px 14px 12px;
+}
+body.dashboard-page .pay-board-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 12px}
+body.dashboard-page .pay-board-top h3{margin:2px 0 0;font-size:14.5px;font-weight:800;color:var(--navy-ink)}
+body.dashboard-page .pay-legend{
+  display:flex;align-items:center;gap:6px;flex:none;
+  font-size:10.5px;font-weight:700;color:#7A8C9C;white-space:nowrap;
+}
+body.dashboard-page .pay-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-inline-start:4px}
+body.dashboard-page .pay-legend i.paid{background:linear-gradient(90deg,#D8AD59,#E9C57F)}
+body.dashboard-page .pay-legend i.due{background:#E1E8EE}
+body.dashboard-page .pay-rows{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+body.dashboard-page .pay-row{
+  padding:11px 12px 10px;border:1px solid var(--hair-soft);border-radius:12px;background:#FCFDFE;
+}
+body.dashboard-page .pay-row-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+body.dashboard-page .pay-name{
+  font-size:12.5px;font-weight:800;color:var(--navy-ink);
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+body.dashboard-page .pay-pcts{display:flex;gap:9px;flex:none;font-variant-numeric:tabular-nums}
+body.dashboard-page .pay-pcts span{font-size:11px;font-weight:800;color:#1D6B58}
+body.dashboard-page .pay-pcts span.due{color:#9A3B2C}
+body.dashboard-page .pay-bar{
+  display:flex;height:9px;border-radius:99px;overflow:hidden;background:#EDF1F5;margin:8px 0 7px;
+}
+body.dashboard-page .pay-bar i{display:block;height:100%;flex:none;background:linear-gradient(90deg,#D8AD59,#E9C57F);transition:width .5s ease}
+body.dashboard-page .pay-bar b{display:block;height:100%;flex:none;background:#E1E8EE}
+body.dashboard-page .pay-foot{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  font-size:11px;font-weight:600;color:#7A8C9C;
+}
+body.dashboard-page .pay-foot b{color:#3E5468;font-weight:800;font-variant-numeric:tabular-nums}
+body.dashboard-page .pay-meta{margin-top:3px;font-size:10.5px;font-weight:600;color:#93A2AF}
+@media(max-width:700px){
+  body.dashboard-page .pay-board{padding:12px 11px 10px}
+  body.dashboard-page .pay-kpis .metric-card strong{font-size:17px}
+  body.dashboard-page .pay-name{font-size:12px}
+  body.dashboard-page .pay-pcts span{font-size:10.5px}
+  body.dashboard-page .pay-legend{font-size:10px}
+}
+/* صفر في المية ميتقريش لا مكسب ولا خسارة: لونه هادي */
+body.dashboard-page .pay-pcts span.is-zero{color:#93A2AF}

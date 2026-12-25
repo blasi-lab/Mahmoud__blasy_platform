@@ -501,6 +501,70 @@ async function initStudent() {
 
 /* ---------- لوحة المدرس ---------- */
 let teacherGroups = [], teacherStudents = [];
+/* ---------- تحليلات التحصيل: بتبني الـHTML من groups و student_balances ----------
+   المطلوب = مجموع due_total (سعر الاشتراك × عدد الشهور لكل طالب)
+   المتحصل = مجموع paid_total، والباقي = المطلوب - المتحصل
+   النسب محسوبة ومقصوصة على 0..100، ولو المطلوب صفر بتطلع 0% من غير قسمة على صفر */
+function payAnalyticsHTML(groups, balances, cur) {
+  const money = n => Math.abs(Number(n) || 0).toLocaleString("en-US") + (cur ? " " + esc(cur) : "");
+  const share = (part, whole) => (whole > 0 ? Math.max(0, Math.min(100, Math.round((part / whole) * 100))) : 0);
+
+  const bucket = new Map();
+  const ensure = (id, name) => {
+    if (!bucket.has(id)) bucket.set(id, { name: name || "مجموعة", expected: 0, paid: 0, students: 0 });
+    return bucket.get(id);
+  };
+  (groups || []).forEach(g => ensure(g.id, g.name));
+  (balances || []).forEach(b => {
+    const g = ensure(b.group_id, b.group_name);
+    g.expected += Math.max(0, Number(b.due_total) || 0);
+    g.paid += Math.max(0, Number(b.paid_total) || 0);
+    g.students += 1;
+  });
+
+  const rows = [...bucket.values()].map(g => {
+    const expected = Math.max(0, g.expected), paid = Math.max(0, g.paid);
+    const remaining = Math.max(0, expected - paid);
+    const collectedPct = share(paid, expected);
+    return { name: g.name, students: g.students, expected, paid, remaining, collectedPct, remainingPct: expected > 0 ? 100 - collectedPct : 0 };
+  }).sort((a, b) => b.expected - a.expected || a.name.localeCompare(b.name, "ar"));
+
+  if (!rows.length) return '<div class="empty-state">مفيش مجموعات لسه. ضيف مجموعة من تاب المجموعات وتبدأ تشوف التحصيل هنا.</div>';
+
+  const total = rows.reduce((t, r) => ({ expected: t.expected + r.expected, paid: t.paid + r.paid }), { expected: 0, paid: 0 });
+  const totalRemaining = Math.max(0, total.expected - total.paid);
+  const totalPct = share(total.paid, total.expected);
+
+  const kpis = '<div class="metric-grid pay-kpis">'
+    + `<article class="metric-card"><span>إجمالي المطلوب</span><strong>${money(total.expected)}</strong><small>على كل المجموعات</small></article>`
+    + `<article class="metric-card"><span>المتحصل</span><strong>${money(total.paid)}</strong><small>دفعات مدفوعة</small></article>`
+    + `<article class="metric-card"><span>الباقي</span><strong>${money(totalRemaining)}</strong><small>لسه متحصلش</small></article>`
+    + `<article class="metric-card"><span>نسبة التحصيل</span><strong>${totalPct}%</strong><small>من إجمالي المطلوب</small></article>`
+    + '</div>';
+
+  const list = rows.map(r => {
+    const note = r.students === 0 ? "مفيش طلبة مسجلين" : r.expected === 0 ? "مفيش مبالغ مستحقة" : `${r.students} طالب`;
+    return `<li class="pay-row">
+      <div class="pay-row-top">
+        <span class="pay-name">${esc(r.name)}</span>
+        <span class="pay-pcts"><span class="${r.collectedPct === 0 ? "is-zero" : ""}">تحصيل ${r.collectedPct}%</span><span class="due ${r.remainingPct === 0 ? "is-zero" : ""}">باقي ${r.remainingPct}%</span></span>
+      </div>
+      <div class="pay-bar" role="img" aria-label="متحصل ${r.collectedPct} في المية والباقي ${r.remainingPct} في المية">
+        <i style="width:${r.collectedPct}%"></i><b style="width:${r.remainingPct}%"></b>
+      </div>
+      <div class="pay-foot"><span>متحصل <b>${money(r.paid)}</b></span><span>باقي <b>${money(r.remaining)}</b></span></div>
+      <div class="pay-meta">من ${money(r.expected)} · ${note}</div>
+    </li>`;
+  }).join("");
+
+  return kpis
+    + '<div class="pay-board">'
+    + '<div class="pay-board-top"><div><span class="eyebrow">التحصيل لكل مجموعة</span><h3>المتحصل مقابل الباقي</h3></div>'
+    + '<div class="pay-legend"><i class="paid"></i>متحصل<i class="due"></i>باقي</div></div>'
+    + `<ul class="pay-rows">${list}</ul>`
+    + '</div>';
+}
+
 /* ---------- لوحات المكتب: المدرس والسكرتارية ---------- */
 async function initStaff(p, role) {
   const ctx = await requireRole(role);
@@ -804,7 +868,14 @@ async function initStaff(p, role) {
     await refresh();
   });
 
-  /* ---------- المدفوعات ---------- */
+  /* ---------- تحليلات المدفوعات: مطلوب / متحصل / باقي لكل مجموعة ---------- */
+  function renderPayAnalytics() {
+    const host = el("pay-analytics"); if (!host) return;
+    const cur = (S.settings.find(x => x.key === "currency") || {}).value || "ج.م";
+    host.innerHTML = payAnalyticsHTML(S.groups, S.balances, cur);
+  }
+
+/* ---------- المدفوعات ---------- */
   function renderPayments() {
     const host = el("payments"); if (!host) return;
     if (!S.payments.length) { host.innerHTML = '<div class="empty-state">مفيش مدفوعات مسجلة لسه.</div>'; return; }
@@ -1148,7 +1219,7 @@ async function initStaff(p, role) {
   async function refresh() {
     const ok = await loadAll(); if (!ok) return;
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
-    renderGroups(); renderGrades(); renderPayments();
+    renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics();
     if (p === "t") {
       renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
@@ -1184,6 +1255,7 @@ async function initStaff(p, role) {
   bindTableEvents();
   await refresh();
   await loadStaffExtra();
+  renderPayAnalytics();
   if (p === "t") { renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); } else { renderMyShift(); }
   const d = el("sess-date"); if (d && !d.value) d.value = today();
 }
