@@ -98,7 +98,7 @@
       location.href = "app.html";
     } catch (err) {
       var m = (err && err.message) || String(err || "");
-      if (/Invalid login credentials/i.test(m)) say("البريد أو كلمة المرور مش صح. لو معندكش حساب، سجّل من register.");
+      if (/Invalid login credentials/i.test(m)) say("البريد أو كلمة المرور مش صح. لو معندكش حساب، اضغط «سجّل الآن» فوق.");
       else if (/Email not confirmed/i.test(m)) say("لازم تأكد بريدك الأول: افتح رسالة التأكيد وبعدها ادخل.");
       else if (/only request this after (\d+) seconds?/i.test(m)) say("محاولات كتير. استنى شوية وجرّب تاني.");
       else if (/Failed to fetch|NetworkError|Load failed/i.test(m)) say("مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.");
