@@ -580,3 +580,79 @@ body.dashboard-page .row-card .rc-action:hover{text-decoration:underline}
 @media(min-width:900px){
   body.dashboard-page .metric-list{grid-template-columns:1fr 1fr;gap:12px}
 }
+
+/* ==========================================================================
+   لوحة المدرس/السكرتارية كتطبيق: شل تابات، جدول هادي، ورقة الكل حاضر
+   ========================================================================== */
+body.dashboard-page .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+body.dashboard-page .tab-rail-hidden{display:none!important}
+body.dashboard-page .form-hint{margin:-6px 0 16px;font-size:11.5px}
+/* القيمة بتتقرأ كنص لحد ما تتلمس */
+body.dashboard-page .inline-edit{
+  border:0;background:transparent;padding:3px 0;font:inherit;font-size:12.5px;font-weight:600;
+  color:#3D5163;width:100%;min-width:64px;border-radius:7px;transition:background .15s,box-shadow .15s,color .15s;
+  -webkit-appearance:none;appearance:none;
+}
+body.dashboard-page .inline-edit:hover{background:#F4F7F9}
+body.dashboard-page .inline-edit:focus{
+  outline:0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--gold-ink);padding:3px 8px;color:var(--navy-ink);font-weight:700;
+}
+body.dashboard-page .cap-count{font-size:12.5px;font-weight:600;color:#5C6C7A;white-space:nowrap}
+body.dashboard-page .cap-count b{font-weight:800;color:var(--navy-ink);font-variant-numeric:tabular-nums}
+body.dashboard-page .bal{display:block;font-size:12px;font-weight:800;white-space:nowrap}
+body.dashboard-page .bal-due{color:#B4543C}
+body.dashboard-page .bal-ahead{color:#1D6B58}
+body.dashboard-page .bal-ok{color:#8794A0;font-weight:600}
+body.dashboard-page .bal-due-date{display:block;font-size:10.5px;color:#9AA8B4;font-weight:600;margin-top:1px}
+body.dashboard-page .roster-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+body.dashboard-page .roster-head .muted{font-size:11.5px}
+/* ورقة المزيد */
+.app-sheet{position:fixed;inset:0;background:rgba(9,26,42,.44);z-index:70;display:none;align-items:flex-end;justify-content:center}
+.app-sheet.open{display:flex}
+.app-sheet-card{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -24px 60px -34px rgba(11,34,55,.7);animation:sheetUp .22s ease}
+@keyframes sheetUp{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+.app-sheet-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px}
+.app-sheet-close{border:0;background:#F1F4F6;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;color:#5C6C7A}
+.app-sheet-list{display:grid;gap:2px}
+.app-sheet-item{display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:12px 10px;border-radius:12px;font:inherit;font-size:13px;font-weight:700;color:var(--navy-ink);text-align:right;width:100%;cursor:pointer}
+.app-sheet-item svg{width:18px;height:18px;color:var(--gold-ink);flex:none}
+.app-sheet-item:hover{background:#F6F8FA}
+/* الجدول بيبقى كروت على الموبايل */
+@media(max-width:700px){
+  body.dashboard-page .table-wrap{overflow:visible}
+  body.dashboard-page .table-wrap table{min-width:0;width:100%;border-collapse:separate;border-spacing:0}
+  body.dashboard-page .table-wrap thead{display:none}
+  body.dashboard-page .table-wrap tbody,body.dashboard-page .table-wrap tr,body.dashboard-page .table-wrap td{display:block;width:100%}
+  body.dashboard-page .table-wrap tr{background:#fff;border:1px solid var(--hair);border-radius:14px;padding:8px 12px;margin-bottom:9px;box-shadow:var(--sh-1)}
+  body.dashboard-page .table-wrap td{border:0;padding:5px 0;display:grid;grid-template-columns:82px 1fr;gap:10px;align-items:center;font-size:12.5px}
+  body.dashboard-page .table-wrap td::before{content:attr(data-label);font-size:10px;font-weight:800;color:#A2AEBA;letter-spacing:0}
+  body.dashboard-page .table-wrap td:empty,body.dashboard-page .table-wrap td[data-label=""]{display:block}
+  body.dashboard-page .table-wrap td[data-label=""]{padding-top:8px}
+  body.dashboard-page .table-wrap td[data-label=""]::before{display:none}
+  body.dashboard-page .table-wrap td[data-label=""] .btn{width:100%;margin-top:4px}
+  body.dashboard-page .table-wrap td[data-label=""] .btn+ .btn{margin-top:6px}
+  body.dashboard-page .table-wrap td code{font-size:11px}
+}
+@media(max-width:700px){
+  body.dashboard-page .inline-form{grid-template-columns:1fr 1fr;gap:10px}
+  body.dashboard-page .inline-form label{min-width:0}
+  body.dashboard-page .inline-form input,body.dashboard-page .inline-form select{font-size:13px}
+  body.dashboard-page .inline-form .btn{grid-column:1/-1;width:100%}
+  body.dashboard-page .inline-form label:has(input[type="search"]),body.dashboard-page .inline-form label:has(input[type="month"]),body.dashboard-page .inline-form label:has(input[type="date"]){grid-column:1/-1}
+}
+@media(max-width:700px){
+  body.dashboard-page .app-tabs{display:flex;gap:2px}
+  body.dashboard-page .app-tabs .app-tab{flex:1 1 0;min-width:0}
+  body.dashboard-page .app-tabs .app-tab[data-more]{flex:0 0 auto;min-width:54px}
+  body.dashboard-page .app-tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+}
+/* القوائم جوه الجدول بتتقرأ كنص برضه */
+body.dashboard-page .table-wrap select{
+  border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:700;color:#3D5163;
+  padding:3px 0;border-radius:7px;width:100%;-webkit-appearance:none;appearance:none;background-image:none;
+}
+body.dashboard-page .table-wrap select:hover{background:#F4F7F9}
+body.dashboard-page .table-wrap select:focus{outline:0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--gold-ink);padding:3px 8px}
+body.dashboard-page .table-wrap code{background:#F3F6F8;border-radius:6px;padding:3px 7px;font-size:11px;color:#4A5D6E;display:inline-block}
+body.dashboard-page [hidden]{display:none!important}
+body.dashboard-page .table-wrap .inline-edit{text-overflow:ellipsis}
