@@ -12,6 +12,9 @@ const sb = window.supabase && supabaseReady ? window.supabase.createClient(SUPAB
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* نسبة مئوية: الرقم وعلامة % وحدة واحدة LTR معزولة، عشان في سياق RTL العلامة
+   ما تروحش للناحية التانية وتتقري %75 بدل 75% */
+const pctHtml = n => `<span class="ltr-num" dir="ltr">${esc(n)}%</span>`;
 const money = n => `${Number(n || 0).toLocaleString("ar-EG")} ج.م`;
 const SHELL = "app.html";
 const DASHBOARD = { teacher: SHELL, secretary: SHELL, student: SHELL, parent: SHELL };
@@ -340,7 +343,8 @@ async function initStudent() {
   }
 
   const present = attendance.filter(x => x.status === "present").length;
-  const rate = $("#attendance-rate"); if (rate) rate.textContent = attendance.length ? Math.round(present / attendance.length * 100) + "%" : "—";
+  const rate = $("#attendance-rate");
+  if (rate) { rate.setAttribute("dir", "ltr"); rate.textContent = attendance.length ? Math.round(present / attendance.length * 100) + "%" : "—"; }
   const latest = $("#latest-grade"); if (latest) latest.textContent = grades[0] ? grades[0].score + "/" + grades[0].total : "—";
   const latestLabel = $("#latest-grade-label"); if (latestLabel) latestLabel.textContent = grades[0]?.title || "لا توجد درجات بعد";
   const next = $("#next-session"); if (next) next.textContent = sessions[0] ? formatDate(sessions[0].date) : "لا توجد";
@@ -385,7 +389,7 @@ async function initStudent() {
             '<span class="quiet-main"><b>' + esc(g.title || "تقييم") + '</b><small>' + esc(formatDate(g.created_at)) + '</small></span>' +
             '<span class="quiet-val">' + esc(g.score) + '<em>/' + esc(g.total) + '</em></span>' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
-            '<div class="quiet-detail"><dl><dt>النسبة</dt><dd>' + pct + '%</dd><dt>التاريخ</dt><dd>' + esc(formatDate(g.created_at)) + '</dd></dl>' +
+            '<div class="quiet-detail"><dl><dt>النسبة</dt><dd>' + pctHtml(pct) + '</dd><dt>التاريخ</dt><dd>' + esc(formatDate(g.created_at)) + '</dd></dl>' +
             '<div class="qbar" style="--p:' + pct + '"><i></i></div></div></div>';
         }).join("")
       : emptyCard("لسه مفيش درجات", "أول ما تتحفظ أول درجة ليك هتظهر هنا مع نسبتك.");
@@ -409,6 +413,70 @@ async function initStudent() {
 
 /* ---------- لوحة المدرس ---------- */
 let teacherGroups = [], teacherStudents = [];
+/* ---------- تحليلات التحصيل: بتبني الـHTML من groups و student_balances ----------
+   المطلوب = مجموع due_total (سعر الاشتراك × عدد الشهور لكل طالب)
+   المتحصل = مجموع paid_total، والباقي = المطلوب - المتحصل
+   النسب محسوبة ومقصوصة على 0..100، ولو المطلوب صفر بتطلع 0% من غير قسمة على صفر */
+function payAnalyticsHTML(groups, balances, cur) {
+  const money = n => Math.abs(Number(n) || 0).toLocaleString("en-US") + (cur ? " " + esc(cur) : "");
+  const share = (part, whole) => (whole > 0 ? Math.max(0, Math.min(100, Math.round((part / whole) * 100))) : 0);
+
+  const bucket = new Map();
+  const ensure = (id, name) => {
+    if (!bucket.has(id)) bucket.set(id, { name: name || "مجموعة", expected: 0, paid: 0, students: 0 });
+    return bucket.get(id);
+  };
+  (groups || []).forEach(g => ensure(g.id, g.name));
+  (balances || []).forEach(b => {
+    const g = ensure(b.group_id, b.group_name);
+    g.expected += Math.max(0, Number(b.due_total) || 0);
+    g.paid += Math.max(0, Number(b.paid_total) || 0);
+    g.students += 1;
+  });
+
+  const rows = [...bucket.values()].map(g => {
+    const expected = Math.max(0, g.expected), paid = Math.max(0, g.paid);
+    const remaining = Math.max(0, expected - paid);
+    const collectedPct = share(paid, expected);
+    return { name: g.name, students: g.students, expected, paid, remaining, collectedPct, remainingPct: expected > 0 ? 100 - collectedPct : 0 };
+  }).sort((a, b) => b.expected - a.expected || a.name.localeCompare(b.name, "ar"));
+
+  if (!rows.length) return '<div class="empty-state">مفيش مجموعات لسه. ضيف مجموعة من تاب المجموعات وتبدأ تشوف التحصيل هنا.</div>';
+
+  const total = rows.reduce((t, r) => ({ expected: t.expected + r.expected, paid: t.paid + r.paid }), { expected: 0, paid: 0 });
+  const totalRemaining = Math.max(0, total.expected - total.paid);
+  const totalPct = share(total.paid, total.expected);
+
+  const kpis = '<div class="metric-grid pay-kpis">'
+    + `<article class="metric-card"><span>إجمالي المطلوب</span><strong>${money(total.expected)}</strong><small>على كل المجموعات</small></article>`
+    + `<article class="metric-card"><span>المتحصل</span><strong>${money(total.paid)}</strong><small>دفعات مدفوعة</small></article>`
+    + `<article class="metric-card"><span>الباقي</span><strong>${money(totalRemaining)}</strong><small>لسه متحصلش</small></article>`
+    + `<article class="metric-card"><span>نسبة التحصيل</span><strong>${pctHtml(totalPct)}</strong><small>من إجمالي المطلوب</small></article>`
+    + '</div>';
+
+  const list = rows.map(r => {
+    const note = r.students === 0 ? "مفيش طلبة مسجلين" : r.expected === 0 ? "مفيش مبالغ مستحقة" : `${r.students} طالب`;
+    return `<li class="pay-row">
+      <div class="pay-row-top">
+        <span class="pay-name">${esc(r.name)}</span>
+        <span class="pay-pcts"><span class="${r.collectedPct === 0 ? "is-zero" : ""}">تحصيل ${pctHtml(r.collectedPct)}</span><span class="due ${r.remainingPct === 0 ? "is-zero" : ""}">باقي ${pctHtml(r.remainingPct)}</span></span>
+      </div>
+      <div class="pay-bar" role="img" aria-label="متحصل ${r.collectedPct} في المية والباقي ${r.remainingPct} في المية">
+        <i style="width:${r.collectedPct}%"></i><b style="width:${r.remainingPct}%"></b>
+      </div>
+      <div class="pay-foot"><span>متحصل <b>${money(r.paid)}</b></span><span>باقي <b>${money(r.remaining)}</b></span></div>
+      <div class="pay-meta">من ${money(r.expected)} · ${note}</div>
+    </li>`;
+  }).join("");
+
+  return kpis
+    + '<div class="pay-board">'
+    + '<div class="pay-board-top"><div><span class="eyebrow">التحصيل لكل مجموعة</span><h3>المتحصل مقابل الباقي</h3></div>'
+    + '<div class="pay-legend"><i class="paid"></i>متحصل<i class="due"></i>باقي</div></div>'
+    + `<ul class="pay-rows">${list}</ul>`
+    + '</div>';
+}
+
 /* ---------- لوحات المكتب: المدرس والسكرتارية ---------- */
 async function initStaff(p, role) {
   const ctx = await requireRole(role);
@@ -661,6 +729,13 @@ async function initStaff(p, role) {
     await refresh();
   });
 
+  /* ---------- تحليلات المدفوعات: مطلوب / متحصل / باقي لكل مجموعة ---------- */
+  function renderPayAnalytics() {
+    const host = el("pay-analytics"); if (!host) return;
+    const cur = (S.settings.find(x => x.key === "currency") || {}).value || "ج.م";
+    host.innerHTML = payAnalyticsHTML(S.groups, S.balances, cur);
+  }
+
   /* ---------- المدفوعات ---------- */
   function renderPayments() {
     const host = el("payments"); if (!host) return;
@@ -707,7 +782,7 @@ async function initStaff(p, role) {
       const pct = Math.round((r1 + r2 + r3) / 3 * 100);
       const bonus = s.override_bonus ?? Math.round(Number(t.bonus_amount || 0) * (pct / 100));
       return [esc(s.name || "—"), `${students}/${t.target_students || 0}`, `${money(payTotal)} من ${money(t.target_payments || 0)}`, `${sess}/${t.target_sessions || 0}`,
-        `${money(t.bonus_amount || 0)}`, `${pct}%`, `<b>${money(bonus)}</b>`];
+        `${money(t.bonus_amount || 0)}`, pctHtml(pct), `<b>${money(bonus)}</b>`];
     }));
   }
 
@@ -1005,7 +1080,7 @@ async function initStaff(p, role) {
   async function refresh() {
     const ok = await loadAll(); if (!ok) return;
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
-    renderGroups(); renderGrades(); renderPayments();
+    renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics();
     if (p === "t") {
       renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
@@ -1041,6 +1116,7 @@ async function initStaff(p, role) {
   bindTableEvents();
   await refresh();
   await loadStaffExtra();
+  renderPayAnalytics();
   if (p === "t") { renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); } else { renderMyShift(); }
   const d = el("sess-date"); if (d && !d.value) d.value = today();
 }
@@ -1202,7 +1278,8 @@ async function renderParentChild(childId) {
 
   await paintMetrics($("#child-metrics"), childId, groupIds);
   const present = attendance.filter(x => x.status === "present").length;
-  const rate = $("#child-attendance-rate"); if (rate) rate.textContent = attendance.length ? `${Math.round(present / attendance.length * 100)}%` : "—";
+  const rate = $("#child-attendance-rate");
+  if (rate) { rate.setAttribute("dir", "ltr"); rate.textContent = attendance.length ? `${Math.round(present / attendance.length * 100)}%` : "—"; }
   const latest = $("#child-latest-grade"); if (latest) latest.textContent = grades[0] ? `${grades[0].score}/${grades[0].total}` : "—";
   const latestLabel = $("#child-latest-grade-label"); if (latestLabel) latestLabel.textContent = grades[0]?.title || "مفيش درجات بعد";
 
@@ -1257,16 +1334,16 @@ async function paintMetrics(host, studentId, groupIds) {
 }
 function metricRow(label, value, note, pct) {
   const w = Math.max(0, Math.min(100, Math.round(pct || 0)));
-  return `<div class="metric-row"><div class="metric-head"><span>${esc(label)}</span><strong>${esc(value)}</strong></div><div class="bar"><i style="width:${w}%"></i></div><small>${esc(note || "")}</small></div>`;
+  return `<div class="metric-row"><div class="metric-head"><span>${esc(label)}</span><strong>${value}</strong></div><div class="bar"><i style="width:${w}%"></i></div><small>${esc(note || "")}</small></div>`;
 }
 function renderMetrics(host, d) {
   if (!host) return;
   if (!d.held && !d.grades) { host.innerHTML = '<div class="empty-state">مفيش بيانات كفاية لسه: أول ما تتحفظ درجات وحضور الأرقام هتظهر هنا.</div>'; return; }
   host.innerHTML =
-    metricRow("نسبة الحضور", d.held ? `${d.attendPct}%` : "—", d.held ? `${d.present} من ${d.held} حصة` : "مفيش حصص مسجلة", d.attendPct) +
-    metricRow("نسبة الغياب", d.held ? `${d.absentPct}%` : "—", d.held ? `${d.absent} حصة غياب` : "مفيش حصص مسجلة", d.absentPct) +
-    metricRow("نسبة التفوق", d.grades ? `${d.excelPct}%` : "لسه مفيش درجات", d.grades ? `${d.scoreSum} من ${d.totalSum} في ${d.grades} تقييم` : "أول ما تتحفظ درجة هتظهر", d.excelPct) +
-    metricRow("نسبة الكويزات", d.quizzesTotal ? `${d.quizPct}%` : "—", d.quizzesTotal ? `${d.grades} من ${d.quizzesTotal} كويز في مجموعته` : "مفيش كويزات مسجلة", d.quizPct);
+    metricRow("نسبة الحضور", d.held ? pctHtml(d.attendPct) : "—", d.held ? `${d.present} من ${d.held} حصة` : "مفيش حصص مسجلة", d.attendPct) +
+    metricRow("نسبة الغياب", d.held ? pctHtml(d.absentPct) : "—", d.held ? `${d.absent} حصة غياب` : "مفيش حصص مسجلة", d.absentPct) +
+    metricRow("نسبة التفوق", d.grades ? pctHtml(d.excelPct) : "لسه مفيش درجات", d.grades ? `${d.scoreSum} من ${d.totalSum} في ${d.grades} تقييم` : "أول ما تتحفظ درجة هتظهر", d.excelPct) +
+    metricRow("نسبة الكويزات", d.quizzesTotal ? pctHtml(d.quizPct) : "—", d.quizzesTotal ? `${d.grades} من ${d.quizzesTotal} كويز في مجموعته` : "مفيش كويزات مسجلة", d.quizPct);
 }
 function attLabel(status) {
   return ({ present: "حاضر", absent: "غائب", late: "متأخر" })[status] || "—";
