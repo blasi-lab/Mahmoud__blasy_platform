@@ -989,8 +989,9 @@ body[data-page="home"] .install-prompt__x{border:0;background:transparent;color:
 /* ---------- موبايل ---------- */
 @media (max-width:900px){
   body[data-page="home"] .brand-anim video,
-  body[data-page="home"] .brand-anim__fallback{height:min(26vh,212px);object-position:center 14%;border-radius:18px}
+  body[data-page="home"] .brand-anim__fallback{height:min(24vh,196px);object-position:center 14%;border-radius:18px}
   body[data-page="home"] .mini-lab{padding:10px 12px 9px}
+  body[data-page="home"] .mini-lab__svg{height:84px}
   body[data-page="home"] .mini-lab__reads{gap:8px;margin-top:0}
   body[data-page="home"] .mini-lab__reads span{display:flex;align-items:baseline;justify-content:center;gap:4px;padding:2px 0;background:none;border:0}
   body[data-page="home"] .mini-lab__reads b{font-size:12.5px}
