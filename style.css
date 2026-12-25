@@ -826,3 +826,19 @@ body.dashboard-page .debt-main small{display:block;font-size:10.5px;font-weight:
 body.dashboard-page .debt-amt{flex:none;font-size:12px;font-weight:800;color:#9A3B2C;font-variant-numeric:tabular-nums}
 body.dashboard-page .debt-wa{flex:none;height:34px;padding:0 13px;font-size:11.5px;border-radius:9px;display:inline-flex;align-items:center}
 body.dashboard-page .debt-wa.is-off{opacity:.45;color:#7A8C9C;pointer-events:none;background:#F4F7F9}
+
+/* ==========================================================================
+   الحصص القادمة: كارت مختصر على لوحة المدرس
+   ========================================================================== */
+body.dashboard-page .next-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+body.dashboard-page .next-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border:1px solid var(--hair-soft);border-radius:12px;background:#fff;
+}
+body.dashboard-page .next-date{
+  flex:none;padding:6px 9px;border-radius:9px;background:#FBF6EC;border:1px solid rgba(169,123,46,.18);
+  font-size:11px;font-weight:800;color:#A57B32;white-space:nowrap;
+}
+body.dashboard-page .next-body{min-width:0}
+body.dashboard-page .next-body b{display:block;font-size:12.5px;font-weight:800;color:var(--navy-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.dashboard-page .next-body small{display:block;font-size:11px;font-weight:600;color:#93A2AF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

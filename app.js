@@ -25,6 +25,34 @@ function waPhone(raw) {
   return d.length >= 10 ? d : "";
 }
 const waLink = (phone, text) => "https://wa.me/" + waPhone(phone) + "?text=" + encodeURIComponent(text);
+/* 16:30 -> 4:30 م */
+function fmtTime(t) {
+  if (!t) return "";
+  const m = String(t).match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return "";
+  let h = Number(m[1]); const mm = m[2];
+  const ap = h < 12 ? "ص" : "م";
+  h = h % 12; if (h === 0) h = 12;
+  return `${h}:${mm} ${ap}`;
+}
+/* كارت الحصص القادمة: أقرب 4 حصص على كل المجموعات */
+function nextSessionsHTML(sessions, nameOf, today) {
+  const rows = (sessions || [])
+    .filter(s => s && s.date && s.date >= today)
+    .sort((a, b) => (a.date + (a.start_time || "")).localeCompare(b.date + (b.start_time || "")))
+    .slice(0, 4);
+  const head = '<div class="panel-heading"><div><span class="eyebrow">الجدول</span><h2>الحصص القادمة</h2></div></div>';
+  if (!rows.length) {
+    return '<section class="panel">' + head + '<div class="empty-state">مفيش حصص قادمة. ضيف حصة من تاب الحضور: المجموعة والتاريخ والوقت والموضوع.</div></section>';
+  }
+  return '<section class="panel">' + head + '<ul class="next-list">' + rows.map(s => {
+    const when = s.start_time ? fmtTime(s.start_time) : "";
+    return `<li class="next-item">
+      <span class="next-date">${esc(formatDate(s.date))}</span>
+      <span class="next-body"><b>${esc(s.topic || "حصة")}</b><small>${esc(nameOf(s.group_id))}${when ? " · " + esc(when) : ""}</small></span>
+    </li>`;
+  }).join("") + '</ul></section>';
+}
 const money = n => `${Number(n || 0).toLocaleString("ar-EG")} ج.م`;
 const SHELL = "app.html";
 const DASHBOARD = { teacher: SHELL, secretary: SHELL, student: SHELL, parent: SHELL };
@@ -365,7 +393,7 @@ async function initStudent() {
   if (nextHost) {
     if (sessions[0]) {
       const s0 = sessions[0];
-      nextHost.innerHTML = '<article class="today-card next-card"><div class="next-when"><span class="pill pill--task">الحصة الجاية</span><span>' + esc(formatDate(s0.date)) + '</span></div>' +
+      nextHost.innerHTML = '<article class="today-card next-card"><div class="next-when"><span class="pill pill--task">الحصة الجاية</span><span>' + esc(formatDate(s0.date)) + (s0.start_time ? " · " + esc(fmtTime(s0.start_time)) : "") + '</span></div>' +
         '<h3>' + esc(s0.topic || "حصة جديدة") + '</h3>' +
         '<p>' + esc(group?.name || "") + (group?.schedule ? ' · ' + esc(group.schedule) : "") + '</p></article>';
     } else {
@@ -377,7 +405,7 @@ async function initStudent() {
   const sessionsHost = $("#student-sessions");
   if (sessionsHost) {
     sessionsHost.innerHTML = sessions.length
-      ? sessions.map(s => '<article class="row-card"><span class="pill pill--task">حصة</span><div class="rc-body"><span class="rc-title">' + esc(s.topic || "حصة") + '</span><span class="rc-meta">' + esc(formatDate(s.date)) + ' · ' + esc(group?.name || "مجموعتك") + '</span></div></article>').join("")
+      ? sessions.map(s => '<article class="row-card"><span class="pill pill--task">حصة</span><div class="rc-body"><span class="rc-title">' + esc(s.topic || "حصة") + '</span><span class="rc-meta">' + esc(formatDate(s.date)) + (s.start_time ? " · " + esc(fmtTime(s.start_time)) : "") + ' · ' + esc(group?.name || "مجموعتك") + '</span></div></article>').join("")
       : emptyCard("مفيش حصص جاية", "أول ما تتحجز حصة لمجموعتك هتلاقيها هنا بموعدها وموضوعها.");
   }
 
@@ -567,7 +595,7 @@ async function initStaff(p, role) {
       sb.from("groups").select("id,name,grade,price,schedule,created_at").order("created_at", { ascending: false }),
       sb.from("profiles").select("id,name,email,phone,role,qr_code").order("name"),
       sb.from("enrollments").select("id,student_id,group_id,created_at").order("created_at", { ascending: false }).limit(1000),
-      sb.from("sessions").select("id,group_id,date,topic").order("date", { ascending: false }).limit(500),
+      sb.from("sessions").select("*").order("date", { ascending: false }).limit(500),
       sb.from("grades").select("id,student_id,group_id,title,score,total,created_at").order("created_at", { ascending: false }).limit(1000),
       sb.from("payments").select("id,student_id,group_id,amount,paid_at,status").order("created_at", { ascending: false }).limit(500),
       sb.from("parent_students").select("id,parent_id,student_id,relation,created_at"),
@@ -712,13 +740,24 @@ async function initStaff(p, role) {
   el("att-group")?.addEventListener("change", ev => {
     const rows = S.sessions.filter(s => s.group_id === ev.target.value);
     const s = el("att-session");
-    s.innerHTML = '<option value="">اختار الحصة</option>' + rows.map(x => `<option value="${x.id}">${formatDate(x.date)} - ${esc(x.topic || "حصة")}</option>`).join("");
+    s.innerHTML = '<option value="">اختار الحصة</option>' + rows.map(x => `<option value="${x.id}">${formatDate(x.date)}${x.start_time ? " " + fmtTime(x.start_time) : ""} - ${esc(x.topic || "حصة")}</option>`).join("");
   });
   el("session-form")?.addEventListener("submit", async ev => {
     ev.preventDefault();
-    const { error } = await sb.from("sessions").insert({ group_id: el("sess-group").value, date: el("sess-date").value, topic: el("sess-topic").value.trim() });
+    const payload = { group_id: el("sess-group").value, date: el("sess-date").value, topic: el("sess-topic").value.trim() };
+    const timeEl = el("sess-time"); const time = timeEl ? timeEl.value : "";
+    if (time) payload.start_time = time;
+    let { error } = await sb.from("sessions").insert(payload);
+    let withoutTime = false;
+    /* لو عمود الوقت لسه مش موجود في الداتابيز: نسجل الحصة من غيره ونقول له */
+    if (error && time && /start_time|schema cache|column .* does not exist/i.test(String(error.message || "") + " " + String(error.details || ""))) {
+      delete payload.start_time;
+      const r2 = await sb.from("sessions").insert(payload);
+      error = r2.error; withoutTime = !error;
+    }
     if (error) { toast(friendlyError(error)); return; }
-    toast("تمت إضافة الحصة"); await refresh();
+    toast(withoutTime ? "الحصة اتضافت بدون وقت — شغّل ملف supabase_sessions_time.sql مرة واحدة" : "تمت إضافة الحصة");
+    await refresh();
   });
   el("att-form")?.addEventListener("submit", async ev => {
     ev.preventDefault();
@@ -812,6 +851,12 @@ async function initStaff(p, role) {
     S.editingGrade = null; el("grade-save").textContent = "حفظ الدرجة"; el("grade-cancel").hidden = true;
     await refresh();
   });
+
+  /* ---------- الحصص القادمة ---------- */
+  function renderNextSessions() {
+    const host = el("next-sessions"); if (!host) return;
+    host.innerHTML = nextSessionsHTML(S.sessions, groupName, today());
+  }
 
   /* ---------- تحليلات المدفوعات: مطلوب / متحصل / باقي لكل مجموعة ---------- */
   function renderPayAnalytics() {
@@ -1164,7 +1209,7 @@ async function initStaff(p, role) {
   async function refresh() {
     const ok = await loadAll(); if (!ok) return;
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
-    renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics();
+    renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics(); renderNextSessions();
     if (p === "t") {
       renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
@@ -1368,7 +1413,7 @@ async function renderParentChild(childId) {
   const latestLabel = $("#child-latest-grade-label"); if (latestLabel) latestLabel.textContent = grades[0]?.title || "مفيش درجات بعد";
 
   const sHost = $("#child-sessions");
-  if (sHost) sHost.innerHTML = sessions.length ? sessions.map(s => `<div class="data-row"><div><b>${esc(s.topic || "حصة")}</b><small>${formatDate(s.date)}</small></div></div>`).join("") : '<div class="empty-state">مفيش حصص قادمة مسجلة.</div>';
+  if (sHost) sHost.innerHTML = sessions.length ? sessions.map(s => `<div class="data-row"><div><b>${esc(s.topic || "حصة")}</b><small>${formatDate(s.date)}${s.start_time ? " · " + esc(fmtTime(s.start_time)) : ""}</small></div></div>`).join("") : '<div class="empty-state">مفيش حصص قادمة مسجلة.</div>';
 
   const aHost = $("#child-attendance");
   if (aHost) aHost.innerHTML = attendance.length ? table(["الحصة", "التاريخ", "الحالة"], attendance.map(a => [esc(a.sessions?.topic || "حصة"), formatDate(a.sessions?.date), attLabel(a.status)])) : '<div class="empty-state">مفيش حضور مسجل لسه.</div>';
