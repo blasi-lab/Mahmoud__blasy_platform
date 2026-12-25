@@ -521,7 +521,9 @@ async function initStaff(p, role) {
     const host = el("students"); if (!host) return;
     if (!rows.length) { host.innerHTML = '<div class="empty-state">مفيش طلاب مسجلين لسه. ضيف طالب من فوق بالبريد اللي سجل بيه.</div>'; return; }
     const cur = (S.settings.find(x => x.key === "currency") || {}).value || "";
-    const money = n => (Number(n) || 0).toLocaleString("ar-EG") + (cur ? " " + esc(cur) : "");
+    // المبلغ بيتعرض دايمًا موجب؛ الاتجاه (متأخرات / مدفوع مقدماً) هو اللي بيقول الإشارة
+    // المبالغ بأرقام لاتينية: الصفر العربي (٠) جنب العملة بيتقري كأنه علامة سالب
+    const money = n => Math.abs(Number(n) || 0).toLocaleString("en-US") + (cur ? " " + esc(cur) : "");
     host.innerHTML = table(["الطالب", "الموبايل", "المجموعة", "الحساب", "الكود", ""], rows.map(e => {
       const st = studentOf(e.student_id);
       const b = S.balances.find(x => x.student_id === e.student_id && x.group_id === e.group_id) || null;
@@ -529,7 +531,7 @@ async function initStaff(p, role) {
       if (b) {
         const v = Number(b.balance) || 0;
         const cls = v > 0 ? "bal-due" : v < 0 ? "bal-ahead" : "bal-ok";
-        const txt = v > 0 ? "متأخرات " + money(v) : v < 0 ? "مدفوع مقدماً " + money(Math.abs(v)) : "مظبوط";
+        const txt = v > 0 ? "متأخرات " + money(v) : v < 0 ? "مدفوع مقدماً " + money(v) : "مظبوط";
         balCell = `<span class="bal ${cls}">${txt}</span>` + (b.due_date ? `<small class="bal-due-date">الاستحقاق ${formatDate(b.due_date)}</small>` : "");
       }
       return [inline("profiles", st.id, "name", st.name), inline("profiles", st.id, "phone", st.phone),
