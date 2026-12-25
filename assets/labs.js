@@ -33,8 +33,14 @@
       var v = Math.sqrt(2 * a * L);
       return { th: th, a: a, t: t, v: v };
     }
+    // طول الوتر على الشاشة بيتقصّر عند الزوايا الكبيرة عشان المستوى ميتقصّش من فوق
+    function chord(th) {
+      var maxRise = BASE_Y - 34;
+      return Math.min(PX, maxRise / Math.max(0.2, Math.sin(th)));
+    }
     function place(th, k) {
-      var apexX = RIGHT_X - PX * Math.cos(th), apexY = BASE_Y - PX * Math.sin(th);
+      var P = chord(th);
+      var apexX = RIGHT_X - P * Math.cos(th), apexY = BASE_Y - P * Math.sin(th);
       var x = apexX + (RIGHT_X - apexX) * k, y = apexY + (BASE_Y - apexY) * k;
       // البلوك يقعد على السطح: نزيحه بنص ارتفاعه في اتجاه عمودي على المستوى
       var off = 16;
@@ -43,7 +49,8 @@
     }
     function draw() {
       var m = model();
-      svg.querySelector("path").setAttribute("d", "M34 " + BASE_Y + " L" + RIGHT_X + " " + BASE_Y + " L" + (RIGHT_X - PX * Math.cos(m.th)).toFixed(1) + " " + (BASE_Y - PX * Math.sin(m.th)).toFixed(1) + " Z");
+      var P = chord(m.th);
+      svg.querySelector("path").setAttribute("d", "M34 " + BASE_Y + " L" + RIGHT_X + " " + BASE_Y + " L" + (RIGHT_X - P * Math.cos(m.th)).toFixed(1) + " " + (BASE_Y - P * Math.sin(m.th)).toFixed(1) + " Z");
       place(m.th, 0);
       aOut.textContent = angle.value + "\u00B0";
       mOut.textContent = mass.value + " \u0643\u062C\u0645";
