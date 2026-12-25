@@ -15,6 +15,16 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 /* نسبة مئوية: الرقم وعلامة % وحدة واحدة LTR معزولة، عشان في سياق RTL العلامة
    ما تروحش للناحية التانية وتتقري %75 بدل 75% */
 const pctHtml = n => `<span class="ltr-num" dir="ltr">${esc(n)}%</span>`;
+/* رقم واتساب: أرقام بس، وبكود الدولة. 01xxxxxxxxx المصري بيبقى 201xxxxxxxxx */
+function waPhone(raw) {
+  let d = String(raw || "").replace(/[^0-9]/g, "");
+  if (!d) return "";
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.startsWith("0")) d = "20" + d.slice(1);
+  else if (d.length === 10 && d.startsWith("1")) d = "20" + d;
+  return d.length >= 10 ? d : "";
+}
+const waLink = (phone, text) => "https://wa.me/" + waPhone(phone) + "?text=" + encodeURIComponent(text);
 const money = n => `${Number(n || 0).toLocaleString("ar-EG")} ج.م`;
 const SHELL = "app.html";
 const DASHBOARD = { teacher: SHELL, secretary: SHELL, student: SHELL, parent: SHELL };
@@ -417,7 +427,7 @@ let teacherGroups = [], teacherStudents = [];
    المطلوب = مجموع due_total (سعر الاشتراك × عدد الشهور لكل طالب)
    المتحصل = مجموع paid_total، والباقي = المطلوب - المتحصل
    النسب محسوبة ومقصوصة على 0..100، ولو المطلوب صفر بتطلع 0% من غير قسمة على صفر */
-function payAnalyticsHTML(groups, balances, cur) {
+function payAnalyticsHTML(groups, balances, cur, people, links) {
   const money = n => Math.abs(Number(n) || 0).toLocaleString("en-US") + (cur ? " " + esc(cur) : "");
   const share = (part, whole) => (whole > 0 ? Math.max(0, Math.min(100, Math.round((part / whole) * 100))) : 0);
 
@@ -469,11 +479,70 @@ function payAnalyticsHTML(groups, balances, cur) {
     </li>`;
   }).join("");
 
+  /* ---------- المتأخرات: مين عليه فلوس، وكام، وزر واتساب ---------- */
+  const byId = new Map((people || []).map(x => [x.id, x]));
+  const parentOf = new Map();
+  (links || []).forEach(l => { if (l && l.student_id && !parentOf.has(l.student_id)) parentOf.set(l.student_id, l.parent_id); });
+  const debtorPhone = b => {
+    const st = byId.get(b.student_id) || {};
+    const pid = parentOf.get(b.student_id);
+    const pa = pid ? (byId.get(pid) || {}) : {};
+    return { phone: waPhone(st.phone) ? st.phone : (waPhone(pa.phone) ? pa.phone : ""), from: waPhone(st.phone) ? "الطالب" : "ولي الأمر" };
+  };
+  const debts = (balances || [])
+    .filter(b => (Number(b.balance) || 0) > 0)
+    .map(b => {
+      const st = byId.get(b.student_id) || {};
+      const ph = debtorPhone(b);
+      return {
+        name: st.name || "طالب", groupId: b.group_id, groupName: b.group_name || "مجموعة",
+        amount: Number(b.balance) || 0, due: b.due_date || "", phone: ph.phone, from: ph.from
+      };
+    });
+  const owedTotal = debts.reduce((t, d) => t + d.amount, 0);
+
+  let debtsHtml;
+  if (!debts.length) {
+    debtsHtml = '<div class="empty-state">مفيش متأخرات — كل الطلاب مظبوطين.</div>';
+  } else {
+    const sections = new Map();
+    debts.forEach(d => {
+      if (!sections.has(d.groupId)) sections.set(d.groupId, { name: d.groupName, rows: [], sum: 0 });
+      const sec = sections.get(d.groupId);
+      sec.rows.push(d); sec.sum += d.amount;
+    });
+    debtsHtml = [...sections.values()]
+      .sort((a, b) => b.sum - a.sum || a.name.localeCompare(b.name, "ar"))
+      .map(sec => {
+        const rows = sec.rows.sort((a, b) => b.amount - a.amount).map(d => {
+          const month = d.due ? formatDate(d.due) : "";
+          const msg = `أهلاً، تذكير بخصوص اشتراك ${d.name} في ${sec.name}. المتبقي ${money(d.amount)}${month ? "، والاستحقاق " + month : ""}. شكراً، د محمود بلاسي`;
+          const btn = d.phone
+            ? `<a class="btn btn-ghost btn-sm debt-wa" href="${esc(waLink(d.phone, msg))}" target="_blank" rel="noopener">واتساب</a>`
+            : '<span class="btn btn-ghost btn-sm debt-wa is-off" aria-disabled="true">مفيش رقم</span>';
+          return `<li class="debt-row">
+            <div class="debt-main"><b>${esc(d.name)}</b><small>${month ? "استحقاق " + esc(month) : "متأخر"}</small></div>
+            <span class="debt-amt">${money(d.amount)}</span>
+            ${btn}
+          </li>`;
+        }).join("");
+        return `<div class="debt-group">
+          <div class="debt-group-head"><span>${esc(sec.name)}</span><b>${money(sec.sum)}</b></div>
+          <ul class="debt-rows">${rows}</ul>
+        </div>`;
+      }).join("");
+  }
+
   return kpis
     + '<div class="pay-board">'
     + '<div class="pay-board-top"><div><span class="eyebrow">التحصيل لكل مجموعة</span><h3>المتحصل مقابل الباقي</h3></div>'
     + '<div class="pay-legend"><i class="paid"></i>متحصل<i class="due"></i>باقي</div></div>'
     + `<ul class="pay-rows">${list}</ul>`
+    + '</div>'
+    + '<div class="pay-board pay-debts">'
+    + '<div class="pay-board-top"><div><span class="eyebrow">متأخرات</span><h3>الطلاب اللي عليهم فلوس</h3></div>'
+    + `<span class="debt-total">${money(owedTotal)}</span></div>`
+    + debtsHtml
     + '</div>';
 }
 
@@ -485,7 +554,7 @@ async function initStaff(p, role) {
   const dashName = $("#dash-name"); if (dashName) dashName.textContent = ctx.profile.name || ctx.user.email;
   initTabs(); initModals();
 
-  const S = { groups: [], people: [], students: [], enrollments: [], sessions: [], grades: [], payments: [], links: [], parents: [], targets: [], stats: [], shifts: [], settings: [], audit: [], site: [], editingGroup: null, editingGrade: null, editingStudent: null, qrStudent: null };
+  const S = { groups: [], people: [], students: [], enrollments: [], sessions: [], grades: [], payments: [], links: [], parents: [], targets: [], stats: [], shifts: [], settings: [], audit: [], site: [], gstats: [], balances: [], editingGroup: null, editingGrade: null, editingStudent: null, qrStudent: null };
   const el = id => $("#" + p + "-" + id);
   const say = (id, text, bad) => { const e = el(id); if (e) { e.textContent = text || ""; e.style.color = bad ? "#a33" : "#1d6b58"; } };
   const opt = (rows, label, placeholder) => '<option value="">' + esc(placeholder || "اختار") + '</option>' + rows.map(r => `<option value="${r.id}">${esc(label(r))}</option>`).join("");
@@ -494,14 +563,16 @@ async function initStaff(p, role) {
   const pick = (attr, rows, current, label) => `<select data-${attr}>` + rows.map(r => `<option value="${r.id}" ${r.id === current ? "selected" : ""}>${esc(label(r))}</option>`).join("") + '</select>';
 
   async function loadAll() {
-    const [g, pe, e, s, gr, pay, lnk] = await Promise.all([
+    const [g, pe, e, s, gr, pay, lnk, gs, bal] = await Promise.all([
       sb.from("groups").select("id,name,grade,price,schedule,created_at").order("created_at", { ascending: false }),
       sb.from("profiles").select("id,name,email,phone,role,qr_code").order("name"),
       sb.from("enrollments").select("id,student_id,group_id,created_at").order("created_at", { ascending: false }).limit(1000),
       sb.from("sessions").select("id,group_id,date,topic").order("date", { ascending: false }).limit(500),
       sb.from("grades").select("id,student_id,group_id,title,score,total,created_at").order("created_at", { ascending: false }).limit(1000),
       sb.from("payments").select("id,student_id,group_id,amount,paid_at,status").order("created_at", { ascending: false }).limit(500),
-      sb.from("parent_students").select("id,parent_id,student_id,relation,created_at")
+      sb.from("parent_students").select("id,parent_id,student_id,relation,created_at"),
+      sb.from("group_stats").select("group_id,capacity,students,last_session"),
+      sb.from("student_balances").select("*")
     ]);
     if (g.error) { showLoadError(g.error); return false; }
     S.groups = g.data || [];
@@ -509,6 +580,7 @@ async function initStaff(p, role) {
     S.students = S.people.filter(x => x.role === "student");
     S.parents = S.people.filter(x => x.role === "parent");
     S.enrollments = e.data || []; S.sessions = s.data || []; S.grades = gr.data || []; S.payments = pay.data || []; S.links = lnk.data || [];
+    S.gstats = gs.data || []; S.balances = bal.data || [];
     return true;
   }
 
@@ -525,10 +597,22 @@ async function initStaff(p, role) {
     });
     const host = el("students"); if (!host) return;
     if (!rows.length) { host.innerHTML = '<div class="empty-state">مفيش طلاب مسجلين لسه. ضيف طالب من فوق بالبريد اللي سجل بيه.</div>'; return; }
-    host.innerHTML = table(["الطالب", "الموبايل", "المجموعة", "الكود", ""], rows.map(e => {
+    const cur = (S.settings.find(x => x.key === "currency") || {}).value || "";
+    // المبلغ بيتعرض دايمًا موجب؛ الاتجاه (متأخرات / مدفوع مقدماً) هو اللي بيقول الإشارة
+    // المبالغ بأرقام لاتينية: الصفر العربي (٠) جنب العملة بيتقري كأنه علامة سالب
+    const money = n => Math.abs(Number(n) || 0).toLocaleString("en-US") + (cur ? " " + esc(cur) : "");
+    host.innerHTML = table(["الطالب", "الموبايل", "المجموعة", "الحساب", "الكود", ""], rows.map(e => {
       const st = studentOf(e.student_id);
+      const b = S.balances.find(x => x.student_id === e.student_id && x.group_id === e.group_id) || null;
+      let balCell = "—";
+      if (b) {
+        const v = Number(b.balance) || 0;
+        const cls = v > 0 ? "bal-due" : v < 0 ? "bal-ahead" : "bal-ok";
+        const txt = v > 0 ? "متأخرات " + money(v) : v < 0 ? "مدفوع مقدماً " + money(v) : "مظبوط";
+        balCell = `<span class="bal ${cls}">${txt}</span>` + (b.due_date ? `<small class="bal-due-date">الاستحقاق ${formatDate(b.due_date)}</small>` : "");
+      }
       return [inline("profiles", st.id, "name", st.name), inline("profiles", st.id, "phone", st.phone),
-        pick("enr", S.groups, e.group_id, g => g.name), `<code>${esc(st.qr_code || "—")}</code>`,
+        pick("enr", S.groups, e.group_id, g => g.name), balCell, `<code>${esc(st.qr_code || "—")}</code>`,
         `<button class="btn btn-ghost btn-sm" data-qr="${e.student_id}">بطاقة QR</button><button class="btn btn-ghost btn-sm" data-drop="${e.id}">إزالة</button>`];
     }));
     $$("#" + p + "-students select[data-enr]").forEach((sel, i) => sel.dataset.enr = rows[i].id);
@@ -733,7 +817,7 @@ async function initStaff(p, role) {
   function renderPayAnalytics() {
     const host = el("pay-analytics"); if (!host) return;
     const cur = (S.settings.find(x => x.key === "currency") || {}).value || "ج.م";
-    host.innerHTML = payAnalyticsHTML(S.groups, S.balances, cur);
+    host.innerHTML = payAnalyticsHTML(S.groups, S.balances, cur, S.people, S.links);
   }
 
   /* ---------- المدفوعات ---------- */
