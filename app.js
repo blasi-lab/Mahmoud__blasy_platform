@@ -388,15 +388,42 @@ async function initStudent() {
   const groupName = $("#student-group");
   if (groupName) groupName.textContent = group?.name || "غير محددة";
 
-  let sessions = [], materials = [], grades = [], attendance = [];
+  let sessions = [], materials = [], grades = [], attendance = [], gstats = [], balances = [], currency = "";
   if (groupIds.length) {
-    const [s, m, g, a] = await Promise.all([
+    const [s, m, g, a, gsRes, balRes, curRes] = await Promise.all([
       sb.from("sessions").select("*").in("group_id", groupIds).gte("date", new Date().toISOString().slice(0, 10)).order("date"),
       sb.from("materials").select("*").in("group_id", groupIds).eq("visible_to_students", true).order("created_at", { ascending: false }),
       sb.from("grades").select("*").eq("student_id", uid).order("created_at", { ascending: false }).limit(10),
-      sb.from("attendance").select("status,session_id").eq("student_id", uid)
+      sb.from("attendance").select("status,session_id").eq("student_id", uid),
+      sb.from("group_stats").select("group_id,capacity,students").in("group_id", groupIds.length ? groupIds : ["00000000-0000-0000-0000-000000000000"]),
+      sb.from("student_balances").select("*").eq("student_id", uid),
+      sb.from("settings").select("value").eq("key", "currency").maybeSingle()
     ]);
     sessions = s.data || []; materials = m.data || []; grades = g.data || []; attendance = a.data || [];
+    gstats = gsRes.data || []; balances = balRes.data || []; currency = (curRes && curRes.data && curRes.data.value) || "";
+  }
+
+  /* السعة والحساب: من group_stats و student_balances */
+  const stat = group ? (gstats || []).find(x => x.group_id === group.id) : null;
+  const groupCard = $("#student-group");
+  if (groupCard && groupCard.parentElement) {
+    const small = groupCard.parentElement.querySelector("small");
+    if (small) small.textContent = stat ? (stat.capacity ? stat.students + " من " + stat.capacity + " طالب" : stat.students + " طالب في المجموعة") : "المجموعة المسجل فيها";
+  }
+  const balHost = $("#student-balance");
+  if (balHost) {
+    const b = (balances || []).find(x => !group || x.group_id === group.id) || (balances || [])[0];
+    if (!b) balHost.innerHTML = "";
+    else {
+      const cur = currency;
+      const amount = Math.abs(Number(b.balance) || 0).toLocaleString("en-US") + (cur ? " " + esc(cur) : "");
+      const v = Number(b.balance) || 0;
+      const tone = v > 0 ? "pill--money" : "pill--muted";
+      const word = v > 0 ? "متأخرات" : v < 0 ? "مدفوع مقدماً" : "مظبوط";
+      balHost.innerHTML = '<section class="panel"><div class="panel-heading"><div><span class="eyebrow">حسابك</span><h2>المدفوعات</h2></div></div>' +
+        '<article class="row-card"><span class="pill ' + tone + '">' + esc(word) + '</span><div class="rc-body"><span class="rc-title">' + (v === 0 ? "مفيش أي متأخرات" : amount) + '</span>' +
+        '<span class="rc-meta">' + (b.due_date ? "الاستحقاق " + esc(formatDate(b.due_date)) : "") + '</span></div></article></section>';
+    }
   }
 
   const present = attendance.filter(x => x.status === "present").length;
