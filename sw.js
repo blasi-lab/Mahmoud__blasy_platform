@@ -3,22 +3,24 @@
    القاعدة: مفيش صفحة ولا ستايل قديم بعد أي نشر.
    كل الطلبات بتروح للنت الأول، والكاش بديل بس لما النت يقطع.
    ============================================================ */
-const VERSION = "20261225i";
+const VERSION = "20261225j";
 const CACHE = "blasy-shell-" + VERSION;
 const SHELL = [
   "./",
   "./index.html",
   "./login.html",
   "./register.html",
-  "./style.css?v=20261225i",
-  "./landing.css?v=20261225i",
+  "./style.css?v=20261225n",
+  "./landing.css?v=20261225o",
   "./assets/lab.js?v=20261225i",
   "./assets/labs.js?v=20261225i",
   "./assets/mini-lab.js?v=20261225i",
   "./assets/site-auth.js?v=20261225i",
   "./manifest.webmanifest",
-  "./assets/icon-192.png",
-  "./assets/icon-512.png"
+  "./assets/logo-192.png",
+  "./assets/logo-512.png",
+  "./assets/logo-tile.svg",
+  "./assets/logo-maskable-512.png"
 ];
 
 self.addEventListener("install", (e) => {
