@@ -34,3 +34,12 @@ body.embedded .dashboard { padding-top: 4px; }
 .preview-label { font-size: 13px; color: #6b7280; align-self: center; margin-inline-end: 6px; }
 .preview-banner { background: #1d2a3a; color: #fff; font-size: 13px; padding: 8px 16px; text-align: center; }
 body.preview-mode .dash-header { display: none; }
+
+/* ---------- أرقام الطالب ---------- */
+.metric-list { display:grid; gap:14px; }
+.metric-row { background:#f7f8fa; border-radius:14px; padding:12px 14px; }
+.metric-head { display:flex; justify-content:space-between; font-size:14px; margin-bottom:8px; }
+.metric-head strong { font-size:16px; color:#1d2a3a; }
+.metric-row .bar { height:8px; background:#e6e9ee; border-radius:999px; overflow:hidden; }
+.metric-row .bar i { display:block; height:100%; background:#c9a227; border-radius:999px; }
+.metric-row small { display:block; margin-top:6px; color:#6b7280; font-size:12px; }

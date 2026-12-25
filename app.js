@@ -223,6 +223,7 @@ async function initStudent() {
   }
   const present = attendance.filter(x => x.status === "present").length;
   const rate = $("#attendance-rate"); if (rate) rate.textContent = attendance.length ? `${Math.round(present / attendance.length * 100)}%` : "—";
+  await paintMetrics($("#student-metrics"), uid, groupIds);
   const latest = $("#latest-grade"); if (latest) latest.textContent = grades[0] ? `${grades[0].score}/${grades[0].total}` : "—";
   const latestLabel = $("#latest-grade-label"); if (latestLabel) latestLabel.textContent = grades[0]?.title || "لا توجد درجات بعد";
   const next = $("#next-session"); if (next) next.textContent = sessions[0] ? formatDate(sessions[0].date) : "لا توجد";
@@ -1007,6 +1008,7 @@ async function renderParentChild(childId) {
     sessions = sRes.data || []; attendance = aRes.data || []; grades = gRes.data || []; payments = pRes.data || [];
   }
 
+  await paintMetrics($("#child-metrics"), childId, groupIds);
   const present = attendance.filter(x => x.status === "present").length;
   const rate = $("#child-attendance-rate"); if (rate) rate.textContent = attendance.length ? `${Math.round(present / attendance.length * 100)}%` : "—";
   const latest = $("#child-latest-grade"); if (latest) latest.textContent = grades[0] ? `${grades[0].score}/${grades[0].total}` : "—";
@@ -1035,6 +1037,45 @@ async function renderParentChild(childId) {
   if (pHost) pHost.innerHTML = payments.length ? table(["المبلغ", "التاريخ"], payments.map(p => [money(p.amount), formatDate(p.paid_at)])) : '<div class="empty-state">مفيش مدفوعات مسجلة لسه.</div>';
 }
 
+async function studentMetrics(studentId, groupIds) {
+  const [att, gr, allGr] = await Promise.all([
+    sb.from("attendance").select("status").eq("student_id", studentId),
+    sb.from("grades").select("score,total").eq("student_id", studentId),
+    groupIds && groupIds.length ? sb.from("grades").select("title").in("group_id", groupIds) : Promise.resolve({ data: [] })
+  ]);
+  const rows = att.data || [], mine = gr.data || [];
+  const held = rows.length, present = rows.filter(r => r.status === "present" || r.status === "late").length;
+  const absent = held - present;
+  const scoreSum = mine.reduce((s, g) => s + Number(g.score || 0), 0);
+  const totalSum = mine.reduce((s, g) => s + Number(g.total || 0), 0);
+  const quizzesTotal = new Set((allGr.data || []).map(g => g.title)).size;
+  return {
+    held, present, absent,
+    attendPct: held ? Math.round(present / held * 100) : 0,
+    absentPct: held ? Math.round(absent / held * 100) : 0,
+    grades: mine.length, scoreSum, totalSum,
+    excelPct: totalSum ? Math.round(scoreSum / totalSum * 100) : 0,
+    quizzesTotal,
+    quizPct: quizzesTotal ? Math.round(mine.length / quizzesTotal * 100) : 0
+  };
+}
+async function paintMetrics(host, studentId, groupIds) {
+  try { renderMetrics(host, await studentMetrics(studentId, groupIds)); }
+  catch (e) { if (host) host.innerHTML = `<div class="empty-state" style="color:#a33">تعذر حساب الأرقام: ${esc(friendlyError(e))}</div>`; }
+}
+function metricRow(label, value, note, pct) {
+  const w = Math.max(0, Math.min(100, Math.round(pct || 0)));
+  return `<div class="metric-row"><div class="metric-head"><span>${esc(label)}</span><strong>${esc(value)}</strong></div><div class="bar"><i style="width:${w}%"></i></div><small>${esc(note || "")}</small></div>`;
+}
+function renderMetrics(host, d) {
+  if (!host) return;
+  if (!d.held && !d.grades) { host.innerHTML = '<div class="empty-state">مفيش بيانات كفاية لسه: أول ما تتحفظ درجات وحضور الأرقام هتظهر هنا.</div>'; return; }
+  host.innerHTML =
+    metricRow("نسبة الحضور", d.held ? `${d.attendPct}%` : "—", d.held ? `${d.present} من ${d.held} حصة` : "مفيش حصص مسجلة", d.attendPct) +
+    metricRow("نسبة الغياب", d.held ? `${d.absentPct}%` : "—", d.held ? `${d.absent} حصة غياب` : "مفيش حصص مسجلة", d.absentPct) +
+    metricRow("نسبة التفوق", d.grades ? `${d.excelPct}%` : "لسه مفيش درجات", d.grades ? `${d.scoreSum} من ${d.totalSum} في ${d.grades} تقييم` : "أول ما تتحفظ درجة هتظهر", d.excelPct) +
+    metricRow("نسبة الكويزات", d.quizzesTotal ? `${d.quizPct}%` : "—", d.quizzesTotal ? `${d.grades} من ${d.quizzesTotal} كويز في مجموعته` : "مفيش كويزات مسجلة", d.quizPct);
+}
 function attLabel(status) {
   return ({ present: "حاضر", absent: "غائب", late: "متأخر" })[status] || "—";
 }
