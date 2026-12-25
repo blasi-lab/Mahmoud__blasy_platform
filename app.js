@@ -549,7 +549,7 @@ async function initStaff(p, role) {
       const r3 = t.target_sessions ? Math.min(1, sess / t.target_sessions) : 1;
       const pct = Math.round((r1 + r2 + r3) / 3 * 100);
       const bonus = s.override_bonus ?? Math.round(Number(t.bonus_amount || 0) * (pct / 100));
-      return [esc(s.name || "—"), `${students}/${t.target_students || 0}`, `${money(payTotal)} / ${money(t.target_payments || 0)}`, `${sess}/${t.target_sessions || 0}`,
+      return [esc(s.name || "—"), `${students}/${t.target_students || 0}`, `${money(payTotal)} من ${money(t.target_payments || 0)}`, `${sess}/${t.target_sessions || 0}`,
         `${money(t.bonus_amount || 0)}`, `${pct}%`, `<b>${money(bonus)}</b>`];
     }));
   }
