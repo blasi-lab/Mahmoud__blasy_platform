@@ -24,6 +24,14 @@ function waPhone(raw) {
   else if (d.length === 10 && d.startsWith("1")) d = "20" + d;
   return d.length >= 10 ? d : "";
 }
+/* 201018157098 -> 01018157098 : التخزين دولي والعرض محلي */
+function waLocal(raw) {
+  const d = waPhone(raw) || String(raw || "").replace(/[^0-9]/g, "");
+  if (!d) return "";
+  if (d.startsWith("20") && d.length === 12) return "0" + d.slice(2);
+  if (d.length === 10 && d.startsWith("1")) return "0" + d;
+  return d;
+}
 const waLink = (phone, text) => "https://wa.me/" + waPhone(phone) + "?text=" + encodeURIComponent(text);
 /* 16:30 -> 4:30 م */
 function fmtTime(t) {
@@ -185,7 +193,7 @@ const SITE_KEYS = [
 ];
 /* الحقول السريعة في تاب صفحة الموقع: الأربعة اللي بتتعدل كل شوية */
 const SITE_QUICK = [
-  { k: "contact.whatsapp", l: "رقم الواتساب",        h: "بصيغة دولية، مثال 201012345678", rows: 1 },
+  { k: "contact.whatsapp", l: "رقم الواتساب",        h: "مثال 01012345678، وبيتخزن دولي لوحده", rows: 1 },
   { k: "hero.note",        l: "سطر في الهيرو",       h: "سطر قصير تحت وصف الهيرو",        rows: 2 },
   { k: "prices.note",      l: "ملاحظة تحت الأسعار",  h: "تفاصيل الاشتراك أو اللي بيشمله",  rows: 2 },
   { k: "payment.note",     l: "ملاحظة الدفع",        h: "طريقة الدفع والمواعيد",           rows: 2 }
@@ -202,7 +210,7 @@ function siteApply(rows) {
     const node = document.querySelector(def.s);
     if (!node) continue;
     try {
-      if (def.m === "text") node.textContent = v;
+      if (def.m === "text") node.textContent = def.k === "contact.whatsapp" ? waLocal(v) : v;
       else if (def.m === "btn") {                       /* الزرار فيه سهم svg: بنغيّر النص بس */
         const textNode = [...node.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
         if (textNode) textNode.textContent = v + " "; else node.insertBefore(document.createTextNode(v + " "), node.firstChild);
@@ -231,6 +239,18 @@ function siteApply(rows) {
         }
       }
     } catch (e) { /* عنصر واحد فشل ميفسدش الصفحة */ }
+  }
+  /* أزرار الواتساب في الصفحة العامة: اللينك يتبع الرقم المحفوظ،
+     ولو مفيش قيمة بيسيب الرقم المكتوب في الماركب */
+  const waDigits = waPhone(val("contact.whatsapp") || "");
+  if (waDigits) {
+    $$('a[href*="wa.me/"]').forEach(a => {
+      const href = a.getAttribute("href") || "";
+      const q = href.indexOf("?");
+      a.setAttribute("href", "https://wa.me/" + waDigits + (q > -1 ? href.slice(q) : ""));
+    });
+    /* وروابط الاتصال المباشر كمان، عشان الرقم المعروض واللي بيتطلب واحد */
+    $$('a[href^="tel:"]').forEach(a => a.setAttribute("href", "tel:+" + waDigits));
   }
 }
 
@@ -1000,7 +1020,11 @@ async function initStaff(p, role) {
     const host = el("site-quick"); if (!host) return;
     const byKey = new Map(S.site.map(r => [r.key, r.value || ""]));
     host.innerHTML = '<form id="' + p + '-site-quick-form" class="site-quick-form">'
-      + SITE_QUICK.map(f => `<label>${esc(f.l)}<textarea data-qk="${f.k}" rows="${f.rows}" placeholder="${esc(f.h)}">${esc(byKey.get(f.k) || "")}</textarea><small>${esc(f.h)}</small></label>`).join("")
+      + SITE_QUICK.map(f => {
+        const cur = byKey.get(f.k) || "";
+        const shown = f.k === "contact.whatsapp" ? waLocal(cur) : cur;
+        return `<label>${esc(f.l)}<textarea data-qk="${f.k}" rows="${f.rows}" placeholder="${esc(f.h)}">${esc(shown)}</textarea><small>${esc(f.h)}</small></label>`;
+      }).join("")
       + '<button class="btn btn-gold btn-full" type="submit">حفظ نصوص الصفحة</button></form>';
     const form = el("site-quick-form");
     form?.addEventListener("submit", async ev => {
@@ -1025,7 +1049,7 @@ async function initStaff(p, role) {
       const v = byKey.get(def.k) || "";
       const isMedia = def.m.indexOf("attr:") === 0;
       return [esc(def.l),
-        isMedia ? `<span class="muted">${esc(v || "—")}</span>` : inline("site_content", def.k, "value", v, "text", "key"),
+        isMedia ? `<span class="muted">${esc(v || "—")}</span>` : inline("site_content", def.k, "value", def.k === "contact.whatsapp" ? waLocal(v) : v, "text", "key"),
         isMedia ? `<input type="file" accept="${def.m.indexOf("poster") > -1 || def.m.indexOf("src") > -1 ? "image/*" : "video/*"}" data-upload="${def.k}" data-kind="media">` : ""];
     }));
     $$("#" + p + "-site input[data-upload]").forEach(inp => inp.addEventListener("change", async ev => {
@@ -1222,8 +1246,10 @@ async function initStaff(p, role) {
       if (inp) {
         const raw = inp.value;
         const value = inp.type === "number" ? (raw === "" ? null : Number(raw)) : (raw.trim() === "" ? null : raw.trim());
+        const value2 = inp.dataset.tbl === "site_content" && inp.dataset.id === "contact.whatsapp" && value
+          ? (waPhone(value) || value) : value;
         const payload = inp.dataset.tbl === "site_content"
-          ? { key: inp.dataset.id, value }
+          ? { key: inp.dataset.id, value: value2 }
           : { [inp.dataset.field]: value };
         const q = inp.dataset.tbl === "site_content"
           ? sb.from("site_content").upsert(payload, { onConflict: "key" })
