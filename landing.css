@@ -118,8 +118,8 @@ body[data-page="home"] .hero h1 em{
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 body[data-page="home"] .hero h1 em::after{
-  content:"";position:absolute;inset-inline:2%;bottom:.02em;height:.14em;border-radius:50%;
-  background:radial-gradient(ellipse at center,rgba(216,173,89,.55),transparent 72%);
+  content:"";position:absolute;inset-inline:3%;bottom:.02em;height:3px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,rgba(169,123,46,.60) 16%,rgba(169,123,46,.60) 84%,transparent);
 }
 body[data-page="home"] .hero-lead{max-width:520px;color:#5F7181;font-size:15.5px;line-height:2.05;margin:0 0 28px}
 body[data-page="home"] .hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -401,7 +401,7 @@ body[data-page="home"] [data-reveal].is-in{opacity:1;transform:none}
   body[data-page="home"] .stamp{width:74px;height:74px;font-size:7px;inset-inline-end:0;top:-2%}
   body[data-page="home"] .stamp strong{font-size:11px}
   body[data-page="home"] .chip--formula{font-size:12px;padding:8px 12px;inset-inline-start:-3%}
-  body[data-page="home"] .chip--note{padding:9px 12px;inset-inline-end:-3%;bottom:16%}
+  body[data-page="home"] .chip--note{padding:9px 12px;inset-inline-end:-3%;bottom:23%}
   body[data-page="home"] .chip--note b{font-size:11px}
   body[data-page="home"] .chip--note small{font-size:9px}
   body[data-page="home"] .steps,body[data-page="home"] .feature-grid,body[data-page="home"] .group-grid{grid-template-columns:1fr}
