@@ -33,6 +33,29 @@ function waLocal(raw) {
   return d;
 }
 const waLink = (phone, text) => "https://wa.me/" + waPhone(phone) + "?text=" + encodeURIComponent(text);
+/* كلمة مرور تتقري وتتكتب على التليفون: مقاطع بسيطة + رقمين، من غير حروف بتتلخبط (0 O 1 l I) */
+function readablePass() {
+  const C = "bdfgkmnprstvz", V = "aeiou";
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  let w = "";
+  for (let i = 0; i < 4; i++) w += pick(C) + pick(V);
+  w = w[0].toUpperCase() + w.slice(1);
+  return w + String(10 + Math.floor(Math.random() * 90));
+}
+/* نسخ من غير ما يحتاج يحدد نص في جدول */
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+  } catch (e) { /* بنكمل بالطريقة التانية */ }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove(); return ok;
+  } catch (e) { return false; }
+}
 /* 16:30 -> 4:30 م */
 function fmtTime(t) {
   if (!t) return "";
@@ -1017,13 +1040,49 @@ async function initStaff(p, role) {
   });
 
   /* ---------- الحسابات (المدرس) ---------- */
+  /* بطاقة بيانات الدخول: الاسم والبريد وكلمة المرور، كل واحد ليه زرار نسخ،
+     وزرار واتساب واحد يبعتهم للطالب جاهزين */
+  function openCreds(person, pass) {
+    const modal = el("creds-modal"); if (!modal) return;
+    const name = person.name || "الطالب";
+    const email = person.email || "";
+    const set = (id, text) => { const n = el(id); if (n) n.textContent = text; };
+    set("creds-name", name);
+    set("creds-email", email);
+    set("creds-pass", pass);
+    const note = el("creds-note");
+    const wa = el("creds-wa");
+    const msg = "أهلاً " + name + "، دي بيانات الدخول بتاعتك على منصة د محمود بلاسي:\n"
+      + "البريد: " + email + "\n"
+      + "كلمة المرور: " + pass + "\n"
+      + "ادخل من هنا: https://blasi-lab.github.io/Mahmoud__blasy_platform/login.html";
+    const phone = waPhone(person.phone || "");
+    if (wa) {
+      if (phone) {
+        wa.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg);
+        wa.classList.remove("is-off"); wa.removeAttribute("aria-disabled");
+      } else {
+        wa.removeAttribute("href");
+        wa.classList.add("is-off"); wa.setAttribute("aria-disabled", "true");
+      }
+    }
+    if (note) note.textContent = phone ? "" : "مفيش رقم موبايل للطالب. ضيفه من تاب الطلاب وابعتله البيانات.";
+    const bind = (id, value) => {
+      const b = el(id); if (!b) return;
+      b.onclick = async () => { const ok = await copyText(value); toast(ok ? "تم النسخ" : "مش قادر ينسخ، حدد النص وانسخه بإيدك"); };
+    };
+    bind("creds-copy-email", email);
+    bind("creds-copy-pass", pass);
+    modal.classList.add("open");
+  }
+
   function renderAccounts() {
     const host = el("accounts"); if (!host) return;
     host.innerHTML = table(["الاسم", "البريد", "الدور", ""], S.people.map(x => [
       esc(x.name || "—"), esc(x.email || "—"),
       x.role === "teacher" ? '<span class="pill ok">مدرس</span>'
         : `<select data-role-for="${x.id}"><option value="student" ${x.role === "student" ? "selected" : ""}>طالب</option><option value="secretary" ${x.role === "secretary" ? "selected" : ""}>سكرتارية</option><option value="parent" ${x.role === "parent" ? "selected" : ""}>ولي أمر</option></select>`,
-      x.role === "teacher" ? "—" : `<button class="btn btn-ghost btn-sm" data-pass-user="${x.id}">كلمة المرور</button><button class="btn btn-ghost btn-sm" data-del-user="${x.id}">حذف الحساب</button>`
+      x.role === "teacher" ? "—" : (x.role === "student" ? `<button class="btn btn-gold btn-sm" data-creds="${x.id}">بيانات الدخول</button>` : "") + `<button class="btn btn-ghost btn-sm" data-pass-user="${x.id}">كلمة المرور</button><button class="btn btn-ghost btn-sm" data-del-user="${x.id}">حذف الحساب</button>`
     ]));
   }
 
@@ -1300,6 +1359,15 @@ async function initStaff(p, role) {
         const { error } = await sb.from("parent_students").delete().eq("id", t.dataset.unlink);
         toast(error ? friendlyError(error) : "تم فك الربط");
         return refresh();
+      }
+      if (t.dataset.creds) {
+        const person = S.people.find(x => x.id === t.dataset.creds) || {};
+        if (!person.email) { toast("الحساب ده مفيش له بريد دخول."); return; }
+        const pass = readablePass();
+        const { error } = await sb.rpc("reset_user_password", { p_email: person.email, p_password: pass });
+        if (error) { toast(friendlyError(error)); return; }
+        openCreds(person, pass);
+        return;
       }
       if (t.dataset.passUser) {
         const person = S.people.find(x => x.id === t.dataset.passUser) || {};
