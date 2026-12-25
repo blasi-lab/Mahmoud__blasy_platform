@@ -794,3 +794,10 @@ body.dashboard-page .pay-meta{margin-top:3px;font-size:10.5px;font-weight:600;co
 }
 /* صفر في المية ميتقريش لا مكسب ولا خسارة: لونه هادي */
 body.dashboard-page .pay-pcts span.is-zero{color:#93A2AF}
+/* رقم + وحدة في سياق RTL: نعزلهم كوحدة LTR عشان مايتقلبوش (75% مش %75) */
+body.dashboard-page .ltr-num{unicode-bidi:isolate;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums}
+/* الرقم جوه كارت المقياس بيفضل بخط الرقم، مش بخط اللابل */
+body.dashboard-page .metric-card strong .ltr-num{
+  display:inline-block;font-size:inherit;font-weight:inherit;color:inherit;
+  letter-spacing:inherit;text-transform:none;line-height:inherit;
+}
