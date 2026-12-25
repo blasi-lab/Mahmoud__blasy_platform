@@ -236,130 +236,516 @@ async function initStudent() {
 
 /* ---------- لوحة المدرس ---------- */
 let teacherGroups = [], teacherStudents = [];
-async function initTeacher() {
-  const ctx = await requireRole("teacher");
+/* ---------- لوحات المكتب: المدرس والسكرتارية ---------- */
+async function initStaff(p, role) {
+  const ctx = await requireRole(role);
   if (!ctx) return;
   commonDash(ctx);
-  initTabs();
-  initModals();
-  if ($("#open-add-group")) $("#open-add-group").onclick = () => $("#group-modal").classList.add("open");
-  if ($("#open-add-student")) $("#open-add-student").onclick = () => $("#student-modal").classList.add("open");
+  const dashName = $("#dash-name"); if (dashName) dashName.textContent = ctx.profile.name || ctx.user.email;
+  initTabs(); initModals();
 
-  const { data: groups, error } = await sb.from("groups").select("*").order("created_at", { ascending: false });
-  if (error) { toast(friendlyError(error)); return; }
-  teacherGroups = groups || [];
-  $("#count-groups").textContent = teacherGroups.length;
-  fillSelect($("#attendance-group"), teacherGroups); fillSelect($("#session-group"), teacherGroups); fillSelect($("#xp-group"), teacherGroups);
-  fillSelect($("#grade-group"), teacherGroups); fillSelect($("#material-group"), teacherGroups); fillSelect($("#payment-group"), teacherGroups); fillSelect($("#add-student-group"), teacherGroups);
-  $("#teacher-groups").innerHTML = teacherGroups.length ? teacherGroups.map(g => `<div class="data-row"><div><b>${esc(g.name)}</b><small>${esc(g.grade || "")} · ${esc(g.schedule || "")}</small></div><strong>${money(g.price)}</strong></div>`).join("") : '<div class="empty-state">لم تنشئ مجموعات بعد.</div>';
+  const S = { groups: [], people: [], students: [], enrollments: [], sessions: [], grades: [], payments: [], links: [], parents: [], targets: [], stats: [], shifts: [], editingGroup: null, editingGrade: null, editingStudent: null, qrStudent: null };
+  const el = id => $("#" + p + "-" + id);
+  const say = (id, text, bad) => { const e = el(id); if (e) { e.textContent = text || ""; e.style.color = bad ? "#a33" : "#1d6b58"; } };
+  const opt = (rows, label, placeholder) => '<option value="">' + esc(placeholder || "اختار") + '</option>' + rows.map(r => `<option value="${r.id}">${esc(label(r))}</option>`).join("");
+  const today = () => new Date().toISOString().slice(0, 10);
 
-  const { data: enrolls } = await sb.from("enrollments").select("student_id,group_id,profiles(id,name,phone,email),groups(name)");
-  teacherStudents = enrolls || [];
-  $("#count-students").textContent = new Set(teacherStudents.map(x => x.student_id)).size;
-  $("#teacher-students").innerHTML = teacherStudents.length ? table(["الطالب", "الموبايل", "المجموعة"], teacherStudents.map(x => [esc(x.profiles?.name || "—"), esc(x.profiles?.phone || "—"), esc(x.groups?.name || "—")])) : '<div class="empty-state">لا يوجد طلاب مسجلون في مجموعاتك.</div>';
-
-  const groupIds = teacherGroups.map(g => g.id);
-  let sessions = [], payments = [], grades = [], materials = [];
-  if (groupIds.length) {
-    const [s, p, g, m] = await Promise.all([
-      sb.from("sessions").select("*").in("group_id", groupIds),
-      sb.from("payments").select("amount,paid_at,profiles(name),groups(name)").in("group_id", groupIds).order("paid_at", { ascending: false }),
-      sb.from("grades").select("*,profiles(name)").in("group_id", groupIds).order("created_at", { ascending: false }),
-      sb.from("materials").select("*,groups(name)").in("group_id", groupIds)
+  async function loadAll() {
+    const [g, pe, e, s, gr, pay, lnk] = await Promise.all([
+      sb.from("groups").select("id,name,grade,price,schedule,created_at").order("created_at", { ascending: false }),
+      sb.from("profiles").select("id,name,email,phone,role,qr_code").order("name"),
+      sb.from("enrollments").select("id,student_id,group_id,created_at").order("created_at", { ascending: false }).limit(1000),
+      sb.from("sessions").select("id,group_id,date,topic").order("date", { ascending: false }).limit(500),
+      sb.from("grades").select("id,student_id,group_id,title,score,total,created_at").order("created_at", { ascending: false }).limit(1000),
+      sb.from("payments").select("id,student_id,group_id,amount,paid_at,status").order("created_at", { ascending: false }).limit(500),
+      sb.from("parent_students").select("id,parent_id,student_id,relation,created_at")
     ]);
-    sessions = s.data || []; payments = p.data || []; grades = g.data || []; materials = m.data || [];
+    if (g.error) { toast(friendlyError(g.error)); return false; }
+    S.groups = g.data || [];
+    S.people = pe.data || [];
+    S.students = S.people.filter(x => x.role === "student");
+    S.parents = S.people.filter(x => x.role === "parent");
+    S.enrollments = e.data || []; S.sessions = s.data || []; S.grades = gr.data || []; S.payments = pay.data || []; S.links = lnk.data || [];
+    return true;
   }
-  $("#count-sessions").textContent = sessions.length;
-  $("#count-payments").textContent = money(payments.reduce((a, p) => a + Number(p.amount), 0));
-  $("#teacher-grades").innerHTML = grades.length ? table(["الطالب", "التقييم", "الدرجة"], grades.map(g => [esc(g.profiles?.name || "—"), esc(g.title), `${g.score}/${g.total}`])) : '<div class="empty-state">لا توجد درجات مسجلة.</div>';
-  $("#teacher-materials").innerHTML = materials.length ? materials.map(m => `<div class="data-row"><div><b>${esc(m.title)}</b><small>${esc(m.groups?.name || "")}</small></div><a href="${esc(m.file_url)}" target="_blank" rel="noopener">فتح ↗</a></div>`).join("") : '<div class="empty-state">لا توجد ملفات مضافة.</div>';
-  $("#teacher-payments").innerHTML = payments.length ? table(["الطالب", "المجموعة", "المبلغ", "التاريخ"], payments.map(p => [esc(p.profiles?.name || "—"), esc(p.groups?.name || "—"), money(p.amount), formatDate(p.paid_at)])) : '<div class="empty-state">لا توجد مدفوعات مسجلة.</div>';
 
-  function updateGroupStudents(groupId, selectIds) {
-    const ids = teacherStudents.filter(x => x.group_id === groupId);
-    for (const id of selectIds) { const el = $(id); if (el) el.innerHTML = '<option value="">اختار الطالب</option>' + ids.map(x => `<option value="${x.student_id}">${esc(x.profiles?.name || x.profiles?.email || "طالب")}</option>`).join(""); }
+  const groupName = id => (S.groups.find(g => g.id === id) || {}).name || "—";
+  const studentOf = id => S.students.find(x => x.id === id) || S.people.find(x => x.id === id) || {};
+
+  /* ---------- الطلاب ---------- */
+  function renderStudents(query) {
+    const q = (query || "").toLowerCase();
+    const rows = S.enrollments.filter(e => {
+      if (!q) return true;
+      const st = studentOf(e.student_id);
+      return [st.name, st.phone, groupName(e.group_id)].join(" ").toLowerCase().includes(q);
+    });
+    const host = el("students"); if (!host) return;
+    if (!rows.length) { host.innerHTML = '<div class="empty-state">مفيش طلاب مسجلين لسه. ضيف طالب من فوق بالبريد اللي سجل بيه.</div>'; return; }
+    host.innerHTML = table(["الطالب", "الموبايل", "المجموعة", "الكود", ""], rows.map(e => {
+      const st = studentOf(e.student_id);
+      return [esc(st.name || "—"), esc(st.phone || "—"), esc(groupName(e.group_id)), `<code>${esc(st.qr_code || "—")}</code>`,
+        `<button class="btn btn-ghost btn-sm" data-qr="${e.student_id}">بطاقة QR</button><button class="btn btn-ghost btn-sm" data-edit-student="${e.student_id}">تعديل</button><button class="btn btn-ghost btn-sm" data-drop="${e.id}">إزالة</button>`];
+    }));
   }
-  for (const id of ["#attendance-group", "#grade-group", "#payment-group", "#xp-group"]) $(id)?.addEventListener("change", e => updateGroupStudents(e.target.value, id === "#grade-group" ? ["#grade-student"] : id === "#payment-group" ? ["#payment-student"] : id === "#xp-group" ? ["#xp-student"] : []));
-  $("#attendance-group").addEventListener("change", () => { const rows = sessions.filter(s => s.group_id === $("#attendance-group").value); $("#attendance-session").innerHTML = '<option value="">اختار الحصة</option>' + rows.map(s => `<option value="${s.id}">${formatDate(s.date)} - ${esc(s.topic || "حصة")}</option>`).join(""); });
+  el("student-search")?.addEventListener("input", ev => renderStudents(ev.target.value.trim()));
 
-  $("#group-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.from("groups").insert({ name: $("#group-name").value, grade: $("#group-grade").value, price: Number($("#group-price").value), schedule: $("#group-schedule").value, teacher_id: ctx.user.id }); if (error) { toast(error.message); return; } toast("تم إنشاء المجموعة"); location.reload(); });
-  $("#add-student-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.rpc("add_student_to_group", { p_email: $("#add-student-email").value.trim(), p_group_id: $("#add-student-group").value }); if (error) { toast(error.message); return; } toast("تم إضافة الطالب للمجموعة"); location.reload(); });
-  $("#session-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.from("sessions").insert({ group_id: $("#session-group").value, date: $("#session-date").value, topic: $("#session-topic").value }); if (error) { toast(error.message); return; } toast("تمت إضافة الحصة"); location.reload(); });
-  $("#xp-form").addEventListener("submit", async e => { e.preventDefault(); const form = e.currentTarget; const { error } = await sb.rpc("award_student_xp", { p_student_id: $("#xp-student").value, p_group_id: $("#xp-group").value, p_xp: Number($("#xp-value").value), p_reason: $("#xp-reason").value }); if (error) { toast(friendlyError(error)); return; } toast("تم منح نقاط المنافسة"); form.reset(); });
-  $("#attendance-form").addEventListener("submit", async e => { e.preventDefault(); const sid = $("#attendance-session").value; if (!sid) { toast("اختار الحصة أولاً"); return; } const { data: roster, error } = await sb.from("enrollments").select("student_id,profiles(name)").eq("group_id", $("#attendance-group").value); if (error) { toast(error.message); return; } const { data: old } = await sb.from("attendance").select("student_id,status").eq("session_id", sid); renderRoster(roster || [], old || [], sid, ctx); });
-  $("#grade-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.from("grades").insert({ group_id: $("#grade-group").value, student_id: $("#grade-student").value, title: $("#grade-title").value, score: Number($("#grade-score").value), total: Number($("#grade-total").value), created_by: ctx.user.id }); if (error) { toast(error.message); return; } toast("تم حفظ الدرجة"); location.reload(); });
-  $("#material-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.from("materials").insert({ group_id: $("#material-group").value, title: $("#material-title").value, file_url: $("#material-url").value, visible_to_students: $("#material-visible").checked, uploaded_by: ctx.user.id }); if (error) { toast(error.message); return; } toast("تمت إضافة الملف"); location.reload(); });
-  $("#payment-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.from("payments").insert({ group_id: $("#payment-group").value, student_id: $("#payment-student").value, amount: Number($("#payment-amount").value), recorded_by: ctx.user.id }); if (error) { toast(error.message); return; } toast("تم تسجيل الدفعة"); location.reload(); });
-}
-
-function renderRoster(roster, old, sessionId, ctx) {
-  const host = $("#attendance-roster");
-  if (!host) return;
-  const oldMap = new Map(old.map(x => [x.student_id, x.status]));
-  if (!roster.length) { host.innerHTML = '<div class="empty-state">لا يوجد طلاب في المجموعة.</div>'; return; }
-  host.innerHTML = `<form id="roster-form"><div class="data-list">${roster.map(x => `<div class="data-row"><b>${esc(x.profiles?.name || "طالب")}</b><select data-student="${x.student_id}"><option value="present" ${oldMap.get(x.student_id) === "present" ? "selected" : ""}>حاضر</option><option value="absent" ${oldMap.get(x.student_id) === "absent" ? "selected" : ""}>غائب</option><option value="late" ${oldMap.get(x.student_id) === "late" ? "selected" : ""}>متأخر</option></select></div>`).join("")}</div><button class="btn btn-gold" style="margin-top:14px">حفظ الحضور</button></form>`;
-  $("#roster-form").addEventListener("submit", async ev => {
+  el("student-add")?.addEventListener("submit", async ev => {
     ev.preventDefault();
-    const records = $$("#roster-form select").map(s => ({ session_id: sessionId, student_id: s.dataset.student, status: s.value, marked_by: ctx.user.id }));
-    const { error } = await sb.from("attendance").upsert(records, { onConflict: "session_id,student_id" });
-    toast(error ? error.message : "تم حفظ الحضور");
+    const email = el("student-email").value.trim().toLowerCase(), gid = el("student-group").value;
+    const st = S.people.find(x => (x.email || "").toLowerCase() === email);
+    if (!st) { toast("مفيش حساب بالبريد ده. خلّي الطالب يعمل حساب من صفحة التسجيل الأول."); return; }
+    if (st.role !== "student") { toast("الحساب ده مش طالب. غيّر دوره من تاب الحسابات الأول."); return; }
+    if (S.enrollments.some(e => e.student_id === st.id && e.group_id === gid)) { toast("الطالب مسجل في المجموعة دي بالفعل."); return; }
+    const { error } = await sb.from("enrollments").insert({ student_id: st.id, group_id: gid, registered_by: ctx.user.id });
+    if (error) { toast(friendlyError(error)); return; }
+    toast("تمت إضافة الطالب للمجموعة");
+    await refresh();
   });
-}
 
-/* ---------- الشل: كل الواجهات في صفحة واحدة بتابات ---------- */
-async function initShell() {
-  if (needConfig()) return;
-  const ctx = await getProfile();
-  if (!ctx) { location.href = "login.html"; return; }
-  commonDash(ctx);
-  const tabs = ROLE_TABS[ctx.profile.role] || [];
-  const loading = $("#shell-loading");
-  if (!tabs.length) {
-    if (loading) loading.textContent = `دور حسابك «${ctx.profile.role || "غير محدد"}» مش متسجل في المنصة. كلّم د محمود.`;
-    return;
+  el("student-edit")?.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    if (!S.editingStudent) return;
+    const { error } = await sb.from("profiles").update({ name: el("edit-name").value.trim(), phone: el("edit-phone").value.trim() || null }).eq("id", S.editingStudent);
+    if (error) { toast(friendlyError(error)); return; }
+    el("student-modal").classList.remove("open");
+    toast("تم حفظ بيانات الطالب");
+    await refresh();
+  });
+
+  /* ---------- المجموعات ---------- */
+  function renderGroups() {
+    const host = el("groups"); if (!host) return;
+    if (!S.groups.length) { host.innerHTML = '<div class="empty-state">مفيش مجموعات لسه.</div>'; return; }
+    host.innerHTML = table(["المجموعة", "المرحلة", "السعر", "المواعيد", "الطلاب", ""], S.groups.map(g => [
+      esc(g.name), esc(g.grade || "—"), money(g.price), esc(g.schedule || "—"),
+      S.enrollments.filter(e => e.group_id === g.id).length,
+      `<button class="btn btn-ghost btn-sm" data-edit-group="${g.id}">تعديل</button><button class="btn btn-ghost btn-sm" data-del-group="${g.id}">حذف</button>`
+    ]));
   }
-  if (loading) loading.remove();
-  const bar = $("#shell-tabs"), host = $("#shell-panels");
-  bar.innerHTML = tabs.map((t, i) => `<button class="tab${i === 0 ? " active" : ""}" data-shell-tab="${t.role}">${esc(t.label)}</button>`).join("");
-  const note = $("#shell-note");
-  if (tabs.length > 1 && note) { note.hidden = false; note.textContent = "عندك أكتر من دور: بتنقل بين الواجهات من التابات فوق."; }
 
-  const frames = {};
-  const show = role => {
-    const t = tabs.find(x => x.role === role) || tabs[0];
-    if (!frames[t.role]) {
-      const frame = document.createElement("iframe");
-      frame.className = "shell-frame";
-      frame.title = t.label;
-      frame.src = t.page;
-      const wrap = document.createElement("div");
-      wrap.className = "shell-panel";
-      wrap.dataset.shellPanel = t.role;
-      wrap.appendChild(frame);
-      host.appendChild(wrap);
-      frames[t.role] = { wrap, frame };
-      frame.addEventListener("load", () => sizeFrame(frame));
-    }
-    Object.entries(frames).forEach(([role2, f]) => f.wrap.classList.toggle("active", role2 === t.role));
-    $$("#shell-tabs .tab").forEach(b => b.classList.toggle("active", b.dataset.shellTab === t.role));
-    history.replaceState(null, "", `${SHELL}?tab=${encodeURIComponent(t.role)}`);
-    if (frames[t.role]) sizeFrame(frames[t.role].frame);
-  };
-  function sizeFrame(frame) {
+  function resetGroupForm() {
+    S.editingGroup = null;
+    ["group-name", "group-stage", "group-price", "group-schedule"].forEach(id => { const e = el(id); if (e) e.value = ""; });
+    const b = el("group-save"); if (b) b.textContent = "إضافة مجموعة";
+    const c = el("group-cancel"); if (c) c.hidden = true;
+  }
+
+  el("group-cancel")?.addEventListener("click", resetGroupForm);
+  el("group-form")?.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const payload = { name: el("group-name").value.trim(), grade: el("group-stage").value.trim() || null, price: Number(el("group-price").value || 0), schedule: el("group-schedule").value.trim() || null };
+    if (!payload.name) { toast("اكتب اسم المجموعة"); return; }
+    const res = S.editingGroup
+      ? await sb.from("groups").update(payload).eq("id", S.editingGroup)
+      : await sb.from("groups").insert({ ...payload, teacher_id: ctx.user.id });
+    if (res.error) { toast(friendlyError(res.error)); return; }
+    toast(S.editingGroup ? "تم تعديل المجموعة" : "تم إنشاء المجموعة");
+    resetGroupForm();
+    await refresh();
+  });
+
+  /* ---------- الحضور + الباركود ---------- */
+  function fillGroupSelects() {
+    ["student-group", "sess-group", "att-group", "grade-group", "pay-group"].forEach(id => {
+      const s = el(id); if (!s) return;
+      const keep = s.value;
+      s.innerHTML = opt(S.groups, g => g.name, "اختار المجموعة");
+      if (keep) s.value = keep;
+    });
+    if (p === "s") { const s = el("parent-student"); if (s) s.innerHTML = opt(S.students, x => x.name || x.email, "اختار الطالب"); }
+    const t = el("target-staff"); if (t) t.innerHTML = opt(S.people.filter(x => x.role === "secretary"), x => x.name || x.email, "اختار السكرتير");
+  }
+
+  function fillStudentsFor(groupId, targetId) {
+    const rows = S.enrollments.filter(e => e.group_id === groupId).map(e => studentOf(e.student_id));
+    const s = el(targetId); if (!s) return;
+    s.innerHTML = opt(rows, x => x.name || x.email, "اختار الطالب");
+  }
+  el("grade-group")?.addEventListener("change", ev => fillStudentsFor(ev.target.value, "grade-student"));
+  el("pay-group")?.addEventListener("change", ev => fillStudentsFor(ev.target.value, "pay-student"));
+
+  function renderRoster(rows, old, sessionId) {
+    const host = el("roster"); if (!host) return;
+    if (!rows.length) { host.innerHTML = '<div class="empty-state">مفيش طلاب في المجموعة دي.</div>'; return; }
+    const oldMap = new Map((old || []).map(x => [x.student_id, x.status]));
+    host.innerHTML = `<form id="${p}-roster-form"><div class="data-list">${rows.map(st => `<div class="data-row"><b>${esc(st.name || "طالب")}</b><select data-student="${st.id}"><option value="present" ${oldMap.get(st.id) === "present" ? "selected" : ""}>حاضر</option><option value="absent" ${oldMap.get(st.id) === "absent" ? "selected" : ""}>غائب</option><option value="late" ${oldMap.get(st.id) === "late" ? "selected" : ""}>متأخر</option></select></div>`).join("")}</div><button class="btn btn-gold" style="margin-top:14px">حفظ الحضور</button></form>`;
+    $("#" + p + "-roster-form").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const recs = $$("#" + p + "-roster-form select").map(s => ({ session_id: sessionId, student_id: s.dataset.student, status: s.value, marked_by: ctx.user.id }));
+      const { error } = await sb.from("attendance").upsert(recs, { onConflict: "session_id,student_id" });
+      toast(error ? friendlyError(error) : "تم حفظ الحضور");
+    });
+  }
+
+  el("sess-group")?.addEventListener("change", () => { const d = el("sess-date"); if (d && !d.value) d.value = today(); });
+  el("att-group")?.addEventListener("change", ev => {
+    const rows = S.sessions.filter(s => s.group_id === ev.target.value);
+    const s = el("att-session");
+    s.innerHTML = '<option value="">اختار الحصة</option>' + rows.map(x => `<option value="${x.id}">${formatDate(x.date)} - ${esc(x.topic || "حصة")}</option>`).join("");
+  });
+  el("session-form")?.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const { error } = await sb.from("sessions").insert({ group_id: el("sess-group").value, date: el("sess-date").value, topic: el("sess-topic").value.trim() });
+    if (error) { toast(friendlyError(error)); return; }
+    toast("تمت إضافة الحصة"); await refresh();
+  });
+  el("att-form")?.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const sid = el("att-session").value, gid = el("att-group").value;
+    if (!sid) { toast("اختار الحصة الأول"); return; }
+    const rows = S.enrollments.filter(e => e.group_id === gid).map(e => studentOf(e.student_id));
+    const { data: old, error } = await sb.from("attendance").select("student_id,status").eq("session_id", sid);
+    if (error) { toast(friendlyError(error)); return; }
+    renderRoster(rows, old, sid);
+  });
+
+  /* ---------- ماسح الباركود ---------- */
+  let scanner = null, scanPaused = false, lastCode = null;
+  async function startScan() {
+    if (!window.Html5Qrcode) { say("scan-msg", "مكتبة السكانر مش محمّلة. حدّث الصفحة وجرّب تاني.", true); return; }
+    if (!scanner) scanner = new Html5Qrcode(p + "-scan-reader");
+    say("scan-msg", "بنفتح الكاميرا…");
     try {
-      const doc = frame.contentDocument;
-      if (!doc) return;
-      const h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
-      if (h > 200) frame.style.height = `${h + 8}px`;
-    } catch (e) { /* مش مشكلة: بنسيب الارتفاع الافتراضي */ }
+      await scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 240 }, onScan, () => {});
+      el("scan-start").hidden = true; el("scan-stop").hidden = false;
+      say("scan-msg", "وجّه الكاميرا على كارت الطالب.", false);
+    } catch (e) {
+      const msg = /NotAllowed|Permission/i.test(String(e && e.name) + String(e && e.message))
+        ? "المتصفح رفض الكاميرا. من إعدادات المتصفح اسمح للموقع بالكاميرا، أو سجّل الحضور يدوي من الجدول."
+        : "مقدرتش أفتح الكاميرا على الجهاز ده. سجّل الحضور يدوي من الجدول فوق.";
+      say("scan-msg", msg, true);
+    }
   }
-  bar.addEventListener("click", e => {
-    const btn = e.target.closest("[data-shell-tab]");
-    if (!btn) return;
-    show(btn.dataset.shellTab);
+  async function stopScan() {
+    if (scanner) { try { await scanner.stop(); } catch (e) { /* already stopped */ } }
+    el("scan-start").hidden = false; el("scan-stop").hidden = true;
+  }
+  el("scan-start")?.addEventListener("click", startScan);
+  el("scan-stop")?.addEventListener("click", stopScan);
+
+  async function onScan(text) {
+    if (scanPaused || !text || text === lastCode) return;
+    scanPaused = true; lastCode = text;
+    try {
+      if (scanner && scanner.pause) { try { scanner.pause(true); } catch (e) {} }
+      const { data, error } = await sb.rpc("scan_attendance", { p_code: text.trim(), p_force: false });
+      if (error) { say("scan-msg", friendlyError(error), true); }
+      else if (data.status === "marked") say("scan-msg", `تم تسجيل حضور ${data.name} — ${data.group}`, false);
+      else if (data.status === "already") say("scan-msg", `${data.name} مسجل بالفعل (${attLabel(data.state)}) — مفيش تكرار.`, false);
+      else if (data.status === "needs_confirmation") {
+        say("scan-msg", `${data.name}: ${data.reason}. لو عايز تسجله رغم كده دوس تأكيد.`, true);
+        const host = el("scan-msg");
+        const btn = document.createElement("button");
+        btn.className = "btn btn-outline btn-sm"; btn.textContent = "تأكيد التسجيل";
+        btn.onclick = async () => {
+          const r = await sb.rpc("scan_attendance", { p_code: text.trim(), p_force: true });
+          if (r.error) say("scan-msg", friendlyError(r.error), true);
+          else if (r.data.status === "marked") say("scan-msg", `تم تسجيل حضور ${r.data.name} — ${r.data.group}`, false);
+          else say("scan-msg", "مفيش تغيير.", false);
+          btn.remove();
+        };
+        host.appendChild(document.createTextNode(" "));
+        host.appendChild(btn);
+      }
+      else if (data.status === "no_group") say("scan-msg", `${data.name} مش مسجل في أي مجموعة.`, true);
+      else if (data.status === "not_student") say("scan-msg", `الكود ده لحساب ${data.name} ومش طالب.`, true);
+      else say("scan-msg", "الكود مش معروف.", true);
+    } finally {
+      setTimeout(() => { scanPaused = false; lastCode = null; if (scanner && scanner.resume) { try { scanner.resume(); } catch (e) {} } }, 1800);
+    }
+  }
+
+  /* ---------- الدرجات ---------- */
+  function renderGrades() {
+    const host = el("grades"); if (!host) return;
+    if (!S.grades.length) { host.innerHTML = '<div class="empty-state">مفيش درجات مسجلة لسه.</div>'; return; }
+    host.innerHTML = table(["الطالب", "المجموعة", "التقييم", "الدرجة", "التاريخ", ""], S.grades.map(g => [
+      esc(studentOf(g.student_id).name || "—"), esc(groupName(g.group_id)), esc(g.title), `${g.score}/${g.total}`, formatDate(g.created_at),
+      `<button class="btn btn-ghost btn-sm" data-edit-grade="${g.id}">تعديل</button><button class="btn btn-ghost btn-sm" data-del-grade="${g.id}">حذف</button>`
+    ]));
+  }
+  el("grade-cancel")?.addEventListener("click", () => {
+    S.editingGrade = null; el("grade-save").textContent = "حفظ الدرجة"; el("grade-cancel").hidden = true;
+    ["grade-title", "grade-score"].forEach(id => { const e = el(id); if (e) e.value = ""; });
   });
-  const wanted = new URLSearchParams(location.search).get("tab");
-  show(tabs.some(t => t.role === wanted) ? wanted : tabs[0].role);
+  el("grade-form")?.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const payload = { group_id: el("grade-group").value, student_id: el("grade-student").value, title: el("grade-title").value.trim(), score: Number(el("grade-score").value), total: Number(el("grade-total").value) };
+    if (payload.score > payload.total) { toast("الدرجة أكبر من النهاية العظمى"); return; }
+    const res = S.editingGrade
+      ? await sb.from("grades").update({ title: payload.title, score: payload.score, total: payload.total }).eq("id", S.editingGrade)
+      : await sb.from("grades").insert({ ...payload, created_by: ctx.user.id });
+    if (res.error) { toast(friendlyError(res.error)); return; }
+    toast(S.editingGrade ? "تم تعديل الدرجة" : "تم حفظ الدرجة");
+    S.editingGrade = null; el("grade-save").textContent = "حفظ الدرجة"; el("grade-cancel").hidden = true;
+    await refresh();
+  });
+
+  /* ---------- المدفوعات ---------- */
+  function renderPayments() {
+    const host = el("payments"); if (!host) return;
+    if (!S.payments.length) { host.innerHTML = '<div class="empty-state">مفيش مدفوعات مسجلة لسه.</div>'; return; }
+    host.innerHTML = table(["الطالب", "المجموعة", "المبلغ", "الحالة", "التاريخ", ""], S.payments.map(x => [
+      esc(studentOf(x.student_id).name || "—"), esc(groupName(x.group_id)), money(x.amount),
+      x.status === "paid" ? '<span class="pill ok">مدفوعة</span>' : '<span class="pill due">غير مدفوعة</span>',
+      x.paid_at ? formatDate(x.paid_at) : "—",
+      `<button class="btn btn-ghost btn-sm" data-toggle-pay="${x.id}">${x.status === "paid" ? "تحديد كغير مدفوعة" : "تحديد كمدفوعة"}</button><button class="btn btn-ghost btn-sm" data-del-pay="${x.id}">حذف</button>`
+    ]));
+  }
+  el("payment-form")?.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const status = el("pay-status").value;
+    const payload = { group_id: el("pay-group").value, student_id: el("pay-student").value, amount: Number(el("pay-amount").value), status, paid_at: status === "paid" ? today() : null, recorded_by: ctx.user.id };
+    const { error } = await sb.from("payments").insert(payload);
+    if (error) { toast(friendlyError(error)); return; }
+    toast("تم تسجيل الدفعة"); await refresh();
+  });
+
+  /* ---------- الحسابات (المدرس) ---------- */
+  function renderAccounts() {
+    const host = el("accounts"); if (!host) return;
+    host.innerHTML = table(["الاسم", "البريد", "الدور", ""], S.people.map(x => [
+      esc(x.name || "—"), esc(x.email || "—"),
+      x.role === "teacher" ? '<span class="pill ok">مدرس</span>'
+        : `<select data-role-for="${x.id}"><option value="student" ${x.role === "student" ? "selected" : ""}>طالب</option><option value="secretary" ${x.role === "secretary" ? "selected" : ""}>سكرتارية</option><option value="parent" ${x.role === "parent" ? "selected" : ""}>ولي أمر</option></select>`,
+      x.role === "teacher" ? "—" : `<button class="btn btn-ghost btn-sm" data-del-user="${x.id}">حذف الحساب</button>`
+    ]));
+  }
+
+  /* ---------- السكرتارية: تارجت وبونص وحضور ---------- */
+  function renderStaffStats() {
+    const host = el("staff-stats"); if (!host) return;
+    if (!S.stats.length) { host.innerHTML = '<div class="empty-state">مفيش حسابات سكرتارية لسه.</div>'; return; }
+    host.innerHTML = table(["السكرتير", "طلاب", "تحصيل", "حصص", "التارجت", "نسبة الإنجاز", "البونص"], S.stats.map(s => {
+      const t = S.targets.find(x => x.profile_id === s.profile_id && x.month === currentMonth()) || {};
+      const students = s.override_students ?? s.students_added;
+      const payTotal = Number(s.override_payments ?? s.payments_total ?? 0);
+      const sess = s.override_sessions ?? s.sessions_marked;
+      const r1 = t.target_students ? Math.min(1, students / t.target_students) : 1;
+      const r2 = Number(t.target_payments) ? Math.min(1, payTotal / Number(t.target_payments)) : 1;
+      const r3 = t.target_sessions ? Math.min(1, sess / t.target_sessions) : 1;
+      const pct = Math.round((r1 + r2 + r3) / 3 * 100);
+      const bonus = s.override_bonus ?? Math.round(Number(t.bonus_amount || 0) * (pct / 100));
+      return [esc(s.name || "—"), `${students}/${t.target_students || 0}`, `${money(payTotal)} / ${money(t.target_payments || 0)}`, `${sess}/${t.target_sessions || 0}`,
+        `${money(t.bonus_amount || 0)}`, `${pct}%`, `<b>${money(bonus)}</b>`];
+    }));
+  }
+
+  function renderShifts() {
+    const host = el("shifts"); if (!host) return;
+    if (!S.shifts.length) { host.innerHTML = '<div class="empty-state">مفيش تسجيل حضور للسكرتارية لسه.</div>'; return; }
+    host.innerHTML = table(["السكرتير", "اليوم", "الحضور", "الانصراف", "المدة"], S.shifts.slice(0, 60).map(x => {
+      const who = S.people.find(y => y.id === x.profile_id) || {};
+      return [esc(who.name || "—"), formatDate(x.work_date), x.check_in ? new Date(x.check_in).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : "—",
+        x.check_out ? new Date(x.check_out).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : "—",
+        x.check_in && x.check_out ? `${Math.round((new Date(x.check_out) - new Date(x.check_in)) / 60000)} دقيقة` : "—"];
+    }));
+  }
+  const currentMonth = () => new Date().toISOString().slice(0, 7);
+
+  el("target-form")?.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const payload = {
+      profile_id: el("target-staff").value, month: el("target-month").value,
+      target_students: Number(el("target-students").value || 0), target_payments: Number(el("target-payments").value || 0),
+      target_sessions: Number(el("target-sessions").value || 0), bonus_amount: Number(el("target-bonus").value || 0)
+    };
+    const { error } = await sb.from("staff_targets").upsert(payload, { onConflict: "profile_id,month" });
+    if (error) { toast(friendlyError(error)); return; }
+    toast("تم حفظ التارجت"); await refresh();
+  });
+
+  /* ---------- أولياء الأمور (السكرتارية) ---------- */
+  function renderParents() {
+    const host = el("parents"); if (!host) return;
+    if (!S.links.length) { host.innerHTML = '<div class="empty-state">مفيش أولياء أمور مربوطين لسه.</div>'; return; }
+    host.innerHTML = table(["ولي الأمر", "الطالب", "القرابة", "تاريخ الربط", ""], S.links.map(l => {
+      const par = S.people.find(x => x.id === l.parent_id) || {};
+      return [esc(par.name || par.email || "—"), esc(studentOf(l.student_id).name || "—"), esc(l.relation || "—"), formatDate(l.created_at),
+        `<button class="btn btn-ghost btn-sm" data-unlink="${l.id}">فك الربط</button>`];
+    }));
+  }
+  el("parent-form")?.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const { error } = await sb.rpc("link_parent", { p_email: el("parent-email").value.trim(), p_student_id: el("parent-student").value, p_relation: el("parent-relation").value.trim() || null });
+    if (error) { toast(friendlyError(error)); return; }
+    toast("تم ربط ولي الأمر بالطالب"); await refresh();
+  });
+
+  /* ---------- حضوري (السكرتارية) ---------- */
+  function renderMyShift() {
+    const mine = S.shifts.filter(x => x.profile_id === ctx.user.id);
+    const host = el("my-shifts");
+    if (host) host.innerHTML = mine.length ? table(["اليوم", "الحضور", "الانصراف", "المدة"], mine.slice(0, 14).map(x => [
+      formatDate(x.work_date),
+      x.check_in ? new Date(x.check_in).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : "—",
+      x.check_out ? new Date(x.check_out).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : "—",
+      x.check_in && x.check_out ? `${Math.round((new Date(x.check_out) - new Date(x.check_in)) / 60000)} دقيقة` : "—"
+    ])) : '<div class="empty-state">مفيش تسجيل لسه. دوس «تسجيل الحضور» أول ما توصل.</div>';
+
+    const t = S.targets.find(x => x.profile_id === ctx.user.id && x.month === currentMonth()) || {};
+    const st = S.stats.find(x => x.profile_id === ctx.user.id) || { students_added: 0, payments_total: 0, sessions_marked: 0 };
+    const bonusHost = el("my-bonus");
+    if (bonusHost) bonusHost.innerHTML = table(["البند", "الفعلي", "التارجت"], [
+      ["طلاب سجلتهم", st.students_added, t.target_students || 0],
+      ["تحصيل", money(st.payments_total), money(t.target_payments || 0)],
+      ["حصص سجلت حضورها", st.sessions_marked, t.target_sessions || 0],
+      ["البونص المحدد", money(t.bonus_amount || 0), "—"]
+    ]);
+  }
+  el("clock-btn")?.addEventListener("click", async () => {
+    const mine = S.shifts.find(x => x.profile_id === ctx.user.id && String(x.work_date).slice(0, 10) === today());
+    if (mine && mine.check_in && !mine.check_out) {
+      const { error } = await sb.from("staff_shifts").update({ check_out: new Date().toISOString() }).eq("id", mine.id);
+      if (error) { say("clock-msg", friendlyError(error), true); return; }
+      say("clock-msg", "تم تسجيل الانصراف. شكراً لتعبك النهاردة.", false);
+    } else if (mine && mine.check_out) {
+      say("clock-msg", "حضورك وانصرافك مسجلين النهاردة بالفعل.", false);
+    } else {
+      const { error } = await sb.from("staff_shifts").insert({ profile_id: ctx.user.id, work_date: today(), check_in: new Date().toISOString() });
+      if (error) { say("clock-msg", friendlyError(error), true); return; }
+      say("clock-msg", "تم تسجيل الحضور. يوم سعيد.", false);
+    }
+    await refresh();
+  });
+
+  /* ---------- بطاقة QR ---------- */
+  function openQR(studentId) {
+    const st = S.people.find(x => x.id === studentId) || {};
+    S.qrStudent = st;
+    el("qr-title").textContent = st.name || "بطاقة الطالب";
+    el("qr-code").textContent = st.qr_code || "";
+    const holder = el("qr-holder");
+    holder.innerHTML = "";
+    if (window.qrcode && st.qr_code) {
+      const qr = qrcode(0, "M"); qr.addData(st.qr_code); qr.make();
+      holder.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 4 });
+    } else holder.textContent = st.qr_code || "—";
+    el("qr-modal").classList.add("open");
+  }
+  el("qr-print")?.addEventListener("click", () => {
+    const st = S.qrStudent || {};
+    const svg = el("qr-holder").innerHTML;
+    const w = window.open("", "_blank");
+    if (!w) { toast("المتصفح منع فتح نافذة الطباعة."); return; }
+    w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(st.name || "بطاقة")}</title><style>body{font-family:Cairo,sans-serif;text-align:center;padding:40px}svg{width:240px;height:240px}h1{font-size:22px}small{color:#666}</style></head><body><h1>${esc(st.name || "")}</h1><div>${svg}</div><p><small>${esc(st.qr_code || "")}</small></p><p><small>منصة د محمود بلاسي</small></p></body></html>`);
+    w.document.close(); w.focus(); setTimeout(() => w.print(), 400);
+  });
+
+  /* ---------- أحداث الجداول ---------- */
+  function bindTableEvents() {
+    document.addEventListener("click", async ev => {
+      const t = ev.target.closest("button"); if (!t) return;
+      if (t.dataset.qr) return openQR(t.dataset.qr);
+      if (t.dataset.editStudent) {
+        const st = S.people.find(x => x.id === t.dataset.editStudent) || {};
+        S.editingStudent = st.id;
+        el("edit-name").value = st.name || ""; el("edit-phone").value = st.phone || "";
+        el("student-modal").classList.add("open");
+        return;
+      }
+      if (t.dataset.drop) {
+        const { error } = await sb.from("enrollments").delete().eq("id", t.dataset.drop);
+        toast(error ? friendlyError(error) : "تمت إزالة الطالب من المجموعة");
+        return refresh();
+      }
+      if (t.dataset.editGroup) {
+        const g = S.groups.find(x => x.id === t.dataset.editGroup) || {};
+        S.editingGroup = g.id;
+        el("group-name").value = g.name || ""; el("group-stage").value = g.grade || "";
+        el("group-price").value = g.price ?? ""; el("group-schedule").value = g.schedule || "";
+        el("group-save").textContent = "حفظ التعديل"; el("group-cancel").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (t.dataset.delGroup) {
+        if (!confirm("حذف المجموعة وكل حصصها ودرجاتها؟")) return;
+        const { error } = await sb.from("groups").delete().eq("id", t.dataset.delGroup);
+        toast(error ? friendlyError(error) : "تم حذف المجموعة");
+        return refresh();
+      }
+      if (t.dataset.editGrade) {
+        const g = S.grades.find(x => x.id === t.dataset.editGrade) || {};
+        S.editingGrade = g.id;
+        el("grade-group").value = g.group_id; fillStudentsFor(g.group_id, "grade-student");
+        el("grade-student").value = g.student_id; el("grade-title").value = g.title; el("grade-score").value = g.score; el("grade-total").value = g.total;
+        el("grade-save").textContent = "حفظ التعديل"; el("grade-cancel").hidden = false;
+        return;
+      }
+      if (t.dataset.delGrade) {
+        const { error } = await sb.from("grades").delete().eq("id", t.dataset.delGrade);
+        toast(error ? friendlyError(error) : "تم حذف الدرجة");
+        return refresh();
+      }
+      if (t.dataset.togglePay) {
+        const pay = S.payments.find(x => x.id === t.dataset.togglePay) || {};
+        const next = pay.status === "paid" ? "unpaid" : "paid";
+        const { error } = await sb.from("payments").update({ status: next, paid_at: next === "paid" ? today() : null }).eq("id", pay.id);
+        toast(error ? friendlyError(error) : "تم تحديث حالة الدفعة");
+        return refresh();
+      }
+      if (t.dataset.delPay) {
+        const { error } = await sb.from("payments").delete().eq("id", t.dataset.delPay);
+        toast(error ? friendlyError(error) : "تم حذف الدفعة");
+        return refresh();
+      }
+      if (t.dataset.unlink) {
+        const { error } = await sb.from("parent_students").delete().eq("id", t.dataset.unlink);
+        toast(error ? friendlyError(error) : "تم فك الربط");
+        return refresh();
+      }
+      if (t.dataset.delUser) {
+        if (!confirm("حذف الحساب نهائي؟")) return;
+        const { error } = await sb.rpc("remove_user", { p_email: (S.people.find(x => x.id === t.dataset.delUser) || {}).email });
+        toast(error ? friendlyError(error) : "تم حذف الحساب");
+        return refresh();
+      }
+    });
+    document.addEventListener("change", async ev => {
+      const sel = ev.target.closest("select[data-role-for]"); if (!sel) return;
+      const person = S.people.find(x => x.id === sel.dataset.roleFor) || {};
+      const { error } = await sb.rpc("set_user_role", { p_email: person.email, p_role: sel.value });
+      toast(error ? friendlyError(error) : "تم تغيير الدور");
+      await refresh();
+    });
+  }
+
+  /* ---------- تحديث الشاشة ---------- */
+  async function refresh() {
+    const ok = await loadAll(); if (!ok) return;
+    fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
+    renderGroups(); renderGrades(); renderPayments();
+    if (p === "t") {
+      renderAccounts(); renderStaffStats(); renderShifts();
+      const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
+    } else { renderParents(); renderMyShift(); }
+    const tm = el("today-date"); if (tm) tm.textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+  }
+
+  async function loadStaffExtra() {
+    if (p === "t") {
+      const [sh, st, tg] = await Promise.all([
+        sb.from("staff_shifts").select("*").order("work_date", { ascending: false }).limit(200),
+        sb.rpc("staff_month_stats", { p_month: currentMonth() }),
+        sb.from("staff_targets").select("*")
+      ]);
+      S.shifts = sh.data || []; S.stats = Array.isArray(st.data) ? st.data : []; S.targets = tg.data || [];
+    } else {
+      const [sh, st, tg] = await Promise.all([
+        sb.from("staff_shifts").select("*").eq("profile_id", ctx.user.id).order("work_date", { ascending: false }).limit(60),
+        sb.rpc("staff_month_stats", { p_month: currentMonth() }),
+        sb.from("staff_targets").select("*").eq("profile_id", ctx.user.id)
+      ]);
+      S.shifts = sh.data || []; S.stats = Array.isArray(st.data) ? st.data : []; S.targets = tg.data || [];
+    }
+  }
+
+  bindTableEvents();
+  await refresh();
+  await loadStaffExtra();
+  if (p === "t") { renderStaffStats(); renderShifts(); } else { renderMyShift(); }
+  const d = el("sess-date"); if (d && !d.value) d.value = today();
 }
 
 /* ---------- لوحة ولي الأمر (عرض فقط) ---------- */
@@ -455,154 +841,6 @@ function attLabel(status) {
 
 /* ---------- لوحة السكرتارية ---------- */
 let staffGroups = [], staffStudents = [], staffEnrollments = [], staffSessions = [];
-async function initSecretary() {
-  const ctx = await requireRole("secretary", "teacher");
-  if (!ctx) return;
-  commonDash(ctx);
-  initTabs();
-  initModals();
-  if ($("#open-enroll")) $("#open-enroll").onclick = () => $("#enroll-modal").classList.add("open");
-
-  const [gRes, pRes, eRes, sRes, payRes] = await Promise.all([
-    sb.from("groups").select("id,name,grade,schedule,price").order("created_at", { ascending: false }),
-    sb.from("profiles").select("id,name,phone,email").eq("role", "student").order("name"),
-    sb.from("enrollments").select("id,student_id,group_id,created_at,profiles(name,phone),groups(name)").order("created_at", { ascending: false }).limit(300),
-    sb.from("sessions").select("id,group_id,date,topic").order("date", { ascending: false }).limit(300),
-    sb.from("payments").select("amount,paid_at,profiles(name),groups(name)").order("paid_at", { ascending: false }).limit(100)
-  ]);
-  if (gRes.error) { toast(friendlyError(gRes.error)); return; }
-  staffGroups = gRes.data || [];
-  staffStudents = pRes.data || [];
-  staffEnrollments = eRes.data || [];
-  staffSessions = sRes.data || [];
-  const payments = payRes.data || [];
-  if (pRes.error || eRes.error) toast(friendlyError(pRes.error || eRes.error));
-
-  $("#count-groups").textContent = staffGroups.length;
-  $("#count-students").textContent = staffStudents.length;
-  const monthKey = new Date().toISOString().slice(0, 7);
-  $("#count-sessions").textContent = staffSessions.filter(s => String(s.date || "").slice(0, 7) === monthKey).length;
-  $("#count-payments").textContent = money(payments.filter(p => String(p.paid_at || "").slice(0, 7) === monthKey).reduce((a, p) => a + Number(p.amount || 0), 0));
-
-  fillSelect($("#enroll-group"), staffGroups);
-  fillSelect($("#enroll-student"), staffStudents, "اختار الطالب", x => x.name || x.email);
-  fillSelect($("#attendance-group"), staffGroups);
-  fillSelect($("#session-group"), staffGroups);
-  fillSelect($("#payment-group"), staffGroups);
-
-  renderStaffEnrollments("");
-  $("#student-search")?.addEventListener("input", e => renderStaffEnrollments(e.target.value.trim()));
-
-  const payHost = $("#staff-payments");
-  if (payHost) payHost.innerHTML = payments.length ? table(["الطالب", "المجموعة", "المبلغ", "التاريخ"], payments.map(p => [esc(p.profiles?.name || "—"), esc(p.groups?.name || "—"), money(p.amount), formatDate(p.paid_at)])) : '<div class="empty-state">لا توجد مدفوعات مسجلة.</div>';
-
-  function fillGroupStudents(groupId) {
-    const rows = staffEnrollments.filter(x => x.group_id === groupId);
-    const sel = $("#payment-student");
-    if (!sel) return;
-    sel.innerHTML = '<option value="">اختار الطالب</option>' + rows.map(x => `<option value="${x.student_id}">${esc(x.profiles?.name || "طالب")}</option>`).join("");
-  }
-  $("#payment-group")?.addEventListener("change", e => fillGroupStudents(e.target.value));
-
-  const refreshSessions = () => {
-    const rows = staffSessions.filter(s => s.group_id === $("#attendance-group").value);
-    $("#attendance-session").innerHTML = '<option value="">اختار الحصة</option>' + rows.map(s => `<option value="${s.id}">${formatDate(s.date)} - ${esc(s.topic || "حصة")}</option>`).join("");
-  };
-  $("#attendance-group")?.addEventListener("change", refreshSessions);
-
-  $("#attendance-form")?.addEventListener("submit", async e => {
-    e.preventDefault();
-    const sid = $("#attendance-session").value, gid = $("#attendance-group").value;
-    if (!sid) { toast("اختار الحصة الأول"); return; }
-    const roster = staffEnrollments.filter(x => x.group_id === gid).map(x => ({ student_id: x.student_id, profiles: x.profiles }));
-    const { data: old, error } = await sb.from("attendance").select("student_id,status").eq("session_id", sid);
-    if (error) { toast(error.message); return; }
-    renderRoster(roster, old || [], sid, ctx);
-  });
-
-  $("#enroll-form")?.addEventListener("submit", async e => {
-    e.preventDefault();
-    const studentId = $("#enroll-student").value, groupId = $("#enroll-group").value;
-    if (!studentId || !groupId) { toast("اختار الطالب والمجموعة"); return; }
-    const { error } = await sb.from("enrollments").insert({ student_id: studentId, group_id: groupId });
-    if (error) { toast(error.code === "23505" ? "الطالب مسجل في المجموعة دي بالفعل." : error.message); return; }
-    toast("تم تسجيل الطالب في المجموعة");
-    setTimeout(() => location.reload(), 700);
-  });
-
-  $("#session-form")?.addEventListener("submit", async e => {
-    e.preventDefault();
-    const { error } = await sb.from("sessions").insert({ group_id: $("#session-group").value, date: $("#session-date").value, topic: $("#session-topic").value });
-    if (error) { toast(error.message); return; }
-    toast("تمت إضافة الحصة");
-    setTimeout(() => location.reload(), 700);
-  });
-
-  $("#payment-form")?.addEventListener("submit", async e => {
-    e.preventDefault();
-    const studentId = $("#payment-student").value;
-    if (!studentId) { toast("اختار الطالب الأول"); return; }
-    const { error } = await sb.from("payments").insert({ group_id: $("#payment-group").value, student_id: studentId, amount: Number($("#payment-amount").value), recorded_by: ctx.user.id });
-    if (error) { toast(error.message); return; }
-    toast("تم تسجيل الدفعة");
-    setTimeout(() => location.reload(), 700);
-  });
-
-  /* ---------- أولياء الأمور ---------- */
-  const [plRes, linkRes] = await Promise.all([
-    sb.from("profiles").select("id,name,email,phone").eq("role", "parent").order("name"),
-    sb.from("parent_students").select("id,parent_id,student_id,relation,created_at").order("created_at", { ascending: false })
-  ]);
-  const staffParents = plRes.data || [];
-  const parentLinks = linkRes.data || [];
-  if (plRes.error) toast(friendlyError(plRes.error));
-  if (linkRes.error) toast(friendlyError(linkRes.error));
-  fillSelect($("#parent-student"), staffStudents, "اختار الطالب", x => x.name || x.email);
-
-  const host = $("#staff-parents");
-  if (host) {
-    if (!parentLinks.length) host.innerHTML = '<div class="empty-state">مفيش أولياء أمور مربوطين لسه.</div>';
-    else {
-      host.innerHTML = table(["ولي الأمر", "الطالب", "القرابة", "تاريخ الربط", ""], parentLinks.map(l => {
-        const par = staffParents.find(x => x.id === l.parent_id) || {};
-        const st = staffStudents.find(x => x.id === l.student_id) || {};
-        return [esc(par.name || par.email || "—"), esc(st.name || "—"), esc(l.relation || "—"), formatDate(l.created_at), `<button class="btn btn-ghost btn-sm" data-unlink="${l.id}">فك الربط</button>`];
-      }));
-      $$("#staff-parents [data-unlink]").forEach(b => b.onclick = async () => {
-        const { error } = await sb.from("parent_students").delete().eq("id", b.dataset.unlink);
-        if (error) { toast(friendlyError(error)); return; }
-        toast("تم فك الربط");
-        setTimeout(() => location.reload(), 600);
-      });
-    }
-  }
-
-  $("#parent-link-form")?.addEventListener("submit", async e => {
-    e.preventDefault();
-    const studentId = $("#parent-student").value, email = $("#parent-email").value.trim();
-    if (!studentId || !email) { toast("اختار الطالب واكتب بريد ولي الأمر"); return; }
-    const { error } = await sb.rpc("link_parent", { p_email: email, p_student_id: studentId, p_relation: $("#parent-relation").value.trim() || null });
-    if (error) { toast(friendlyError(error)); return; }
-    toast("تم ربط ولي الأمر بالطالب");
-    setTimeout(() => location.reload(), 700);
-  });
-}
-
-function renderStaffEnrollments(query) {
-  const host = $("#staff-enrollments");
-  if (!host) return;
-  const q = (query || "").toLowerCase();
-  const rows = staffEnrollments.filter(x => {
-    if (!q) return true;
-    const name = (x.profiles?.name || "").toLowerCase();
-    const phone = (x.profiles?.phone || "").toLowerCase();
-    const group = (x.groups?.name || "").toLowerCase();
-    return name.includes(q) || phone.includes(q) || group.includes(q);
-  });
-  host.innerHTML = rows.length ? table(["الطالب", "الموبايل", "المجموعة", "تاريخ التسجيل"], rows.map(x => [esc(x.profiles?.name || "—"), esc(x.profiles?.phone || "—"), esc(x.groups?.name || "—"), formatDate(x.created_at)])) : '<div class="empty-state">مفيش نتائج.</div>';
-}
-
-/* ---------- التشغيل ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   const y = $("#year"); if (y) y.textContent = new Date().getFullYear();
   $(".menu-toggle")?.addEventListener("click", () => $("nav")?.classList.toggle("open"));
@@ -612,8 +850,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (page === "register") initRegister();
   if (page === "login") initLogin();
   if (page === "student") initStudent();
-  if (page === "teacher") initTeacher();
-  if (page === "secretary") initSecretary();
+  if (page === "teacher") initStaff("t", "teacher");
+  if (page === "secretary") initStaff("s", "secretary");
   if (page === "parent") initParent();
   if (page === "app") initShell();
 });
