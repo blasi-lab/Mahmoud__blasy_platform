@@ -376,3 +376,41 @@ body.dashboard-page .brand small,body[data-page="app"] .brand small{letter-spaci
   body.dashboard-page .table-wrap td:has(>input.inline-edit){min-width:86px}
   body.dashboard-page input.inline-edit{font-size:10.5px;padding:0 5px}
 }
+
+/* ==========================================================================
+   تقدم الطالب: درجة، نسبة، اتجاه، وأضعف موضوع — من غير أي كلام تحفيزي
+   ========================================================================== */
+body.dashboard-page .prog{display:grid;gap:14px}
+body.dashboard-page .prog-top{
+  display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;
+  background:#fff;border:1px solid var(--hair);border-radius:16px;padding:16px 18px;box-shadow:var(--sh-1);
+}
+body.dashboard-page .prog-now{display:flex;align-items:baseline;gap:8px}
+body.dashboard-page .prog-now b{font-size:clamp(24px,3.2vw,32px);font-weight:800;color:var(--navy-ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+body.dashboard-page .prog-now span{font-size:12px;color:#7A8C9C;font-weight:600}
+body.dashboard-page .prog-trend{font-size:12px;font-weight:700;color:#41576A;display:flex;align-items:center;gap:6px}
+body.dashboard-page .prog-trend.is-up{color:#1d6b58}
+body.dashboard-page .prog-trend.is-down{color:#9A3B2C}
+body.dashboard-page .prog-trend.is-flat{color:#7A8C9C}
+body.dashboard-page .prog-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+body.dashboard-page .prog-item{
+  display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;
+  padding:12px 14px;background:#fff;border:1px solid var(--hair);border-radius:12px;box-shadow:var(--sh-1);
+  font-size:12.5px;color:#3E5468;
+}
+body.dashboard-page .prog-name{font-weight:700;color:var(--navy-ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.dashboard-page .prog-score{font-variant-numeric:tabular-nums;color:#5C7080;font-weight:600}
+body.dashboard-page .prog-pct{font-variant-numeric:tabular-nums;font-weight:800;color:var(--navy-ink);min-width:44px;text-align:end}
+body.dashboard-page .prog-bar{grid-column:1/-1;height:6px;border-radius:99px;background:#EDF1F5;overflow:hidden}
+body.dashboard-page .prog-bar i{display:block;height:100%;width:calc(var(--p,0) * 1%);border-radius:99px;background:linear-gradient(90deg,#D8AD59,#E9C57F)}
+body.dashboard-page .prog-bar.is-low i{background:linear-gradient(90deg,#B4564A,#D08A7E)}
+body.dashboard-page .prog-weak{
+  margin:0;padding:13px 15px;border-radius:12px;background:#FBF6EC;border:1px solid rgba(169,123,46,.22);
+  font-size:12.5px;line-height:1.8;color:#6B5626;font-weight:600;
+}
+body.dashboard-page .prog-weak b{color:#4A3A12}
+@media(max-width:600px){
+  body.dashboard-page .prog-item{grid-template-columns:1fr auto;row-gap:8px}
+  body.dashboard-page .prog-score{grid-column:1/-1;order:3;font-size:11px}
+  body.dashboard-page .prog-name{white-space:normal}
+}
