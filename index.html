@@ -208,6 +208,75 @@
     </div>
   </section>
 
+  <!-- ============ LAB: تجربة تفاعلية ============ -->
+  <section id="lab" class="section lab-section" aria-labelledby="lab-title">
+    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="container">
+      <div class="section-heading" data-reveal>
+        <span class="eyebrow"><i></i>جرّب بنفسك</span>
+        <h2 id="lab-title">حرّك السلايدر… <em>وشوف الفيزياء بتتحرك</em></h2>
+        <p>كرة بتتقذف بسرعة وزاوية. غيّر أي حاجة وشوف المسار بيرسم نفسه. من غير مقاومة هواء، وعجلة الجاذبية 9.8 م/ث².</p>
+      </div>
+
+      <div class="lab-grid" data-reveal>
+        <div class="lab-stage">
+          <svg id="lab-arc" viewBox="0 0 600 320" role="img" aria-label="مسار الكرة بيتغير مع الزاوية والسرعة">
+            <defs>
+              <linearGradient id="labLine" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="#D8AD59"/><stop offset="1" stop-color="#F1D9A6"/>
+              </linearGradient>
+            </defs>
+            <g class="lab-rules" aria-hidden="true">
+              <line x1="34" y1="286" x2="566" y2="286"/>
+              <line x1="34" y1="286" x2="34" y2="30"/>
+              <line x1="34" y1="160" x2="566" y2="160" class="lab-rule-soft"/>
+              <line x1="34" y1="90" x2="566" y2="90" class="lab-rule-soft"/>
+            </g>
+            <path id="lab-path" d="" fill="none" stroke="url(#labLine)" stroke-width="3.5" stroke-linecap="round"/>
+            <circle id="lab-apex" cx="0" cy="0" r="4.5" class="lab-apex"/>
+            <circle id="lab-ball" cx="34" cy="286" r="9" class="lab-ball"/>
+            <text x="300" y="312" class="lab-axis" text-anchor="middle">المسافة الأفقية</text>
+            <text x="62" y="24" class="lab-axis" text-anchor="middle">الارتفاع</text>
+          </svg>
+          <div class="lab-legend" aria-hidden="true"><span class="lab-key lab-key--ball"></span>الكرة<span class="lab-key lab-key--apex"></span>أعلى نقطة</div>
+        </div>
+
+        <div class="lab-panel">
+          <label class="lab-ctl">
+            <span class="lab-ctl-head"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M4 19L16.5 6.5"/><path d="M12.5 19a8.5 8.5 0 0 0-2.6-6.1"/></svg><span>الزاوية</span><b id="lab-angle-out">45°</b></span>
+            <input id="lab-angle" type="range" min="10" max="80" step="1" value="45" aria-label="زاوية القذف بالدرجات">
+            <span class="lab-scale" aria-hidden="true"><i>10°</i><i>45°</i><i>80°</i></span>
+          </label>
+          <label class="lab-ctl">
+            <span class="lab-ctl-head"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h14"/><path d="M13 7.5l4.5 4.5-4.5 4.5"/><path d="M20.5 5v14"/></svg><span>السرعة الابتدائية</span><b id="lab-speed-out">18 م/ث</b></span>
+            <input id="lab-speed" type="range" min="8" max="30" step="1" value="18" aria-label="السرعة الابتدائية بالمتر في الثانية">
+            <span class="lab-scale" aria-hidden="true"><i>8</i><i>19</i><i>30</i></span>
+          </label>
+          <dl class="lab-read">
+            <div><dt>المدى</dt><dd id="lab-range">—</dd></div>
+            <div><dt>أقصى ارتفاع</dt><dd id="lab-height">—</dd></div>
+            <div><dt>زمن الطيران</dt><dd id="lab-time">—</dd></div>
+          </dl>
+          <p class="lab-hint" id="lab-hint">جرّب 45° الأول، وبعدين قرّب من 30° و60° وقارن المدى.</p>
+          <button class="btn btn-outline lab-play" id="lab-play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l10 6.5-10 6.5z"/></svg><span>شغّل الرمية</span></button>
+        </div>
+      </div>
+
+      <div class="lab-quiz" id="lab-quiz" data-answer="45" data-reveal>
+        <div class="quiz-head">
+          <span class="eyebrow"><i></i>سؤال واحد</span>
+          <h3>بنفس السرعة… أنهي زاوية بتوصل الكرة أبعد مسافة؟</h3>
+        </div>
+        <div class="quiz-opts" role="group" aria-label="اختار إجابة">
+          <button type="button" class="quiz-opt" data-opt="30" aria-pressed="false">30°</button>
+          <button type="button" class="quiz-opt" data-opt="45" aria-pressed="false">45°</button>
+          <button type="button" class="quiz-opt" data-opt="60" aria-pressed="false">60°</button>
+        </div>
+        <p class="quiz-why" hidden>عند 45° المدى بيبقى أكبر: <b>المدى = السرعة² × جا(2×الزاوية) ÷ g</b>. جا(90°) = 1 وهي أقصى قيمة، فالمدى بيوصل لأقصاه عند 45°. جرّب 30° و60°: المدى بيطلع قريب من بعضه لأن جا(60°) = جا(120°).</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ HOW IT WORKS ============ -->
   <section id="how" class="section how-section">
     <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -608,5 +677,6 @@
   }
 })();
 </script>
+  <script src="assets/lab.js" defer></script>
 </body>
 </html>
