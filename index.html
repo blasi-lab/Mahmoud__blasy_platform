@@ -79,36 +79,38 @@
       </div>
 
       <div class="hero-visual">
-        <div class="portrait-stage" data-portrait-stage>
+        <div class="lesson-stage" data-portrait-stage>
           <span class="orbit orbit--1" aria-hidden="true"></span>
           <span class="orbit orbit--2" aria-hidden="true"></span>
           <span class="orbit orbit--3" aria-hidden="true"></span>
-          <div class="portrait-frame">
-            <!-- ============================================================
-                 صورة د محمود الشخصية (assets/hero-portrait.jpg).
-                 مقصوصة 4:5 من صورة ليه ببدلة، والوش في التلت الأعلى.
-                 لو عايز تبدّلها: ارفع الصورة الجديدة بنفس الاسم والمقاس
-                 (4:5، 720x900 مثلاً) — مفيش تعديل مطلوب في الكود.
-                 ولو الصورة مش موجودة، بيظهر مكانها بانل بالحرف الأول
-                 من اسمه بشكل مرتب بدل الصورة المكسورة.
-                 ============================================================ -->
-            <img class="portrait-img" src="assets/hero-portrait.jpg" alt="د محمود بلاسي" width="720" height="900" data-portrait>
-            <div class="portrait-fallback" aria-hidden="true">
-              <span>م ب</span>
-              <small>د محمود بلاسي</small>
+
+          <!-- ============================================================
+               فيديو من حصة فعلية (assets/hero-lesson.mp4) مع بوستر.
+               صامت، بدون أزرار، بيلف لوحده. مش بيتحمّل غير لما الهيرو
+               يبان. البديل: صورته الشخصية (assets/hero-portrait.jpg)
+               لو المتصفح رافض الحركة أو الفيديو فشل، ولو الصورة نفسها
+               مش موجودة بيظهر بانل بالحرف الأول من اسمه.
+               لو عايز تبدّل الفيديو: نفس الاسم والمقاس (1100x494).
+               ============================================================ -->
+          <figure class="lesson-frame">
+            <div class="lesson-screen">
+              <video class="lesson-clip" muted loop playsinline preload="none"
+                     poster="assets/hero-lesson-poster.jpg"
+                     data-src="assets/hero-lesson.mp4"
+                     aria-label="د محمود بلاسي وهو بيشرح الشغل والطاقة على السبورة"></video>
+              <img class="lesson-still" src="assets/hero-portrait.jpg" alt="د محمود بلاسي" width="720" height="900" data-portrait>
+              <div class="portrait-fallback" aria-hidden="true">
+                <span>م ب</span>
+                <small>د محمود بلاسي</small>
+              </div>
             </div>
-            <div class="portrait-plate" aria-hidden="true">
-              <b>د محمود بلاسي</b>
-              <small>مدرس الفيزياء</small>
-            </div>
-          </div>
-          <div class="chip chip--formula" aria-hidden="true">F = m·a</div>
-          <div class="chip chip--note">
-            <span class="chip-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
-            </span>
-            <span><b>افهمها صح</b><small>خطوة بخطوة</small></span>
-          </div>
+            <figcaption class="lesson-plate">
+              <span class="who"><b>د محمود بلاسي</b><small>مدرس الفيزياء · البسيط</small></span>
+              <span class="lesson-live" aria-hidden="true"><i></i>من حصة فعلية</span>
+            </figcaption>
+          </figure>
+
+          <div class="chip chip--formula" aria-hidden="true">W = F·d cosθ</div>
           <div class="stamp" aria-hidden="true">PHYSICS<strong>MADE</strong>EASY</div>
         </div>
       </div>
@@ -136,29 +138,25 @@
       <ol class="stage-list">
         <li class="stage-card" data-reveal>
           <span class="stage-num">01</span>
-          <b>الصف الأول الثانوي</b>
+          <b>أولى ثانوي</b>
           <small>العلوم المتكاملة</small>
         </li>
         <li class="stage-card" data-reveal>
           <span class="stage-num">02</span>
-          <b>الصف الثاني الثانوي</b>
+          <b>تانية بكالوريا</b>
           <small>الفيزياء</small>
         </li>
         <li class="stage-card" data-reveal>
           <span class="stage-num">03</span>
-          <b>الصف الثالث الثانوي</b>
-          <small>الفيزياء · The Vortex</small>
-        </li>
-        <li class="stage-card" data-reveal>
-          <span class="stage-num">04</span>
-          <b>بكالوريا</b>
-        </li>
-        <li class="stage-card" data-reveal>
-          <span class="stage-num">05</span>
-          <b>الصف الثالث الإعدادي</b>
-          <small>العلوم</small>
+          <b>تالتة بكالوريا</b>
+          <small>الفيزياء</small>
         </li>
       </ol>
+      <figure class="hall-band" data-reveal>
+        <img src="assets/hall.jpg" alt="قاعة محاضرات مليانة طلبة، ود محمود بلاسي واقف بيشرح على السبورة"
+             width="1220" height="686" loading="lazy" decoding="async">
+        <figcaption>من قاعة المحاضرات</figcaption>
+      </figure>
       <p class="stages-note" data-reveal>
         اختار مرحلتك أثناء التسجيل، والمجموعات المتاحة فعليًا بتظهر في <a href="#groups">قسم المجموعات</a>.
       </p>
@@ -238,22 +236,77 @@
     </div>
   </section>
 
+  <!-- ============ طريقة الشرح (السبورة) ============ -->
+  <section id="method" class="section method-section">
+    <span class="ghost-word ghost-word--dark" aria-hidden="true">BOARD</span>
+    <div class="container method-inner">
+      <div class="method-head" data-reveal>
+        <span class="eyebrow eyebrow--light">طريقة الشرح</span>
+        <h2>الشرح بيتبني <em>على السبورة</em></h2>
+        <p>مفيش حاجة بتتقال وبتخلص: القانون، والرسم اللي بيوضحه، وخطوات الحل، كلهم على السبورة. والسبورات اللي تحت مصورة من حصصه زي ما هي.</p>
+      </div>
+
+      <ol class="method-list" data-reveal>
+        <li>
+          <span class="method-num">01</span>
+          <b>لوحة لكل فكرة</b>
+          <small>السبورة مقسومة لوحات، فوق كل لوحة عنوانها، وكل لوحة بتخلص فكرة واحدة.</small>
+        </li>
+        <li>
+          <span class="method-num">02</span>
+          <b>القانون جنب خطوات الحل</b>
+          <small>القانون مكتوب الأول بشكل واضح، وتحته خطوات التعويض بالأرقام، مش قانون لوحده.</small>
+        </li>
+        <li>
+          <span class="method-num">03</span>
+          <b>الرسم والأسهم</b>
+          <small>نابض، موجة، أو دورة الكربون: الشكل مرسوم على السبورة والأسهم بتوصل الفكرة ببعضها.</small>
+        </li>
+      </ol>
+    </div>
+  </section>
+
   <!-- ============ MATERIAL / GALLERY ============ -->
   <section id="material" class="section gallery-section">
     <div class="container">
       <div class="section-heading" data-reveal>
-        <span class="eyebrow">من مواد الشرح</span>
-        <h2>من الحصة ومن الملازم</h2>
-        <p>صور من شرحه ومن ملازمه نفسها.</p>
+        <span class="eyebrow">من السبورة</span>
+        <h2>اللي بيتكتب على السبورة</h2>
+        <p>ثلاث سبورات من شرحه، كل واحدة بتغطي موضوع كامل من المنهج، ومن تحتهم غلافين من ملازمه.</p>
         <span class="divider" aria-hidden="true"></span>
       </div>
-      <div class="gallery-grid">
-        <figure class="gallery-card" data-reveal>
-          <div class="gallery-shot">
-            <img src="assets/gallery-board.jpg" alt="د محمود بلاسي وهو بيكتب ME = PE + KE على السبورة" width="700" height="875" loading="lazy">
+      <div class="gallery-grid gallery-grid--boards">
+        <figure class="gallery-card gallery-card--wide" data-reveal>
+          <div class="gallery-shot gallery-shot--board">
+            <img src="assets/board-shm.jpg" alt="سبورة الحركة التوافقية البسيطة: قانون F = -KX، والطاقة الميكانيكية ME = PE + KE، ورسم البندول والزمن الدوري" width="1600" height="801" loading="lazy" decoding="async">
           </div>
-          <figcaption><b>على السبورة</b><small>الطاقة الميكانيكية: ME = PE + KE</small></figcaption>
+          <figcaption>
+            <b>الحركة التوافقية البسيطة</b>
+            <small>قانون الحركة F = −KX · الطاقة الميكانيكية ME = PE + KE · البندول وزمنه الدوري</small>
+          </figcaption>
         </figure>
+        <figure class="gallery-card" data-reveal>
+          <div class="gallery-shot gallery-shot--board">
+            <img src="assets/board-waves.jpg" alt="سبورة الموجات: الموجة المستعرضة والطولية، والتردد F = N/t، وسرعة انتشار الموجة V = λf" width="1600" height="818" loading="lazy" decoding="async">
+          </div>
+          <figcaption>
+            <b>الموجات</b>
+            <small>الموجة المستعرضة والطولية · التردد F = N/t · سرعة الانتشار V = λf</small>
+          </figcaption>
+        </figure>
+        <figure class="gallery-card" data-reveal>
+          <div class="gallery-shot gallery-shot--board">
+            <img src="assets/board-environment.jpg" alt="سبورة العلوم المتكاملة: الملوثات وتلوث الهواء، الأمطار الحمضية من SOx و NOx، وأول أكسيد الكربون، والاحتباس الحراري" width="1600" height="755" loading="lazy" decoding="async">
+          </div>
+          <figcaption>
+            <b>الملوثات وتلوث الهواء</b>
+            <small>أمطار حمضية من SOx و NOx · أول أكسيد الكربون وأثره على الجسم · الاحتباس الحراري</small>
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3 class="gallery-sub" data-reveal>ومن الملازم</h3>
+      <div class="gallery-grid gallery-grid--covers">
         <figure class="gallery-card" data-reveal>
           <div class="gallery-shot">
             <img src="assets/gallery-physics.jpg" alt="غلاف ملزمة الفيزياء - The Vortex" width="480" height="602" loading="lazy">
@@ -267,6 +320,20 @@
           <figcaption><b>ملزمة العلوم المتكاملة</b><small>الروشتة</small></figcaption>
         </figure>
       </div>
+
+      <!-- ==================================================================
+           مكان محجوز لمقطع فيديو من الحصص (لسه مش موجود).
+           لما يوصل: حط الملف في assets/ وبعدين شيل التعليق عن البلوك اللي تحت،
+           وغيّر مسار الملف والوصف. مفيش أي تصميم جديد مطلوب.
+      <figure class="media-block" data-reveal>
+        <div class="media-frame">
+          <video controls preload="metadata" poster="assets/board-shm.jpg">
+            <source src="assets/lesson-clip.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption><b>من الحصة</b><small>وصف المقطع</small></figcaption>
+      </figure>
+           ================================================================== -->
     </div>
   </section>
 
@@ -493,6 +560,40 @@
   document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); }, { threshold: 0 }).observe(canvas);
+  }
+})();
+</script>
+<script>
+/* ---------- فيديو الهيرو: تحميل عند الوصول، وبديل ثابت ----------
+   الفيديو مش بيتحمّل غير لما الهيرو يبان في الشاشة. لو المتصفح رافض
+   التقليل من الحركة أو الفيديو فشل، بتظهر صورته الشخصية مكانه.
+   مفيش لمس لمنطق app.js. */
+(function () {
+  var clip = document.querySelector(".lesson-clip");
+  if (!clip) return;
+  var frame = clip.closest(".lesson-frame");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function fail() { if (frame) frame.classList.add("is-failed"); }
+  function play() {
+    if (clip.dataset.src && !clip.getAttribute("src")) {
+      clip.setAttribute("src", clip.dataset.src);
+      clip.load();
+    }
+    var p = clip.play();
+    if (p && typeof p.catch === "function") p.catch(fail);
+  }
+
+  clip.addEventListener("error", fail);
+  if (reduce) { if (frame) frame.classList.add("is-static"); return; }
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { play(); io.disconnect(); }
+    }, { rootMargin: "200px 0px" });
+    io.observe(clip);
+  } else {
+    play();
   }
 })();
 </script>

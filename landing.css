@@ -102,7 +102,7 @@ body[data-page="home"] .hero::before{
 }
 body[data-page="home"] .hero-canvas{position:absolute;inset:0;z-index:0;width:100%;height:100%;opacity:.85;pointer-events:none}
 body[data-page="home"] .hero-glow{position:absolute;z-index:0;inset-inline-end:-140px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(216,173,89,.30),transparent 66%);filter:blur(18px);pointer-events:none}
-body[data-page="home"] .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.06fr .94fr;align-items:center;gap:clamp(24px,4vw,64px)}
+body[data-page="home"] .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);align-items:center;gap:clamp(24px,4vw,64px)}
 
 body[data-page="home"] .eyebrow{font-size:11.5px;font-weight:800;color:var(--gold-deep);letter-spacing:.2px;gap:9px}
 body[data-page="home"] .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(216,173,89,.22)}
@@ -129,7 +129,7 @@ body[data-page="home"] .hero-facts svg{width:18px;height:18px;color:var(--gold-d
 
 /* ---------- المسرح الشخصي ---------- */
 body[data-page="home"] .hero-visual{position:relative;height:auto;display:flex;justify-content:center;align-items:center}
-body[data-page="home"] .portrait-stage{position:relative;width:min(420px,100%);aspect-ratio:1/1.12;display:flex;justify-content:center;align-items:flex-end}
+body[data-page="home"] .lesson-stage{position:relative;width:min(560px,100%);display:flex;justify-content:center}
 body[data-page="home"] .orbit{position:absolute;border-radius:50%;pointer-events:none;border:1px dashed rgba(169,123,46,.35)}
 body[data-page="home"] .orbit--1{inset:-26px 4% auto 4%;height:74%;border-color:rgba(169,123,46,.28);animation:spin 44s linear infinite}
 body[data-page="home"] .orbit--2{inset:-4px 13% auto 13%;height:60%;border-color:rgba(15,44,70,.16);animation:spin 32s linear infinite reverse}
@@ -137,36 +137,48 @@ body[data-page="home"] .orbit--3{inset:auto 22% -18px 22%;height:34%;border-colo
 body[data-page="home"] .orbit--1::after{content:"";position:absolute;top:-4px;inset-inline-start:50%;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px rgba(216,173,89,.22)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-body[data-page="home"] .portrait-frame{
-  position:relative;width:100%;height:100%;overflow:hidden;
-  border-radius:230px 230px 26px 26px;
-  background:linear-gradient(165deg,#1B4A6E,#0A1E31 72%);
-  box-shadow:0 46px 80px -38px rgba(10,30,49,.75),0 0 0 1px rgba(216,173,89,.30) inset;
+/* كارت الفيديو: شاشة بقوس من فوق + شريط الاسم تحتها */
+body[data-page="home"] .lesson-frame{
+  position:relative;width:100%;margin:0;z-index:1;
+  border-radius:26px;overflow:hidden;background:#0A1E31;
   border:1px solid rgba(255,255,255,.35);
-  z-index:1;
+  box-shadow:0 46px 80px -38px rgba(10,30,49,.75),0 0 0 1px rgba(216,173,89,.30) inset;
 }
-body[data-page="home"] .portrait-img{
-  width:100%;height:100%;object-fit:cover;object-position:50% 22%;
-  display:block;
-  filter:saturate(.92) contrast(1.05) brightness(1.02);
+body[data-page="home"] .lesson-screen{
+  position:relative;aspect-ratio:1100/494;overflow:hidden;
+  border-radius:112px 112px 0 0;background:#0A1E31;
 }
-body[data-page="home"] .portrait-frame::before{
-  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(165deg,rgba(23,61,93,.22),rgba(10,30,49,.10) 45%,rgba(10,30,49,.28));
-  mix-blend-mode:multiply;
+body[data-page="home"] .lesson-clip,
+body[data-page="home"] .lesson-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+body[data-page="home"] .lesson-clip{filter:saturate(.96) contrast(1.04)}
+body[data-page="home"] .lesson-still{display:none;object-position:50% 15%}
+/* البديل الثابت: تقليل الحركة أو فشل الفيديو → صورته الشخصية في قوس */
+body[data-page="home"] .lesson-frame.is-static,
+body[data-page="home"] .lesson-frame.is-failed{max-width:380px;margin-inline:auto;border-radius:200px 200px 26px 26px}
+body[data-page="home"] .lesson-frame.is-static .lesson-screen,
+body[data-page="home"] .lesson-frame.is-failed .lesson-screen{aspect-ratio:4/5;border-radius:0}
+body[data-page="home"] .lesson-frame.is-static .lesson-clip,
+body[data-page="home"] .lesson-frame.is-failed .lesson-clip{display:none}
+body[data-page="home"] .lesson-frame.is-static .lesson-still,
+body[data-page="home"] .lesson-frame.is-failed .lesson-still{display:block}
+@media(prefers-reduced-motion:reduce){
+  body[data-page="home"] .lesson-clip{display:none}
+  body[data-page="home"] .lesson-still{display:block}
 }
-body[data-page="home"] .portrait-frame::after{
-  content:"";position:absolute;inset:52% 0 0;z-index:1;pointer-events:none;
-  background:linear-gradient(transparent,rgba(10,30,49,.30) 42%,rgba(10,30,49,.86));
+body[data-page="home"] .lesson-plate{
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px 13px;border-top:1px solid rgba(241,217,166,.26);
+  background:linear-gradient(180deg,#0C2740,#0A1E31);
 }
-body[data-page="home"] .portrait-plate{
-  position:absolute;inset-inline:0;bottom:0;z-index:2;
-  padding:18px 20px 20px;text-align:center;color:#fff;
-  border-top:1px solid rgba(241,217,166,.28);
-  background:linear-gradient(transparent,rgba(10,30,49,.55));
+body[data-page="home"] .lesson-plate .who b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.2px;color:#fff}
+body[data-page="home"] .lesson-plate .who small{display:block;font-size:10.5px;color:rgba(241,217,166,.9);letter-spacing:.5px;margin-top:2px}
+body[data-page="home"] .lesson-live{
+  display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+  padding:5px 10px;border-radius:999px;font-size:10.5px;font-weight:800;
+  color:rgba(255,255,255,.78);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
 }
-body[data-page="home"] .portrait-plate b{display:block;font-size:15px;font-weight:900;letter-spacing:-.2px}
-body[data-page="home"] .portrait-plate small{display:block;font-size:10.5px;color:rgba(241,217,166,.9);letter-spacing:.6px;margin-top:2px}
+body[data-page="home"] .lesson-live i{width:6px;height:6px;border-radius:50%;background:#5BD08A;box-shadow:0 0 0 3px rgba(91,208,138,.16);animation:livepulse 2.6s ease-in-out infinite}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
 
 body[data-page="home"] .portrait-fallback{position:absolute;inset:0;z-index:1;display:none;place-items:center;text-align:center;color:var(--gold-2);
   background:
@@ -175,11 +187,11 @@ body[data-page="home"] .portrait-fallback{position:absolute;inset:0;z-index:1;di
 }
 body[data-page="home"] .portrait-fallback span{display:block;font-size:84px;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(241,217,166,.75);letter-spacing:-2px}
 body[data-page="home"] .portrait-fallback small{display:block;margin-top:14px;font-size:12px;color:rgba(255,255,255,.65);letter-spacing:.4px}
-body[data-page="home"] .portrait-stage.no-photo .portrait-img{display:none}
-body[data-page="home"] .portrait-stage.no-photo .portrait-fallback{display:grid}
+body[data-page="home"] .lesson-stage.no-photo .lesson-still{display:none}
+body[data-page="home"] .lesson-stage.no-photo .portrait-fallback{display:grid}
 
 body[data-page="home"] .chip{position:absolute;z-index:3;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(15,44,70,.08);border-radius:15px;box-shadow:0 18px 34px -22px rgba(10,30,49,.7)}
-body[data-page="home"] .chip--formula{top:11%;inset-inline-start:-7%;padding:10px 16px;font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;letter-spacing:.06em;color:var(--navy);animation:float 7s ease-in-out infinite}
+body[data-page="home"] .chip--formula{top:-16px;inset-inline-start:-5%;padding:10px 16px;font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;letter-spacing:.06em;color:var(--navy);animation:float 7s ease-in-out infinite}
 body[data-page="home"] .chip--note{bottom:19%;inset-inline-end:-8%;padding:11px 15px;display:flex;align-items:center;gap:10px;animation:float 8.5s ease-in-out infinite .8s}
 body[data-page="home"] .chip--note b{display:block;font-size:12px;color:var(--navy)}
 body[data-page="home"] .chip--note small{display:block;font-size:10px;color:#8A97A3}
@@ -371,16 +383,64 @@ body[data-page="home"] .stages-section{background:linear-gradient(180deg,#fff 0%
 body[data-page="home"] .stages-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:26px}
 body[data-page="home"] .stages-head h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.7px;margin:10px 0 0;color:var(--navy);line-height:1.35}
 body[data-page="home"] .stages-head p{max-width:430px;margin:0;font-size:13px;color:var(--muted-2);line-height:1.9}
-body[data-page="home"] .stage-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-body[data-page="home"] .stage-card{position:relative;background:#fff;border:1px solid var(--hair);border-radius:16px;padding:18px 16px 16px;overflow:hidden;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+body[data-page="home"] .stage-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+body[data-page="home"] .stage-card{position:relative;background:#fff;border:1px solid var(--hair);border-radius:16px;padding:20px 18px 20px;min-height:132px;display:flex;flex-direction:column;overflow:hidden;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
 body[data-page="home"] .stage-card::before{content:"";position:absolute;inset-inline:0;top:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-2));transform:scaleX(0);transform-origin:100% 50%;transition:transform .3s ease}
 body[data-page="home"] .stage-card:hover{transform:translateY(-4px);border-color:rgba(216,173,89,.45);box-shadow:0 22px 36px -28px rgba(10,30,49,.85)}
 body[data-page="home"] .stage-card:hover::before{transform:scaleX(1)}
-body[data-page="home"] .stage-num{font-family:'Outfit',sans-serif;font-size:11px;font-weight:800;letter-spacing:.12em;color:rgba(15,44,70,.28)}
-body[data-page="home"] .stage-card b{display:block;font-size:14.5px;font-weight:900;color:var(--navy);margin-top:6px;letter-spacing:-.2px;line-height:1.5}
-body[data-page="home"] .stage-card small{display:block;font-size:11px;font-weight:700;color:var(--gold-deep);margin-top:5px}
+body[data-page="home"] .stage-num{font-family:'Outfit',sans-serif;font-size:11.5px;font-weight:800;letter-spacing:.14em;color:rgba(15,44,70,.30)}
+body[data-page="home"] .stage-card b{display:block;font-size:15px;font-weight:900;color:var(--navy);margin-top:auto;letter-spacing:-.2px;line-height:1.5}
+body[data-page="home"] .stage-card small{display:block;font-size:11.5px;font-weight:700;color:var(--gold-deep);margin-top:6px}
 body[data-page="home"] .stages-note{margin:20px 0 0;font-size:12px;color:var(--muted-2)}
+
+/* صورة القاعة: جو الحصة الحقيقية، مش بطلة الصفحة */
+body[data-page="home"] .hall-band{
+  position:relative;margin:26px auto 0;max-width:980px;border-radius:20px;overflow:hidden;
+  border:1px solid var(--hair);background:#0A1E31;
+  box-shadow:0 34px 64px -46px rgba(10,30,49,.75);
+}
+body[data-page="home"] .hall-band img{display:block;width:100%;height:auto;aspect-ratio:2.15/1;object-fit:cover;object-position:50% 44%}
+body[data-page="home"] .hall-band figcaption{
+  position:absolute;bottom:14px;inset-inline-start:16px;
+  padding:6px 13px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.2px;color:#fff;
+  background:rgba(10,30,49,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.16);
+}
 body[data-page="home"] .stages-note a{color:var(--navy);font-weight:800;border-bottom:1px solid rgba(216,173,89,.6)}
+
+/* ---------- طريقة الشرح (السبورة) ---------- */
+body[data-page="home"] .method-section{
+  overflow:hidden;color:#fff;
+  background:
+    radial-gradient(720px 420px at 90% 4%,rgba(216,173,89,.16),transparent 66%),
+    radial-gradient(680px 460px at 4% 100%,rgba(23,61,93,.9),transparent 72%),
+    linear-gradient(160deg,#0A1E31 0%,#123551 60%,#0A1E31 100%);
+  border-block:1px solid rgba(15,44,70,.10);
+}
+body[data-page="home"] .method-inner{position:relative;z-index:2}
+body[data-page="home"] .method-head{max-width:680px;margin:0 auto;text-align:center}
+body[data-page="home"] .method-head h2{font-size:clamp(26px,3.4vw,38px);line-height:1.42;letter-spacing:-.7px;color:#fff;margin:12px 0 14px}
+body[data-page="home"] .method-head h2 em{font-style:normal;color:var(--gold-2)}
+body[data-page="home"] .method-head p{color:rgba(255,255,255,.72);font-size:14px;line-height:2.1;margin:0}
+
+/* المقطع: شريط سينمائي في وسط الباند */
+
+/* النقط الثلاثة تحت المقطع */
+body[data-page="home"] .method-list{
+  list-style:none;margin:clamp(26px,3.6vw,40px) auto 0;padding:0;max-width:980px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+}
+body[data-page="home"] .method-list li{
+  display:grid;grid-template-columns:auto 1fr;gap:4px 12px;
+  padding:18px 18px 20px;border-radius:16px;
+  background:linear-gradient(170deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  border:1px solid rgba(255,255,255,.11);
+  transition:border-color .22s ease,background .22s ease,transform .22s ease;
+}
+body[data-page="home"] .method-list li:hover{transform:translateY(-3px);border-color:rgba(216,173,89,.45);background:linear-gradient(170deg,rgba(255,255,255,.10),rgba(255,255,255,.035))}
+body[data-page="home"] .method-num{grid-row:1/3;font-family:'Outfit',sans-serif;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--gold);padding-top:2px}
+body[data-page="home"] .method-list b{font-size:14.5px;font-weight:900;color:#fff;letter-spacing:-.2px}
+body[data-page="home"] .method-list small{font-size:12.5px;line-height:1.95;color:rgba(255,255,255,.60)}
 
 /* ---------- من مواد الشرح (جاليري) ---------- */
 body[data-page="home"] .gallery-section{background:#fff}
@@ -393,6 +453,30 @@ body[data-page="home"] .gallery-card:hover .gallery-shot img{transform:scale(1.0
 body[data-page="home"] .gallery-card figcaption{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px;border-top:1px solid var(--hair)}
 body[data-page="home"] .gallery-card figcaption b{font-size:13.5px;font-weight:900;color:var(--navy)}
 body[data-page="home"] .gallery-card figcaption small{font-size:11px;font-weight:700;color:var(--muted-2)}
+
+/* سبورات: الصورة كاملة بدون قص، على أرضية كريمي زي البرواز */
+body[data-page="home"] .gallery-grid--boards{grid-template-columns:repeat(2,1fr);align-items:stretch}
+body[data-page="home"] .gallery-grid--boards .gallery-card{display:flex;flex-direction:column}
+body[data-page="home"] .gallery-card--wide{grid-column:1/-1}
+body[data-page="home"] .gallery-shot--board{aspect-ratio:auto;background:var(--cream);border-bottom:1px solid var(--hair)}
+body[data-page="home"] .gallery-shot--board img{height:auto;object-fit:contain}
+body[data-page="home"] .gallery-grid--boards .gallery-card:hover .gallery-shot img{transform:none}
+body[data-page="home"] .gallery-grid--boards .gallery-card figcaption{margin-top:auto}
+body[data-page="home"] .gallery-sub{
+  display:flex;align-items:center;gap:14px;
+  font-size:12px;font-weight:800;color:var(--gold-deep);letter-spacing:.16em;
+  max-width:640px;margin:clamp(30px,4vw,44px) auto 18px;
+}
+body[data-page="home"] .gallery-sub::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(169,123,46,.35),transparent)}
+body[data-page="home"] .gallery-grid--covers{grid-template-columns:repeat(2,1fr);max-width:640px;margin-inline:auto}
+
+/* بلوك الميديا (مكان محجوز لمقطع فيديو من الحصص) */
+body[data-page="home"] .media-block{margin:clamp(30px,4vw,44px) 0 0;background:#fff;border:1px solid var(--hair);border-radius:22px;overflow:hidden;box-shadow:0 26px 46px -38px rgba(10,30,49,.8)}
+body[data-page="home"] .media-frame{position:relative;aspect-ratio:16/9;background:var(--ink-navy)}
+body[data-page="home"] .media-frame video{width:100%;height:100%;display:block;object-fit:cover;background:#0A1E31}
+body[data-page="home"] .media-block figcaption{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px;border-top:1px solid var(--hair)}
+body[data-page="home"] .media-block figcaption b{font-size:13.5px;font-weight:900;color:var(--navy)}
+body[data-page="home"] .media-block figcaption small{font-size:11px;font-weight:700;color:var(--muted-2)}
 
 /* ---------- استجابة ---------- */
 @media(min-width:851px){
@@ -420,7 +504,7 @@ body[data-page="home"] .gallery-card figcaption small{font-size:11px;font-weight
   body[data-page="home"] .hero-grid{grid-template-columns:1fr;gap:34px}
   body[data-page="home"] .hero-copy{order:1}
   body[data-page="home"] .hero-visual{order:2}
-  body[data-page="home"] .portrait-stage{width:min(340px,92%)}
+  body[data-page="home"] .lesson-stage{width:100%}
   body[data-page="home"] .why-grid{grid-template-columns:1fr;gap:32px}
   body[data-page="home"] .cta-inner{flex-direction:column;align-items:flex-start}
   body[data-page="home"] .footer-inner{flex-direction:column;align-items:flex-start;gap:16px}
@@ -475,10 +559,10 @@ body[data-page="home"] .why-section::before{opacity:.07}
 @media(max-width:1000px){
   body[data-page="home"] .stage-list{grid-template-columns:repeat(3,1fr)}
   body[data-page="home"] .gallery-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:850px){
+}@media(max-width:850px){
   body[data-page="home"] .stages-head{flex-direction:column;align-items:flex-start;gap:12px}
   body[data-page="home"] .stages-head p{max-width:none}
+  body[data-page="home"] .method-list{grid-template-columns:1fr;gap:10px}
 }
 @media(max-width:600px){
   body[data-page="home"] .site-header{padding-inline:12px;gap:8px}
@@ -489,10 +573,22 @@ body[data-page="home"] .why-section::before{opacity:.07}
   body[data-page="home"] .header-actions .btn{padding:8px 11px;font-size:11px;border-radius:11px;flex:0 0 auto}
   body[data-page="home"] .header-actions .btn-ghost{background:#EEF2F5;color:var(--navy)}
   body[data-page="home"] .menu-toggle{width:38px;height:38px;font-size:17px;flex:0 0 auto}
-  body[data-page="home"] .stage-list{grid-template-columns:repeat(2,1fr);gap:10px}
+  body[data-page="home"] .stage-list{grid-template-columns:1fr;gap:10px}
   body[data-page="home"] .stage-card{padding:15px 13px 13px}
   body[data-page="home"] .stage-card b{font-size:13px}
   body[data-page="home"] .gallery-grid{grid-template-columns:1fr;gap:14px}
+  body[data-page="home"] .gallery-grid--covers{max-width:none}
+  body[data-page="home"] .hall-band{border-radius:14px;margin-top:18px}
+  body[data-page="home"] .hall-band img{aspect-ratio:1.9/1;object-position:50% 40%}
+  body[data-page="home"] .hall-band figcaption{bottom:10px;inset-inline-start:10px;font-size:10px;padding:5px 10px}
+  body[data-page="home"] .chip--formula{inset-inline-start:10px;top:-12px;font-size:11.5px;padding:7px 11px}
+  body[data-page="home"] .lesson-screen{border-radius:58px 58px 0 0}
+  body[data-page="home"] .lesson-plate{padding:10px 13px 11px}
+  body[data-page="home"] .lesson-plate .who b{font-size:13.5px}
+  body[data-page="home"] .lesson-plate .who small{font-size:9.5px}
+  body[data-page="home"] .method-list li{padding:16px 16px 18px}
+  body[data-page="home"] .method-list b{font-size:14px}
+  body[data-page="home"] .method-list small{font-size:12px}
   body[data-page="home"] .hero-brand b{font-size:15px}
 }
 @media(max-width:400px){
