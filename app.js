@@ -275,6 +275,33 @@ function commonDash(ctx) {
   if (today) today.textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
 }
 function table(headers, rows) { return `<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
+/* ---------- عناصر الواجهة الجديدة: تابات، قائمة هادية، سكيليتون، حالة فاضية ---------- */
+function initAppTabs() {
+  const nav = $(".app-tabs"); if (!nav) return;
+  const tabs = $$(".app-tab", nav);
+  tabs.forEach(btn => btn.addEventListener("click", () => {
+    tabs.forEach(b => { const on = b === btn; b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    $$(".app-panel").forEach(p => p.classList.toggle("active", p.id === btn.dataset.panel));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+}
+function initQuiet() {
+  $$(".quiet-row[data-expand]").forEach(row => {
+    if (row.dataset.bound) return;
+    row.dataset.bound = "1";
+    row.addEventListener("click", () => {
+      const open = row.getAttribute("aria-expanded") === "true";
+      row.setAttribute("aria-expanded", open ? "false" : "true");
+      const d = row.parentElement.querySelector(".quiet-detail");
+      if (d) d.classList.toggle("open", !open);
+    });
+  });
+}
+function skeleton(n, tall) { return '<div class="skel">' + Array.from({ length: n }, () => '<div class="skel-row' + (tall ? ' tall' : '') + '"></div>').join('') + '</div>'; }
+function emptyCard(title, note) {
+  return '<div class="empty-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15.5c.9-.8 1.9-1.2 3-1.2s2.1.4 3 1.2"/></svg>' +
+    '<b>' + esc(title) + '</b><span>' + esc(note) + '</span></div>';
+}
 function fillSelect(sel, rows, placeholder = "اختار", label = x => x.name) { if (!sel) return; sel.innerHTML = `<option value="">${esc(placeholder)}</option>` + rows.map(x => `<option value="${x.id}">${esc(label(x))}</option>`).join(""); }
 function initTabs() {
   $$(".tab").forEach(b => b.addEventListener("click", () => {
@@ -292,35 +319,79 @@ async function initStudent() {
   const ctx = await requireRole("student");
   if (!ctx) return;
   commonDash(ctx);
+  initAppTabs(); initQuiet();
   const uid = ctx.user.id;
+
   const { data: enrolls } = await sb.from("enrollments").select("group_id,groups(id,name,grade,schedule)").eq("student_id", uid);
   const groupIds = (enrolls || []).map(x => x.group_id);
+  const group = enrolls?.[0]?.groups || null;
   const groupName = $("#student-group");
-  if (groupName) groupName.textContent = enrolls?.[0]?.groups?.name || "غير محددة";
+  if (groupName) groupName.textContent = group?.name || "غير محددة";
+
   let sessions = [], materials = [], grades = [], attendance = [];
   if (groupIds.length) {
     const [s, m, g, a] = await Promise.all([
       sb.from("sessions").select("*").in("group_id", groupIds).gte("date", new Date().toISOString().slice(0, 10)).order("date"),
       sb.from("materials").select("*").in("group_id", groupIds).eq("visible_to_students", true).order("created_at", { ascending: false }),
-      sb.from("grades").select("*").eq("student_id", uid).order("created_at", { ascending: false }).limit(5),
+      sb.from("grades").select("*").eq("student_id", uid).order("created_at", { ascending: false }).limit(10),
       sb.from("attendance").select("status,session_id").eq("student_id", uid)
     ]);
     sessions = s.data || []; materials = m.data || []; grades = g.data || []; attendance = a.data || [];
   }
+
   const present = attendance.filter(x => x.status === "present").length;
-  const rate = $("#attendance-rate"); if (rate) rate.textContent = attendance.length ? `${Math.round(present / attendance.length * 100)}%` : "—";
-  await paintMetrics($("#student-metrics"), uid, groupIds);
-  const latest = $("#latest-grade"); if (latest) latest.textContent = grades[0] ? `${grades[0].score}/${grades[0].total}` : "—";
+  const rate = $("#attendance-rate"); if (rate) rate.textContent = attendance.length ? Math.round(present / attendance.length * 100) + "%" : "—";
+  const latest = $("#latest-grade"); if (latest) latest.textContent = grades[0] ? grades[0].score + "/" + grades[0].total : "—";
   const latestLabel = $("#latest-grade-label"); if (latestLabel) latestLabel.textContent = grades[0]?.title || "لا توجد درجات بعد";
   const next = $("#next-session"); if (next) next.textContent = sessions[0] ? formatDate(sessions[0].date) : "لا توجد";
   const nextTopic = $("#next-topic"); if (nextTopic) nextTopic.textContent = sessions[0]?.topic || "تابع جدول مجموعتك";
 
+  /* كارت الحصة الجاية فوق الأرقام */
+  const nextHost = $("#student-next-card");
+  if (nextHost) {
+    if (sessions[0]) {
+      const s0 = sessions[0];
+      nextHost.innerHTML = '<article class="today-card next-card"><div class="next-when"><span class="pill pill--task">الحصة الجاية</span><span>' + esc(formatDate(s0.date)) + '</span></div>' +
+        '<h3>' + esc(s0.topic || "حصة جديدة") + '</h3>' +
+        '<p>' + esc(group?.name || "") + (group?.schedule ? ' · ' + esc(group.schedule) : "") + '</p></article>';
+    } else {
+      nextHost.innerHTML = '';
+    }
+  }
+
+  /* الحصص: كروت هادية بنوع في شيبس */
   const sessionsHost = $("#student-sessions");
-  if (sessionsHost) sessionsHost.innerHTML = sessions.length ? sessions.map(s => `<div class="data-row"><div><b>${esc(s.topic || "حصة")}</b><small>${formatDate(s.date)}</small></div></div>`).join("") : '<div class="empty-state">لا توجد حصص قادمة مسجلة.</div>';
+  if (sessionsHost) {
+    sessionsHost.innerHTML = sessions.length
+      ? sessions.map(s => '<article class="row-card"><span class="pill pill--task">حصة</span><div class="rc-body"><span class="rc-title">' + esc(s.topic || "حصة") + '</span><span class="rc-meta">' + esc(formatDate(s.date)) + ' · ' + esc(group?.name || "مجموعتك") + '</span></div></article>').join("")
+      : emptyCard("مفيش حصص جاية", "أول ما تتحجز حصة لمجموعتك هتلاقيها هنا بموعدها وموضوعها.");
+  }
+
+  /* الملفات */
   const materialsHost = $("#student-materials");
-  if (materialsHost) materialsHost.innerHTML = materials.length ? materials.map(m => `<div class="data-row"><div><b>${esc(m.title)}</b><small>ملف دراسي</small></div><a href="${esc(m.file_url)}" target="_blank" rel="noopener">فتح الملف ↗</a></div>`).join("") : '<div class="empty-state">لا توجد ملفات متاحة حالياً.</div>';
+  if (materialsHost) {
+    materialsHost.innerHTML = materials.length
+      ? materials.map(m => '<article class="row-card"><span class="pill pill--att">ملف</span><div class="rc-body"><span class="rc-title">' + esc(m.title) + '</span><span class="rc-meta">ملف دراسي من الدكتور</span></div><a class="rc-action" href="' + esc(m.file_url) + '" target="_blank" rel="noopener">فتح ↗</a></article>').join("")
+      : emptyCard("مفيش ملفات متاحة", "الملازم والملفات اللي الدكتور ينزلها لمجموعتك هتظهر هنا.");
+  }
+
+  /* الدرجات: القيمة نص عادي، والدوس يفتح التفاصيل */
   const gradesHost = $("#student-grades");
-  if (gradesHost) gradesHost.innerHTML = grades.length ? table(["التقييم", "الدرجة", "التاريخ"], grades.map(g => [esc(g.title), `${g.score}/${g.total}`, formatDate(g.created_at)])) : '<div class="empty-state">لم يتم تسجيل درجات بعد.</div>';
+  if (gradesHost) {
+    gradesHost.innerHTML = grades.length
+      ? grades.map(g => {
+          const pct = g.total ? Math.max(0, Math.min(100, Math.round(g.score / g.total * 100))) : 0;
+          return '<div class="quiet-item"><button type="button" class="quiet-row" data-expand aria-expanded="false">' +
+            '<span class="quiet-main"><b>' + esc(g.title || "تقييم") + '</b><small>' + esc(formatDate(g.created_at)) + '</small></span>' +
+            '<span class="quiet-val">' + esc(g.score) + '<em>/' + esc(g.total) + '</em></span>' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
+            '<div class="quiet-detail"><dl><dt>النسبة</dt><dd>' + pct + '%</dd><dt>التاريخ</dt><dd>' + esc(formatDate(g.created_at)) + '</dd></dl>' +
+            '<div class="qbar" style="--p:' + pct + '"><i></i></div></div></div>';
+        }).join("")
+      : emptyCard("لسه مفيش درجات", "أول ما تتحفظ أول درجة ليك هتظهر هنا مع نسبتك.");
+  }
+  initQuiet();
+  await paintMetrics($("#student-metrics"), uid, groupIds);
 
   const board = $("#student-leaderboard");
   if (board) {
@@ -332,7 +403,7 @@ async function initStudent() {
     } else {
       leaders = viewRes.data || [];
     }
-    board.innerHTML = leaders.length ? leaders.map(x => `<div class="leaderboard-item"><span>${esc(x.rank)}. ${esc(x.name)}</span><strong>${esc(x.xp)} XP</strong></div>`).join("") : '<p class="empty-state">سيظهر ترتيب الطلاب بعد بدء جمع النقاط.</p>';
+    board.innerHTML = leaders.length ? leaders.map(x => '<div class="leaderboard-item"><span>' + esc(x.rank) + '. ' + esc(x.name) + '</span><strong>' + esc(x.xp) + ' XP</strong></div>').join("") : '<p class="empty-state">سيظهر ترتيب الطلاب بعد بدء جمع النقاط.</p>';
   }
 }
 
