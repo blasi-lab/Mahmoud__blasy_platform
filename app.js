@@ -1,6 +1,6 @@
 /* Configure these two values from Supabase: Project Settings > API */
-const SUPABASE_URL = "YOUR_SUPABASE_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://iuxyxgvuhxurdgpididu.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_16t6U-DQ0OKGUWeFcMB6Zw_wrBR70hf";
 const supabaseReady = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
 const sb = window.supabase && supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 const $ = (s, root=document) => root.querySelector(s);
