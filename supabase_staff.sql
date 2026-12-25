@@ -78,7 +78,7 @@ language sql stable security definer set search_path = public as $$
     (select coalesce(sum(pay.amount), 0) from public.payments pay, m where pay.recorded_by = p.id and pay.paid_at >= m.d0::date and pay.paid_at < m.d1::date),
     (select count(distinct a.session_id) from public.attendance a, m where a.marked_by = p.id and a.created_at >= m.d0 and a.created_at < m.d1)
   from public.profiles p
-  where p.role = 'secretary'
+  where p.role = 'secretary' and public.is_staff()
   order by p.name;
 $$;
 grant execute on function public.staff_month_stats(text) to authenticated;
