@@ -25,6 +25,13 @@ function friendlyError(err) {
   if (/permission denied/i.test(msg)) return "الموقع مش قادر يقرأ البيانات: صلاحيات الجداول ناقصة. شغّل ملف supabase_secretary.sql في Supabase SQL Editor.";
   if (/Invalid path/i.test(msg)) return "رابط Supabase في app.js غلط. خده من Project Settings > API من غير /rest/v1 في الآخر.";
   if (/JWT|apikey|Invalid API key/i.test(msg)) return "مفتاح Supabase (anon) في app.js غلط.";
+  const wait = msg.match(/only request this after (\d+) seconds?/i);
+  if (wait) return `لأسباب أمنية، سوبابيز رافضة الطلب دلوقتي. استنى ${wait[1]} ثانية وجرّب تاني.`;
+  if (/for security purposes|rate limit|too many requests/i.test(msg)) return "محاولات كتير في وقت قصير. استنى دقيقة وجرّب تاني.";
+  if (/already registered|already been registered|already exists/i.test(msg)) return "البريد ده متسجل قبل كده. جرّب تدخل بيه، أو استخدم بريد تاني.";
+  if (/Email not confirmed/i.test(msg)) return "لازم تأكد بريدك الأول: افتح رسالة التأكيد اللي وصلتك واضغط على اللينك، وبعدها ادخل.";
+  if (/Invalid login credentials/i.test(msg)) return "البريد الإلكتروني أو كلمة المرور مش صح.";
+  if (/Password should be at least|password.*at least/i.test(msg)) return "كلمة المرور قصيرة: لازم 8 حروف على الأقل.";
   return msg || "حصل خطأ غير متوقع.";
 }
 function formatDate(v) { if (!v) return "—"; return new Date(String(v).slice(0, 10) + "T00:00:00").toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" }); }
@@ -96,8 +103,9 @@ async function initRegister() {
   $("#register-form")?.addEventListener("submit", async e => {
     e.preventDefault();
     if (needConfig()) return;
-    const f = new FormData(e.currentTarget), btn = $('button[type="submit"]', e.currentTarget);
-    btn.disabled = true;
+    const form = e.currentTarget;
+    const f = new FormData(form), btn = $('button[type="submit"]', form);
+    if (btn) btn.disabled = true;
     try {
       const groupId = f.get("group_id");
       const { data, error } = await sb.auth.signUp({ email: f.get("email"), password: f.get("password"), options: { data: { name: f.get("name"), phone: f.get("phone") } } });
@@ -112,12 +120,12 @@ async function initRegister() {
         }
       }
       message("#register-message", data.session ? "تم إنشاء الحساب. جاري تحويلك للدخول…" : "تم إنشاء الحساب. افتح رسالة التأكيد على بريدك وبعدها سجّل الدخول، والمجموعة اللي اخترتها هتتسجل معاك تلقائياً.", false);
-      e.currentTarget.reset();
+      form.reset();
       if (data.session) setTimeout(() => { location.href = "student.html"; }, 1200);
     } catch (err) {
-      message("#register-message", err.message || "حصل خطأ أثناء التسجيل.");
+      message("#register-message", friendlyError(err));
     } finally {
-      btn.disabled = false;
+      if (btn) btn.disabled = false;
     }
   });
 }
@@ -138,7 +146,7 @@ function initLogin() {
       }
       await routeByRole();
     } catch (err) {
-      message("#login-message", err.message || "بيانات الدخول غير صحيحة.");
+      message("#login-message", friendlyError(err));
     } finally {
       btn.disabled = false;
     }
@@ -259,7 +267,7 @@ async function initTeacher() {
   $("#group-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.from("groups").insert({ name: $("#group-name").value, grade: $("#group-grade").value, price: Number($("#group-price").value), schedule: $("#group-schedule").value, teacher_id: ctx.user.id }); if (error) { toast(error.message); return; } toast("تم إنشاء المجموعة"); location.reload(); });
   $("#add-student-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.rpc("add_student_to_group", { p_email: $("#add-student-email").value.trim(), p_group_id: $("#add-student-group").value }); if (error) { toast(error.message); return; } toast("تم إضافة الطالب للمجموعة"); location.reload(); });
   $("#session-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.from("sessions").insert({ group_id: $("#session-group").value, date: $("#session-date").value, topic: $("#session-topic").value }); if (error) { toast(error.message); return; } toast("تمت إضافة الحصة"); location.reload(); });
-  $("#xp-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.rpc("award_student_xp", { p_student_id: $("#xp-student").value, p_group_id: $("#xp-group").value, p_xp: Number($("#xp-value").value), p_reason: $("#xp-reason").value }); if (error) { toast(error.message); return; } toast("تم منح نقاط المنافسة"); e.currentTarget.reset(); });
+  $("#xp-form").addEventListener("submit", async e => { e.preventDefault(); const form = e.currentTarget; const { error } = await sb.rpc("award_student_xp", { p_student_id: $("#xp-student").value, p_group_id: $("#xp-group").value, p_xp: Number($("#xp-value").value), p_reason: $("#xp-reason").value }); if (error) { toast(friendlyError(error)); return; } toast("تم منح نقاط المنافسة"); form.reset(); });
   $("#attendance-form").addEventListener("submit", async e => { e.preventDefault(); const sid = $("#attendance-session").value; if (!sid) { toast("اختار الحصة أولاً"); return; } const { data: roster, error } = await sb.from("enrollments").select("student_id,profiles(name)").eq("group_id", $("#attendance-group").value); if (error) { toast(error.message); return; } const { data: old } = await sb.from("attendance").select("student_id,status").eq("session_id", sid); renderRoster(roster || [], old || [], sid, ctx); });
   $("#grade-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.from("grades").insert({ group_id: $("#grade-group").value, student_id: $("#grade-student").value, title: $("#grade-title").value, score: Number($("#grade-score").value), total: Number($("#grade-total").value), created_by: ctx.user.id }); if (error) { toast(error.message); return; } toast("تم حفظ الدرجة"); location.reload(); });
   $("#material-form").addEventListener("submit", async e => { e.preventDefault(); const { error } = await sb.from("materials").insert({ group_id: $("#material-group").value, title: $("#material-title").value, file_url: $("#material-url").value, visible_to_students: $("#material-visible").checked, uploaded_by: ctx.user.id }); if (error) { toast(error.message); return; } toast("تمت إضافة الملف"); location.reload(); });
