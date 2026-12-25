@@ -191,7 +191,12 @@ function commonDash(ctx) {
 function table(headers, rows) { return `<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
 function fillSelect(sel, rows, placeholder = "اختار", label = x => x.name) { if (!sel) return; sel.innerHTML = `<option value="">${esc(placeholder)}</option>` + rows.map(x => `<option value="${x.id}">${esc(label(x))}</option>`).join(""); }
 function initTabs() {
-  $$(".tab").forEach(b => b.addEventListener("click", () => { $$(".tab").forEach(x => x.classList.toggle("active", x === b)); $$(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${b.dataset.tab}`)); }));
+  $$(".tab").forEach(b => b.addEventListener("click", () => {
+    const key = b.dataset.tab;
+    if (!key) return;
+    $$(".tab").forEach(x => x.classList.toggle("active", x === b));
+    $$(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${key}` || p.id.endsWith(`-tab-${key}`)));
+  }));
 }
 function initModals() { $$("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").classList.remove("open")); }
 $$("[data-logout]").forEach(b => b.addEventListener("click", async () => { if (sb) await sb.auth.signOut(); location.href = "index.html"; }));
@@ -272,7 +277,7 @@ async function initStaff(p, role) {
       sb.from("payments").select("id,student_id,group_id,amount,paid_at,status").order("created_at", { ascending: false }).limit(500),
       sb.from("parent_students").select("id,parent_id,student_id,relation,created_at")
     ]);
-    if (g.error) { toast(friendlyError(g.error)); return false; }
+    if (g.error) { showLoadError(g.error); return false; }
     S.groups = g.data || [];
     S.people = pe.data || [];
     S.students = S.people.filter(x => x.role === "student");
@@ -797,6 +802,15 @@ async function initStaff(p, role) {
   }
 
   /* ---------- تحديث الشاشة ---------- */
+  function showLoadError(err) {
+    const msg = friendlyError(err);
+    ["students", "groups", "grades", "payments", "roster", "accounts", "staff-stats", "shifts", "parents", "settings", "log"].forEach(id => {
+      const h = el(id);
+      if (h) h.innerHTML = `<div class="empty-state" style="color:#a33">تعذر تحميل البيانات: ${esc(msg)}</div>`;
+    });
+    toast(msg);
+  }
+
   async function refresh() {
     const ok = await loadAll(); if (!ok) return;
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
