@@ -12,9 +12,6 @@ const sb = window.supabase && supabaseReady ? window.supabase.createClient(SUPAB
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-/* نسبة مئوية: الرقم وعلامة % وحدة واحدة LTR معزولة، عشان في سياق RTL العلامة
-   ما تروحش للناحية التانية وتتقري %75 بدل 75% */
-const pctHtml = n => `<span class="ltr-num" dir="ltr">${esc(n)}%</span>`;
 const money = n => `${Number(n || 0).toLocaleString("ar-EG")} ج.م`;
 const SHELL = "app.html";
 const DASHBOARD = { teacher: SHELL, secretary: SHELL, student: SHELL, parent: SHELL };
@@ -226,7 +223,7 @@ async function initRegister() {
           localStorage.setItem(PENDING_GROUP_KEY, groupId);
         }
       }
-      message("#register-message", data.session ? "تم إنشاء الحساب. جاري تحويلك للدخول…" : "تم إنشاء الحساب. افتح رسالة التأكيد على بريدك وبعدها سجّل الدخول، والمجموعة اللي اخترتها هتتسجل معاك تلقائياً.", false);
+      message("#register-message", data.session ? "تم إنشاء الحساب. جاري تحويلك للدخول…" : "لو البريد ده متسجل عندنا قبل كده، ادخل من صفحة الدخول بدل ما تعمل حساب جديد. غير كده ابعتلي على واتساب وأنا أظبطهولك.", false);
       form.reset();
       if (data.session) setTimeout(() => { location.href = "student.html"; }, 1200);
     } catch (err) {
@@ -277,7 +274,7 @@ function commonDash(ctx) {
   const today = $("#today-date");
   if (today) today.textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
 }
-function table(headers, rows) { return `<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td data-label="${headers[i] ?? ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
+function table(headers, rows) { return `<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
 /* ---------- عناصر الواجهة الجديدة: تابات، قائمة هادية، سكيليتون، حالة فاضية ---------- */
 function initAppTabs() {
   const nav = $(".app-tabs"); if (!nav) return;
@@ -300,66 +297,6 @@ function initQuiet() {
     });
   });
 }
-
-/* ---------- شل التابات: بار سفلي بيتبني من تابات الصفحة نفسها ---------- */
-const TAB_ICONS = {
-  students: '<path d="M16 19.5v-1.6a3.6 3.6 0 0 0-3.6-3.6H7.6A3.6 3.6 0 0 0 4 17.9v1.6"/><circle cx="10" cy="7.8" r="3.3"/><path d="M20 19.5v-1.7a3.3 3.3 0 0 0-2.5-3.2"/>',
-  groups: '<path d="M12 3.4 3.7 7.9 12 12.4l8.3-4.5z"/><path d="M3.7 12.5 12 17l8.3-4.5M3.7 16.7 12 21.2l8.3-4.5"/>',
-  attendance: '<rect x="3.4" y="5" width="17.2" height="15.6" rx="3"/><path d="M8 3v4M16 3v4M3.4 10h17.2M8.8 15.2l2 2 4-4"/>',
-  grades: '<path d="M4 20h16M7 20v-6M12 20V6M17 20v-4"/>',
-  payments: '<rect x="3" y="6" width="18" height="12.6" rx="3"/><path d="M3 10.4h18M16.2 14.6h1.6"/>',
-  accounts: '<path d="M12 3.4 5 5.9v5.6c0 4 2.9 7.5 7 9.1 4.1-1.6 7-5.1 7-9.1V5.9z"/><path d="M9.2 11.9l2 2 3.6-3.8"/>',
-  staff: '<rect x="3" y="7.4" width="18" height="12.2" rx="2.6"/><path d="M9 7.4V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.4M3 12.4h18"/>',
-  site: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.3 2.4 3.4 5.3 3.4 8.6s-1.1 6.2-3.4 8.6c-2.3-2.4-3.4-5.3-3.4-8.6S9.7 5.8 12 3.4z"/>',
-  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3.4v2.3M12 18.3v2.3M4.8 7.7l2 1.2M17.2 15.1l2 1.2M4.8 16.3l2-1.2M17.2 8.9l2-1.2"/>',
-  log: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 1.9"/>',
-  parents: '<circle cx="9" cy="8" r="3.2"/><circle cx="17.2" cy="9.6" r="2.4"/><path d="M3.6 19.4v-1.2A3.6 3.6 0 0 1 7.2 14.6h3.6a3.6 3.6 0 0 1 3.6 3.6v1.2M16.4 14.6h.6a3 3 0 0 1 3 3v1.8"/>'
-};
-function tabIcon(key) {
-  const p = TAB_ICONS[key]; if (!p) return "";
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
-}
-function initTabShell() {
-  const rail = $(".tabs"), bar = $(".app-tabs");
-  if (!rail || !bar) return;
-  const tabs = $$(".tab", rail);
-  if (!tabs.length) return;
-  const ref = t => (t.dataset.tab || "");
-  const label = t => (t.textContent || "").trim();
-  const btn = t => '<button type="button" class="app-tab' + (t.classList.contains("active") ? " active" : "") + '" data-tabref="' + esc(ref(t)) + '">' + tabIcon(ref(t)) + '<span>' + esc(label(t)) + '</span></button>';
-  const primary = tabs.slice(0, 4), rest = tabs.slice(4);
-  bar.innerHTML = primary.map(btn).join("") + (rest.length ? '<button type="button" class="app-tab" data-more="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg><span>المزيد</span></button>' : "");
-  rail.classList.add("tab-rail-hidden");
-  const sync = () => {
-    const act = tabs.find(t => t.classList.contains("active"));
-    $$(".app-tab", bar).forEach(b => b.classList.toggle("active", !!act && b.dataset.tabref === ref(act)));
-  };
-  rail.addEventListener("click", sync);
-  let sheet = null;
-  const closeSheet = () => { if (sheet) sheet.classList.remove("open"); };
-  bar.addEventListener("click", ev => {
-    const b = ev.target.closest(".app-tab"); if (!b) return;
-    if (b.dataset.more) {
-      if (!sheet) {
-        sheet = document.createElement("div");
-        sheet.className = "app-sheet";
-        sheet.innerHTML = '<div class="app-sheet-card"><div class="app-sheet-head"><span class="eyebrow">أقسام تانية</span><button type="button" class="app-sheet-close" aria-label="قفل">×</button></div><div class="app-sheet-list">' +
-          rest.map(t => '<button type="button" class="app-sheet-item" data-tabref="' + esc(ref(t)) + '">' + tabIcon(ref(t)) + '<span>' + esc(label(t)) + '</span></button>').join("") + '</div></div>';
-        document.body.appendChild(sheet);
-        sheet.addEventListener("click", ev2 => {
-          if (ev2.target === sheet || ev2.target.closest(".app-sheet-close")) { closeSheet(); return; }
-          const it = ev2.target.closest(".app-sheet-item");
-          if (it) { closeSheet(); const t = tabs.find(x => ref(x) === it.dataset.tabref); if (t) t.click(); }
-        });
-      }
-      sheet.classList.add("open");
-      return;
-    }
-    const t = tabs.find(x => ref(x) === b.dataset.tabref);
-    if (t) t.click();
-  });
-  sync();
-}
 function skeleton(n, tall) { return '<div class="skel">' + Array.from({ length: n }, () => '<div class="skel-row' + (tall ? ' tall' : '') + '"></div>').join('') + '</div>'; }
 function emptyCard(title, note) {
   return '<div class="empty-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15.5c.9-.8 1.9-1.2 3-1.2s2.1.4 3 1.2"/></svg>' +
@@ -374,12 +311,7 @@ function initTabs() {
     $$(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${key}` || p.id.endsWith(`-tab-${key}`)));
   }));
 }
-function initModals() {
-  $$("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").classList.remove("open"));
-  /* قفل بالضغط بره الكارت أو بزر Esc */
-  $$(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
-  document.addEventListener("keydown", e => { if (e.key === "Escape") $$(".modal.open").forEach(m => m.classList.remove("open")); });
-}
+function initModals() { $$("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").classList.remove("open")); }
 $$("[data-logout]").forEach(b => b.addEventListener("click", async () => { if (sb) await sb.auth.signOut(); location.href = "index.html"; }));
 
 /* ---------- لوحة الطالب ---------- */
@@ -396,42 +328,15 @@ async function initStudent() {
   const groupName = $("#student-group");
   if (groupName) groupName.textContent = group?.name || "غير محددة";
 
-  let sessions = [], materials = [], grades = [], attendance = [], gstats = [], balances = [], currency = "";
+  let sessions = [], materials = [], grades = [], attendance = [];
   if (groupIds.length) {
-    const [s, m, g, a, gsRes, balRes, curRes] = await Promise.all([
+    const [s, m, g, a] = await Promise.all([
       sb.from("sessions").select("*").in("group_id", groupIds).gte("date", new Date().toISOString().slice(0, 10)).order("date"),
       sb.from("materials").select("*").in("group_id", groupIds).eq("visible_to_students", true).order("created_at", { ascending: false }),
       sb.from("grades").select("*").eq("student_id", uid).order("created_at", { ascending: false }).limit(10),
-      sb.from("attendance").select("status,session_id").eq("student_id", uid),
-      sb.from("group_stats").select("group_id,capacity,students").in("group_id", groupIds.length ? groupIds : ["00000000-0000-0000-0000-000000000000"]),
-      sb.from("student_balances").select("*").eq("student_id", uid),
-      sb.from("settings").select("value").eq("key", "currency").maybeSingle()
+      sb.from("attendance").select("status,session_id").eq("student_id", uid)
     ]);
     sessions = s.data || []; materials = m.data || []; grades = g.data || []; attendance = a.data || [];
-    gstats = gsRes.data || []; balances = balRes.data || []; currency = (curRes && curRes.data && curRes.data.value) || "";
-  }
-
-  /* السعة والحساب: من group_stats و student_balances */
-  const stat = group ? (gstats || []).find(x => x.group_id === group.id) : null;
-  const groupCard = $("#student-group");
-  if (groupCard && groupCard.parentElement) {
-    const small = groupCard.parentElement.querySelector("small");
-    if (small) small.textContent = stat ? (stat.capacity ? stat.students + " من " + stat.capacity + " طالب" : stat.students + " طالب في المجموعة") : "المجموعة المسجل فيها";
-  }
-  const balHost = $("#student-balance");
-  if (balHost) {
-    const b = (balances || []).find(x => !group || x.group_id === group.id) || (balances || [])[0];
-    if (!b) balHost.innerHTML = "";
-    else {
-      const cur = currency;
-      const amount = Math.abs(Number(b.balance) || 0).toLocaleString("en-US") + (cur ? " " + esc(cur) : "");
-      const v = Number(b.balance) || 0;
-      const tone = v > 0 ? "pill--money" : "pill--muted";
-      const word = v > 0 ? "متأخرات" : v < 0 ? "مدفوع مقدماً" : "مظبوط";
-      balHost.innerHTML = '<section class="panel"><div class="panel-heading"><div><span class="eyebrow">حسابك</span><h2>المدفوعات</h2></div></div>' +
-        '<article class="row-card"><span class="pill ' + tone + '">' + esc(word) + '</span><div class="rc-body"><span class="rc-title">' + (v === 0 ? "مفيش أي متأخرات" : amount) + '</span>' +
-        '<span class="rc-meta">' + (b.due_date ? "الاستحقاق " + esc(formatDate(b.due_date)) : "") + '</span></div></article></section>';
-    }
   }
 
   const present = attendance.filter(x => x.status === "present").length;
@@ -480,7 +385,7 @@ async function initStudent() {
             '<span class="quiet-main"><b>' + esc(g.title || "تقييم") + '</b><small>' + esc(formatDate(g.created_at)) + '</small></span>' +
             '<span class="quiet-val">' + esc(g.score) + '<em>/' + esc(g.total) + '</em></span>' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
-            '<div class="quiet-detail"><dl><dt>النسبة</dt><dd>' + pctHtml(pct) + '</dd><dt>التاريخ</dt><dd>' + esc(formatDate(g.created_at)) + '</dd></dl>' +
+            '<div class="quiet-detail"><dl><dt>النسبة</dt><dd>' + pct + '%</dd><dt>التاريخ</dt><dd>' + esc(formatDate(g.created_at)) + '</dd></dl>' +
             '<div class="qbar" style="--p:' + pct + '"><i></i></div></div></div>';
         }).join("")
       : emptyCard("لسه مفيش درجات", "أول ما تتحفظ أول درجة ليك هتظهر هنا مع نسبتك.");
@@ -504,79 +409,15 @@ async function initStudent() {
 
 /* ---------- لوحة المدرس ---------- */
 let teacherGroups = [], teacherStudents = [];
-/* ---------- تحليلات التحصيل: بتبني الـHTML من groups و student_balances ----------
-   المطلوب = مجموع due_total (سعر الاشتراك × عدد الشهور لكل طالب)
-   المتحصل = مجموع paid_total، والباقي = المطلوب - المتحصل
-   النسب محسوبة ومقصوصة على 0..100، ولو المطلوب صفر بتطلع 0% من غير قسمة على صفر */
-function payAnalyticsHTML(groups, balances, cur) {
-  const money = n => Math.abs(Number(n) || 0).toLocaleString("en-US") + (cur ? " " + esc(cur) : "");
-  const share = (part, whole) => (whole > 0 ? Math.max(0, Math.min(100, Math.round((part / whole) * 100))) : 0);
-
-  const bucket = new Map();
-  const ensure = (id, name) => {
-    if (!bucket.has(id)) bucket.set(id, { name: name || "مجموعة", expected: 0, paid: 0, students: 0 });
-    return bucket.get(id);
-  };
-  (groups || []).forEach(g => ensure(g.id, g.name));
-  (balances || []).forEach(b => {
-    const g = ensure(b.group_id, b.group_name);
-    g.expected += Math.max(0, Number(b.due_total) || 0);
-    g.paid += Math.max(0, Number(b.paid_total) || 0);
-    g.students += 1;
-  });
-
-  const rows = [...bucket.values()].map(g => {
-    const expected = Math.max(0, g.expected), paid = Math.max(0, g.paid);
-    const remaining = Math.max(0, expected - paid);
-    const collectedPct = share(paid, expected);
-    return { name: g.name, students: g.students, expected, paid, remaining, collectedPct, remainingPct: expected > 0 ? 100 - collectedPct : 0 };
-  }).sort((a, b) => b.expected - a.expected || a.name.localeCompare(b.name, "ar"));
-
-  if (!rows.length) return '<div class="empty-state">مفيش مجموعات لسه. ضيف مجموعة من تاب المجموعات وتبدأ تشوف التحصيل هنا.</div>';
-
-  const total = rows.reduce((t, r) => ({ expected: t.expected + r.expected, paid: t.paid + r.paid }), { expected: 0, paid: 0 });
-  const totalRemaining = Math.max(0, total.expected - total.paid);
-  const totalPct = share(total.paid, total.expected);
-
-  const kpis = '<div class="metric-grid pay-kpis">'
-    + `<article class="metric-card"><span>إجمالي المطلوب</span><strong>${money(total.expected)}</strong><small>على كل المجموعات</small></article>`
-    + `<article class="metric-card"><span>المتحصل</span><strong>${money(total.paid)}</strong><small>دفعات مدفوعة</small></article>`
-    + `<article class="metric-card"><span>الباقي</span><strong>${money(totalRemaining)}</strong><small>لسه متحصلش</small></article>`
-    + `<article class="metric-card"><span>نسبة التحصيل</span><strong>${pctHtml(totalPct)}</strong><small>من إجمالي المطلوب</small></article>`
-    + '</div>';
-
-  const list = rows.map(r => {
-    const note = r.students === 0 ? "مفيش طلبة مسجلين" : r.expected === 0 ? "مفيش مبالغ مستحقة" : `${r.students} طالب`;
-    return `<li class="pay-row">
-      <div class="pay-row-top">
-        <span class="pay-name">${esc(r.name)}</span>
-        <span class="pay-pcts"><span class="${r.collectedPct === 0 ? "is-zero" : ""}">تحصيل ${pctHtml(r.collectedPct)}</span><span class="due ${r.remainingPct === 0 ? "is-zero" : ""}">باقي ${pctHtml(r.remainingPct)}</span></span>
-      </div>
-      <div class="pay-bar" role="img" aria-label="متحصل ${r.collectedPct} في المية والباقي ${r.remainingPct} في المية">
-        <i style="width:${r.collectedPct}%"></i><b style="width:${r.remainingPct}%"></b>
-      </div>
-      <div class="pay-foot"><span>متحصل <b>${money(r.paid)}</b></span><span>باقي <b>${money(r.remaining)}</b></span></div>
-      <div class="pay-meta">من ${money(r.expected)} · ${note}</div>
-    </li>`;
-  }).join("");
-
-  return kpis
-    + '<div class="pay-board">'
-    + '<div class="pay-board-top"><div><span class="eyebrow">التحصيل لكل مجموعة</span><h3>المتحصل مقابل الباقي</h3></div>'
-    + '<div class="pay-legend"><i class="paid"></i>متحصل<i class="due"></i>باقي</div></div>'
-    + `<ul class="pay-rows">${list}</ul>`
-    + '</div>';
-}
-
 /* ---------- لوحات المكتب: المدرس والسكرتارية ---------- */
 async function initStaff(p, role) {
   const ctx = await requireRole(role);
   if (!ctx) return;
   commonDash(ctx);
   const dashName = $("#dash-name"); if (dashName) dashName.textContent = ctx.profile.name || ctx.user.email;
-  initTabs(); initModals(); initTabShell();
+  initTabs(); initModals();
 
-  const S = { groups: [], people: [], students: [], enrollments: [], sessions: [], grades: [], payments: [], links: [], parents: [], targets: [], stats: [], gstats: [], balances: [], shifts: [], settings: [], audit: [], site: [], editingGroup: null, editingGrade: null, editingStudent: null, qrStudent: null };
+  const S = { groups: [], people: [], students: [], enrollments: [], sessions: [], grades: [], payments: [], links: [], parents: [], targets: [], stats: [], shifts: [], settings: [], audit: [], site: [], editingGroup: null, editingGrade: null, editingStudent: null, qrStudent: null };
   const el = id => $("#" + p + "-" + id);
   const say = (id, text, bad) => { const e = el(id); if (e) { e.textContent = text || ""; e.style.color = bad ? "#a33" : "#1d6b58"; } };
   const opt = (rows, label, placeholder) => '<option value="">' + esc(placeholder || "اختار") + '</option>' + rows.map(r => `<option value="${r.id}">${esc(label(r))}</option>`).join("");
@@ -585,16 +426,14 @@ async function initStaff(p, role) {
   const pick = (attr, rows, current, label) => `<select data-${attr}>` + rows.map(r => `<option value="${r.id}" ${r.id === current ? "selected" : ""}>${esc(label(r))}</option>`).join("") + '</select>';
 
   async function loadAll() {
-    const [g, pe, e, s, gr, pay, lnk, gs, bal] = await Promise.all([
+    const [g, pe, e, s, gr, pay, lnk] = await Promise.all([
       sb.from("groups").select("id,name,grade,price,schedule,created_at").order("created_at", { ascending: false }),
       sb.from("profiles").select("id,name,email,phone,role,qr_code").order("name"),
       sb.from("enrollments").select("id,student_id,group_id,created_at").order("created_at", { ascending: false }).limit(1000),
       sb.from("sessions").select("id,group_id,date,topic").order("date", { ascending: false }).limit(500),
       sb.from("grades").select("id,student_id,group_id,title,score,total,created_at").order("created_at", { ascending: false }).limit(1000),
       sb.from("payments").select("id,student_id,group_id,amount,paid_at,status").order("created_at", { ascending: false }).limit(500),
-      sb.from("parent_students").select("id,parent_id,student_id,relation,created_at"),
-      sb.from("group_stats").select("group_id,capacity,students,last_session"),
-      sb.from("student_balances").select("*")
+      sb.from("parent_students").select("id,parent_id,student_id,relation,created_at")
     ]);
     if (g.error) { showLoadError(g.error); return false; }
     S.groups = g.data || [];
@@ -602,7 +441,6 @@ async function initStaff(p, role) {
     S.students = S.people.filter(x => x.role === "student");
     S.parents = S.people.filter(x => x.role === "parent");
     S.enrollments = e.data || []; S.sessions = s.data || []; S.grades = gr.data || []; S.payments = pay.data || []; S.links = lnk.data || [];
-    S.gstats = gs.data || []; S.balances = bal.data || [];
     return true;
   }
 
@@ -619,22 +457,10 @@ async function initStaff(p, role) {
     });
     const host = el("students"); if (!host) return;
     if (!rows.length) { host.innerHTML = '<div class="empty-state">مفيش طلاب مسجلين لسه. ضيف طالب من فوق بالبريد اللي سجل بيه.</div>'; return; }
-    const cur = (S.settings.find(x => x.key === "currency") || {}).value || "";
-    // المبلغ بيتعرض دايمًا موجب؛ الاتجاه (متأخرات / مدفوع مقدماً) هو اللي بيقول الإشارة
-    // المبالغ بأرقام لاتينية: الصفر العربي (٠) جنب العملة بيتقري كأنه علامة سالب
-    const money = n => Math.abs(Number(n) || 0).toLocaleString("en-US") + (cur ? " " + esc(cur) : "");
-    host.innerHTML = table(["الطالب", "الموبايل", "المجموعة", "الحساب", "الكود", ""], rows.map(e => {
+    host.innerHTML = table(["الطالب", "الموبايل", "المجموعة", "الكود", ""], rows.map(e => {
       const st = studentOf(e.student_id);
-      const b = S.balances.find(x => x.student_id === e.student_id && x.group_id === e.group_id) || null;
-      let balCell = "—";
-      if (b) {
-        const v = Number(b.balance) || 0;
-        const cls = v > 0 ? "bal-due" : v < 0 ? "bal-ahead" : "bal-ok";
-        const txt = v > 0 ? "متأخرات " + money(v) : v < 0 ? "مدفوع مقدماً " + money(v) : "مظبوط";
-        balCell = `<span class="bal ${cls}">${txt}</span>` + (b.due_date ? `<small class="bal-due-date">الاستحقاق ${formatDate(b.due_date)}</small>` : "");
-      }
       return [inline("profiles", st.id, "name", st.name), inline("profiles", st.id, "phone", st.phone),
-        pick("enr", S.groups, e.group_id, g => g.name), balCell, `<code>${esc(st.qr_code || "—")}</code>`,
+        pick("enr", S.groups, e.group_id, g => g.name), `<code>${esc(st.qr_code || "—")}</code>`,
         `<button class="btn btn-ghost btn-sm" data-qr="${e.student_id}">بطاقة QR</button><button class="btn btn-ghost btn-sm" data-drop="${e.id}">إزالة</button>`];
     }));
     $$("#" + p + "-students select[data-enr]").forEach((sel, i) => sel.dataset.enr = rows[i].id);
@@ -643,28 +469,9 @@ async function initStaff(p, role) {
 
   el("student-add")?.addEventListener("submit", async ev => {
     ev.preventDefault();
-    const nameEl = el("student-name-input"), phoneEl = el("student-phone"), emailEl = el("student-email");
-    const gid = el("student-group").value;
-    if (!gid) { toast("اختار المجموعة الأول"); return; }
-    // طالب من غير بريد: الاسم + الموبايل + المجموعة، والحساب بيتعمل جوه الداتابيز
-    if (nameEl) {
-      const name = nameEl.value.trim(), phone = phoneEl ? phoneEl.value.trim() : "";
-      if (!name) { toast("اسم الطالب مطلوب"); return; }
-      const btn = ev.target.querySelector('button[type="submit"], .btn-gold');
-      if (btn) btn.disabled = true;
-      const { data, error } = await sb.rpc("create_student", { p_name: name, p_phone: phone || null, p_group_id: gid });
-      if (btn) btn.disabled = false;
-      if (error) { toast(friendlyError(error)); return; }
-      const row = Array.isArray(data) ? data[0] : data;
-      toast("تمت إضافة " + ((row && row.name) || name) + " للمجموعة");
-      nameEl.value = ""; if (phoneEl) phoneEl.value = "";
-      await refresh();
-      return;
-    }
-    // المسار القديم: بريد موجود بالفعل
-    const email = (emailEl.value || "").trim().toLowerCase();
+    const email = el("student-email").value.trim().toLowerCase(), gid = el("student-group").value;
     const st = S.people.find(x => (x.email || "").toLowerCase() === email);
-    if (!st) { toast("مفيش حساب بالبريد ده. ضيف الطالب بالاسم والموبايل بدل البريد."); return; }
+    if (!st) { toast("مفيش حساب بالبريد ده. خلّي الطالب يعمل حساب من صفحة التسجيل الأول."); return; }
     if (st.role !== "student") { toast("الحساب ده مش طالب. غيّر دوره من تاب الحسابات الأول."); return; }
     if (S.enrollments.some(e => e.student_id === st.id && e.group_id === gid)) { toast("الطالب مسجل في المجموعة دي بالفعل."); return; }
     const { error } = await sb.from("enrollments").insert({ student_id: st.id, group_id: gid, registered_by: ctx.user.id });
@@ -687,20 +494,12 @@ async function initStaff(p, role) {
   function renderGroups() {
     const host = el("groups"); if (!host) return;
     if (!S.groups.length) { host.innerHTML = '<div class="empty-state">مفيش مجموعات لسه.</div>'; return; }
-    const stat = id => S.gstats.find(x => x.group_id === id) || null;
-    host.innerHTML = table(["المجموعة", "المرحلة", "السعر", "المواعيد", "الطلاب", "السعة", "آخر حصة", ""], S.groups.map(g => {
-      const st = stat(g.id);
-      const count = st ? st.students : S.enrollments.filter(e => e.group_id === g.id).length;
-      const cap = st ? st.capacity : g.capacity;
-      return [
-        inline("groups", g.id, "name", g.name), inline("groups", g.id, "grade", g.grade),
-        inline("groups", g.id, "price", g.price, "number"), inline("groups", g.id, "schedule", g.schedule),
-        cap ? `<span class="cap-count"><b>${count}</b> من ${cap}</span>` : `<span class="cap-count"><b>${count}</b> طالب</span>`,
-        inline("groups", g.id, "capacity", g.capacity, "number"),
-        st && st.last_session ? `<span class="muted">${formatDate(st.last_session)}</span>` : "—",
-        `<button class="btn btn-ghost btn-sm" data-del-group="${g.id}">حذف</button>`
-      ];
-    }));
+    host.innerHTML = table(["المجموعة", "المرحلة", "السعر", "المواعيد", "الطلاب", ""], S.groups.map(g => [
+      inline("groups", g.id, "name", g.name), inline("groups", g.id, "grade", g.grade),
+      inline("groups", g.id, "price", g.price, "number"), inline("groups", g.id, "schedule", g.schedule),
+      S.enrollments.filter(e => e.group_id === g.id).length,
+      `<button class="btn btn-ghost btn-sm" data-del-group="${g.id}">حذف</button>`
+    ]));
   }
 
   function resetGroupForm() {
@@ -748,21 +547,12 @@ async function initStaff(p, role) {
     const host = el("roster"); if (!host) return;
     if (!rows.length) { host.innerHTML = '<div class="empty-state">مفيش طلاب في المجموعة دي.</div>'; return; }
     const oldMap = new Map((old || []).map(x => [x.student_id, x.status]));
-    host.innerHTML = `<form id="${p}-roster-form"><div class="roster-head"><button type="button" class="btn btn-gold btn-sm" id="${p}-all-present">الكل حاضر</button><span class="muted">${rows.length} طالب</span></div><div class="data-list">${rows.map(st => `<div class="data-row"><b>${esc(st.name || "طالب")}</b><select data-student="${st.id}"><option value="present" ${oldMap.get(st.id) === "present" ? "selected" : ""}>حاضر</option><option value="absent" ${oldMap.get(st.id) === "absent" ? "selected" : ""}>غائب</option><option value="late" ${oldMap.get(st.id) === "late" ? "selected" : ""}>متأخر</option></select></div>`).join("")}</div><button class="btn btn-gold" style="margin-top:14px">حفظ الحضور</button></form>`;
+    host.innerHTML = `<form id="${p}-roster-form"><div class="data-list">${rows.map(st => `<div class="data-row"><b>${esc(st.name || "طالب")}</b><select data-student="${st.id}"><option value="present" ${oldMap.get(st.id) === "present" ? "selected" : ""}>حاضر</option><option value="absent" ${oldMap.get(st.id) === "absent" ? "selected" : ""}>غائب</option><option value="late" ${oldMap.get(st.id) === "late" ? "selected" : ""}>متأخر</option></select></div>`).join("")}</div><button class="btn btn-gold" style="margin-top:14px">حفظ الحضور</button></form>`;
     $("#" + p + "-roster-form").addEventListener("submit", async ev => {
       ev.preventDefault();
       const recs = $$("#" + p + "-roster-form select").map(s => ({ session_id: sessionId, student_id: s.dataset.student, status: s.value, marked_by: ctx.user.id }));
       const { error } = await sb.from("attendance").upsert(recs, { onConflict: "session_id,student_id" });
       toast(error ? friendlyError(error) : "تم حفظ الحضور");
-    });
-    const allBtn = $("#" + p + "-all-present");
-    if (allBtn) allBtn.addEventListener("click", async () => {
-      allBtn.disabled = true;
-      const { data, error } = await sb.rpc("mark_all_present", { p_session_id: sessionId });
-      allBtn.disabled = false;
-      if (error) { toast(friendlyError(error)); return; }
-      $$("#" + p + "-roster-form select").forEach(s => { s.value = "present"; });
-      toast("اتسجل حضور " + (data ?? rows.length) + " طالب");
     });
   }
 
@@ -871,14 +661,7 @@ async function initStaff(p, role) {
     await refresh();
   });
 
-  /* ---------- تحليلات المدفوعات: مطلوب / متحصل / باقي لكل مجموعة ---------- */
-  function renderPayAnalytics() {
-    const host = el("pay-analytics"); if (!host) return;
-    const cur = (S.settings.find(x => x.key === "currency") || {}).value || "ج.م";
-    host.innerHTML = payAnalyticsHTML(S.groups, S.balances, cur);
-  }
-
-/* ---------- المدفوعات ---------- */
+  /* ---------- المدفوعات ---------- */
   function renderPayments() {
     const host = el("payments"); if (!host) return;
     if (!S.payments.length) { host.innerHTML = '<div class="empty-state">مفيش مدفوعات مسجلة لسه.</div>'; return; }
@@ -924,7 +707,7 @@ async function initStaff(p, role) {
       const pct = Math.round((r1 + r2 + r3) / 3 * 100);
       const bonus = s.override_bonus ?? Math.round(Number(t.bonus_amount || 0) * (pct / 100));
       return [esc(s.name || "—"), `${students}/${t.target_students || 0}`, `${money(payTotal)} من ${money(t.target_payments || 0)}`, `${sess}/${t.target_sessions || 0}`,
-        `${money(t.bonus_amount || 0)}`, pctHtml(pct), `<b>${money(bonus)}</b>`];
+        `${money(t.bonus_amount || 0)}`, `${pct}%`, `<b>${money(bonus)}</b>`];
     }));
   }
 
@@ -1222,7 +1005,7 @@ async function initStaff(p, role) {
   async function refresh() {
     const ok = await loadAll(); if (!ok) return;
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
-    renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics();
+    renderGroups(); renderGrades(); renderPayments();
     if (p === "t") {
       renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
@@ -1258,7 +1041,6 @@ async function initStaff(p, role) {
   bindTableEvents();
   await refresh();
   await loadStaffExtra();
-  renderPayAnalytics();
   if (p === "t") { renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); } else { renderMyShift(); }
   const d = el("sess-date"); if (d && !d.value) d.value = today();
 }
@@ -1286,20 +1068,10 @@ async function initShell() {
     try {
       const doc = frame.contentDocument;
       if (!doc) return;
-      /* على الموبايل الفريم بياخد ارتفاع الشاشة الفاضل بس. لو خدناه بطول المحتوى
-         كله، أي حاجة position:fixed جوه الواجهة (التابس السفلية، مودال بطاقة QR)
-         بتتثبت على صندوق الفريم مش على شاشة الموبايل، فتطلع بره الشاشة. */
-      if (window.innerWidth <= 700) {
-        const top = frame.getBoundingClientRect().top;
-        frame.style.height = Math.max(320, Math.round(window.innerHeight - top)) + "px";
-        return;
-      }
       const h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
       if (h > 200) frame.style.height = (h + 8) + "px";
     } catch (e) { /* بنسيب الارتفاع الافتراضي */ }
   }
-  window.addEventListener("resize", () => Object.values(frames).forEach(f => sizeFrame(f.frame)));
-  window.addEventListener("orientationchange", () => setTimeout(() => Object.values(frames).forEach(f => sizeFrame(f.frame)), 250));
   function show(role) {
     const t = tabs.find(x => x.role === role) || tabs[0];
     if (!frames[t.role]) {
@@ -1375,7 +1147,6 @@ async function initParent() {
   const ctx = await requireRole("parent");
   if (!ctx) return;
   commonDash(ctx);
-  initAppTabs(); initQuiet();
 
   const { data: links, error: linkError } = await sb.from("parent_students").select("student_id,relation").eq("parent_id", ctx.user.id);
   if (linkError) { toast(friendlyError(linkError)); return; }
@@ -1431,8 +1202,7 @@ async function renderParentChild(childId) {
 
   await paintMetrics($("#child-metrics"), childId, groupIds);
   const present = attendance.filter(x => x.status === "present").length;
-  const rate = $("#child-attendance-rate");
-  if (rate) { rate.setAttribute("dir", "ltr"); rate.textContent = attendance.length ? `${Math.round(present / attendance.length * 100)}%` : "—"; }
+  const rate = $("#child-attendance-rate"); if (rate) rate.textContent = attendance.length ? `${Math.round(present / attendance.length * 100)}%` : "—";
   const latest = $("#child-latest-grade"); if (latest) latest.textContent = grades[0] ? `${grades[0].score}/${grades[0].total}` : "—";
   const latestLabel = $("#child-latest-grade-label"); if (latestLabel) latestLabel.textContent = grades[0]?.title || "مفيش درجات بعد";
 
@@ -1487,16 +1257,16 @@ async function paintMetrics(host, studentId, groupIds) {
 }
 function metricRow(label, value, note, pct) {
   const w = Math.max(0, Math.min(100, Math.round(pct || 0)));
-  return `<div class="metric-row"><div class="metric-head"><span>${esc(label)}</span><strong>${value}</strong></div><div class="bar"><i style="width:${w}%"></i></div><small>${esc(note || "")}</small></div>`;
+  return `<div class="metric-row"><div class="metric-head"><span>${esc(label)}</span><strong>${esc(value)}</strong></div><div class="bar"><i style="width:${w}%"></i></div><small>${esc(note || "")}</small></div>`;
 }
 function renderMetrics(host, d) {
   if (!host) return;
   if (!d.held && !d.grades) { host.innerHTML = '<div class="empty-state">مفيش بيانات كفاية لسه: أول ما تتحفظ درجات وحضور الأرقام هتظهر هنا.</div>'; return; }
   host.innerHTML =
-    metricRow("نسبة الحضور", d.held ? pctHtml(d.attendPct) : "—", d.held ? `${d.present} من ${d.held} حصة` : "مفيش حصص مسجلة", d.attendPct) +
-    metricRow("نسبة الغياب", d.held ? pctHtml(d.absentPct) : "—", d.held ? `${d.absent} حصة غياب` : "مفيش حصص مسجلة", d.absentPct) +
-    metricRow("نسبة التفوق", d.grades ? pctHtml(d.excelPct) : "لسه مفيش درجات", d.grades ? `${d.scoreSum} من ${d.totalSum} في ${d.grades} تقييم` : "أول ما تتحفظ درجة هتظهر", d.excelPct) +
-    metricRow("نسبة الكويزات", d.quizzesTotal ? pctHtml(d.quizPct) : "—", d.quizzesTotal ? `${d.grades} من ${d.quizzesTotal} كويز في مجموعته` : "مفيش كويزات مسجلة", d.quizPct);
+    metricRow("نسبة الحضور", d.held ? `${d.attendPct}%` : "—", d.held ? `${d.present} من ${d.held} حصة` : "مفيش حصص مسجلة", d.attendPct) +
+    metricRow("نسبة الغياب", d.held ? `${d.absentPct}%` : "—", d.held ? `${d.absent} حصة غياب` : "مفيش حصص مسجلة", d.absentPct) +
+    metricRow("نسبة التفوق", d.grades ? `${d.excelPct}%` : "لسه مفيش درجات", d.grades ? `${d.scoreSum} من ${d.totalSum} في ${d.grades} تقييم` : "أول ما تتحفظ درجة هتظهر", d.excelPct) +
+    metricRow("نسبة الكويزات", d.quizzesTotal ? `${d.quizPct}%` : "—", d.quizzesTotal ? `${d.grades} من ${d.quizzesTotal} كويز في مجموعته` : "مفيش كويزات مسجلة", d.quizPct);
 }
 function attLabel(status) {
   return ({ present: "حاضر", absent: "غائب", late: "متأخر" })[status] || "—";
