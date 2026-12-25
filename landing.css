@@ -809,3 +809,21 @@ body[data-page="home"] .stage-card:nth-child(3){
   body[data-page="home"] .gallery-card figcaption small{font-size:10.5px;line-height:1.7}
   body[data-page="home"] .gallery-grid{gap:14px}
 }
+
+/* أيقونات خطوات الشرح: علامة مائية هادية على جنب، مش زينة على كل سطر */
+@media(min-width:901px){
+  body[data-page="home"] .flow li{position:relative}
+  body[data-page="home"] .flow li::after{
+    content:"";position:absolute;inset-inline-end:2px;top:24px;width:34px;height:34px;opacity:.55;
+    background-repeat:no-repeat;background-position:center;background-size:contain;
+  }
+  body[data-page="home"] .flow li:nth-child(1)::after{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F1D9A6' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17.5h6'/%3E%3Cpath d='M10 20.5h4'/%3E%3Cpath d='M12 3.5a5.5 5.5 0 0 0-3.2 10c.5.4.7.9.7 1.5v.5h5v-.5c0-.6.2-1.1.7-1.5A5.5 5.5 0 0 0 12 3.5z'/%3E%3C/svg%3E");
+  }
+  body[data-page="home"] .flow li:nth-child(2)::after{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F1D9A6' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3Cpath d='M8 9h8M8 15h8M12 9v6'/%3E%3C/svg%3E");
+  }
+  body[data-page="home"] .flow li:nth-child(3)::after{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F1D9A6' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.5 4.5l4 4L9 19H5v-4z'/%3E%3Cpath d='M13 7l4 4'/%3E%3C/svg%3E");
+  }
+}
