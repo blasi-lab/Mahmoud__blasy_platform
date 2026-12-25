@@ -989,7 +989,7 @@ body[data-page="home"] .install-prompt__x{border:0;background:transparent;color:
 /* ---------- موبايل ---------- */
 @media (max-width:900px){
   body[data-page="home"] .brand-anim video,
-  body[data-page="home"] .brand-anim__fallback{height:min(24vh,196px);object-position:center 14%;border-radius:18px}
+  body[data-page="home"] .brand-anim__fallback{height:min(24vh,196px);object-position:center 46%;background-position:center 46%;border-radius:18px}
   body[data-page="home"] .mini-lab{padding:10px 12px 9px}
   body[data-page="home"] .mini-lab__svg{height:84px}
   body[data-page="home"] .mini-lab__reads{gap:8px;margin-top:0}

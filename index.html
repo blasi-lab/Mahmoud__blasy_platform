@@ -73,7 +73,7 @@ body[data-page="home"] .brand-anim .btn-outline.btn-lg { background:transparent;
 body[data-page="home"] .brand-anim .btn-outline.btn-lg:hover { background:rgba(241,217,166,.10); border-color:rgba(241,217,166,.72); color:#fff; }
 .brand-anim__media { display:flex; justify-content:center; }
 .brand-anim video { display:block; width:100%; max-width:520px; height:min(74vh,660px); object-fit:cover; object-position:center; background:var(--ink-navy,#0A1E31); border-radius:22px; box-shadow:0 30px 64px -26px rgba(2,8,15,.9), 0 0 0 1px rgba(241,217,166,.16); }
-.brand-anim__fallback { display:none; width:100%; max-width:520px; height:min(74vh,660px); background:var(--ink-navy,#0A1E31) center/cover no-repeat; border-radius:22px; box-shadow:0 30px 64px -26px rgba(2,8,15,.9), 0 0 0 1px rgba(241,217,166,.16); }
+.brand-anim__fallback { display:none; width:100%; max-width:520px; height:min(74vh,660px); background:var(--ink-navy,#0A1E31) center 46%/cover no-repeat; border-radius:22px; box-shadow:0 30px 64px -26px rgba(2,8,15,.9), 0 0 0 1px rgba(241,217,166,.16); }
 .hero-grid { grid-template-columns:1fr; }
 .hero .hero-visual { max-width:980px; margin-inline:auto; }
 @media (max-width:900px) {
@@ -240,6 +240,29 @@ body[data-page="home"] .hero{overflow-x:clip}
         <source src="hero-anim.mp4" type="video/mp4">
       </video>
       <div class="brand-anim__fallback" role="img" aria-label="د محمود بلاسي — منصة البسيط"></div>
+      <script>
+      /* مقدمة الهيرو: لو المتصفح رفض التشغيل التلقائي (وضع توفير الطاقة على الآيفون)
+         البوستر بيفضل ظاهر — صورة إطار حقيقية بنفس القص. لو الفيديو نفسه فشل،
+         بتظهر صورة البوستر كخلفية بدل مربع فاضي. */
+      (function () {
+        var v = document.querySelector(".brand-anim video");
+        if (!v) return;
+        v.muted = true; v.defaultMuted = true; v.playsInline = true;
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+        function tryPlay() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        tryPlay();
+        ["touchstart", "pointerdown", "click", "scroll", "keydown"].forEach(function (ev) {
+          window.addEventListener(ev, function once() { tryPlay(); window.removeEventListener(ev, once); }, { once: true, passive: true });
+        });
+        v.addEventListener("error", function () {
+          var fb = document.querySelector(".brand-anim__fallback");
+          if (!fb) return;
+          fb.style.display = "block";
+          fb.style.backgroundImage = 'url("hero-poster.png")';
+          v.style.display = "none";
+        });
+      })();
+      </script>
     </div>
   </div>
 </section>
