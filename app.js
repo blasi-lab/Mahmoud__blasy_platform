@@ -13,7 +13,15 @@ const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => `${Number(n || 0).toLocaleString("ar-EG")} ج.م`;
-const DASHBOARD = { teacher: "teacher.html", secretary: "secretary.html", student: "student.html", parent: "parent.html" };
+const SHELL = "app.html";
+const DASHBOARD = { teacher: SHELL, secretary: SHELL, student: SHELL, parent: SHELL };
+/* كل دور بيشوف تاباته بس. لو حد ليه أكتر من دور، زوّد اسمه هنا. */
+const ROLE_TABS = {
+  teacher:   [{ role: "teacher",   label: "مدرس",     page: "teacher.html" }],
+  student:   [{ role: "student",   label: "طالب",     page: "student.html" }],
+  secretary: [{ role: "secretary", label: "سكرتارية", page: "secretary.html" }],
+  parent:    [{ role: "parent",    label: "ولي أمر",  page: "parent.html" }]
+};
 const ROLE_LABEL = { teacher: "مدرس", secretary: "سكرتارية", student: "طالب", parent: "ولي أمر" };
 const PENDING_GROUP_KEY = "blasy_pending_group";
 
@@ -298,6 +306,62 @@ function renderRoster(roster, old, sessionId, ctx) {
   });
 }
 
+/* ---------- الشل: كل الواجهات في صفحة واحدة بتابات ---------- */
+async function initShell() {
+  if (needConfig()) return;
+  const ctx = await getProfile();
+  if (!ctx) { location.href = "login.html"; return; }
+  commonDash(ctx);
+  const tabs = ROLE_TABS[ctx.profile.role] || [];
+  const loading = $("#shell-loading");
+  if (!tabs.length) {
+    if (loading) loading.textContent = `دور حسابك «${ctx.profile.role || "غير محدد"}» مش متسجل في المنصة. كلّم د محمود.`;
+    return;
+  }
+  if (loading) loading.remove();
+  const bar = $("#shell-tabs"), host = $("#shell-panels");
+  bar.innerHTML = tabs.map((t, i) => `<button class="tab${i === 0 ? " active" : ""}" data-shell-tab="${t.role}">${esc(t.label)}</button>`).join("");
+  const note = $("#shell-note");
+  if (tabs.length > 1 && note) { note.hidden = false; note.textContent = "عندك أكتر من دور: بتنقل بين الواجهات من التابات فوق."; }
+
+  const frames = {};
+  const show = role => {
+    const t = tabs.find(x => x.role === role) || tabs[0];
+    if (!frames[t.role]) {
+      const frame = document.createElement("iframe");
+      frame.className = "shell-frame";
+      frame.title = t.label;
+      frame.src = t.page;
+      const wrap = document.createElement("div");
+      wrap.className = "shell-panel";
+      wrap.dataset.shellPanel = t.role;
+      wrap.appendChild(frame);
+      host.appendChild(wrap);
+      frames[t.role] = { wrap, frame };
+      frame.addEventListener("load", () => sizeFrame(frame));
+    }
+    Object.entries(frames).forEach(([role2, f]) => f.wrap.classList.toggle("active", role2 === t.role));
+    $$("#shell-tabs .tab").forEach(b => b.classList.toggle("active", b.dataset.shellTab === t.role));
+    history.replaceState(null, "", `${SHELL}?tab=${encodeURIComponent(t.role)}`);
+    if (frames[t.role]) sizeFrame(frames[t.role].frame);
+  };
+  function sizeFrame(frame) {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      const h = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+      if (h > 200) frame.style.height = `${h + 8}px`;
+    } catch (e) { /* مش مشكلة: بنسيب الارتفاع الافتراضي */ }
+  }
+  bar.addEventListener("click", e => {
+    const btn = e.target.closest("[data-shell-tab]");
+    if (!btn) return;
+    show(btn.dataset.shellTab);
+  });
+  const wanted = new URLSearchParams(location.search).get("tab");
+  show(tabs.some(t => t.role === wanted) ? wanted : tabs[0].role);
+}
+
 /* ---------- لوحة ولي الأمر (عرض فقط) ---------- */
 let parentChildren = [];
 async function initParent() {
@@ -542,6 +606,7 @@ function renderStaffEnrollments(query) {
 document.addEventListener("DOMContentLoaded", () => {
   const y = $("#year"); if (y) y.textContent = new Date().getFullYear();
   $(".menu-toggle")?.addEventListener("click", () => $("nav")?.classList.toggle("open"));
+  if (window.self !== window.top) document.body.classList.add("embedded");
   const page = document.body.dataset.page;
   if (page === "home") loadPublicGroups();
   if (page === "register") initRegister();
@@ -550,4 +615,5 @@ document.addEventListener("DOMContentLoaded", () => {
   if (page === "teacher") initTeacher();
   if (page === "secretary") initSecretary();
   if (page === "parent") initParent();
+  if (page === "app") initShell();
 });
