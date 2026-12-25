@@ -1016,3 +1016,8 @@ body[data-page="home"] .hero-note{margin:-18px 0 26px;font-size:13.5px;line-heig
 body[data-page="home"] .pay-note{margin:14px 0 0;font-size:12.5px;line-height:1.85;color:#6C7F90;text-align:center}
 body[data-page="home"] .hero-note:empty,
 body[data-page="home"] .pay-note:empty,
+
+/* ---------- علامة البراند: اللوجو الحقيقي بدل الحرف ---------- */
+body[data-page="home"] .brand-mark--logo{background:transparent;box-shadow:none;padding:0;font-size:0;overflow:hidden}
+body[data-page="home"] .brand--footer .brand-mark--logo{background:transparent;box-shadow:none}
+body[data-page="home"] .brand-mark--logo img{width:100%;height:100%;display:block}
