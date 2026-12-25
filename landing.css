@@ -598,3 +598,60 @@ body[data-page="home"] .why-section::before{opacity:.07}
   body[data-page="home"] .header-actions .btn{padding:7px 9px;font-size:10.5px}
   body[data-page="home"] .menu-toggle{width:36px;height:36px;font-size:16px}
 }
+
+/* ==========================================================================
+   عمق الخلفية: أشكال هندسية هادية ورا المحتوى، مش فوقه.
+   بتتحرك ببطء شديد (دقيقة+ للدورة) وبتقف خالص على الموبايل ومع تقليل الحركة.
+   ========================================================================== */
+body[data-page="home"] .amb{
+  position:absolute;inset:-10% 0;overflow:hidden;pointer-events:none;z-index:0;
+  transform:translate3d(0,calc(var(--amb-y,0px) * -1),0);
+}
+body[data-page="home"] .amb i{position:absolute;display:block;border-radius:50%}
+body[data-page="home"] .section > .container{position:relative;z-index:1}
+
+/* 1: هالة دافية */
+body[data-page="home"] .amb i:nth-child(1){
+  width:min(560px,78vw);height:min(560px,78vw);
+  inset-inline-start:-110px;top:-120px;
+  background:radial-gradient(circle at 50% 50%,rgba(216,173,89,.30),rgba(216,173,89,.11) 45%,transparent 70%);
+  animation:ambFloat 38s ease-in-out infinite;
+}
+/* 2: قوس مفرّغ */
+body[data-page="home"] .amb i:nth-child(2){
+  width:min(430px,60vw);height:min(430px,60vw);
+  inset-inline-end:-110px;bottom:-150px;border-radius:50%;
+  border:1px solid rgba(169,123,46,.34);
+  box-shadow:0 0 0 30px rgba(169,123,46,.05),0 0 0 70px rgba(15,44,70,.035);
+  animation:ambFloat 46s ease-in-out infinite reverse;
+}
+/* 3: معيّن مفرّغ */
+body[data-page="home"] .amb i:nth-child(3){
+  width:min(230px,40vw);height:min(230px,40vw);
+  inset-inline-end:24%;top:10%;border-radius:22px;
+  transform:rotate(45deg);
+  border:1px solid rgba(15,44,70,.14);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);
+  animation:ambSpin 72s linear infinite;
+}
+/* التبديل بين الأقسام: نفس الأشكال بمواضع متعاكسة */
+body[data-page="home"] .section:nth-of-type(even) .amb i:nth-child(1){inset-inline-start:auto;inset-inline-end:-200px;top:auto;bottom:-210px}
+body[data-page="home"] .section:nth-of-type(even) .amb i:nth-child(2){inset-inline-end:auto;inset-inline-start:-160px;bottom:auto;top:-180px}
+body[data-page="home"] .section:nth-of-type(even) .amb i:nth-child(3){inset-inline-end:auto;inset-inline-start:20%;top:auto;bottom:10%}
+
+@keyframes ambFloat{
+  0%,100%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(0,-28px,0) scale(1.05)}
+}
+@keyframes ambSpin{to{transform:rotate(405deg)}}
+
+/* على الموبايل: نفس الأشكال بدون أي حركة (بطارية) */
+@media(max-width:900px){
+  body[data-page="home"] .amb{transform:none}
+  body[data-page="home"] .amb i{animation:none!important}
+}
+/* لو الحركة مخفّضة: الأشكال ثابتة، بدون بارالاكس */
+@media(prefers-reduced-motion:reduce){
+  body[data-page="home"] .amb{transform:none}
+  body[data-page="home"] .amb i{animation:none!important}
+}

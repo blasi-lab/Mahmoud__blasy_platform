@@ -127,6 +127,7 @@
 
   <!-- ============ STAGES ============ -->
   <section id="stages" class="section stages-section">
+    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="container">
       <div class="stages-head" data-reveal>
         <div>
@@ -209,6 +210,7 @@
 
   <!-- ============ HOW IT WORKS ============ -->
   <section id="how" class="section how-section">
+    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="container">
       <div class="section-heading" data-reveal>
         <span class="eyebrow">ابدأ من هنا</span>
@@ -268,6 +270,7 @@
 
   <!-- ============ MATERIAL / GALLERY ============ -->
   <section id="material" class="section gallery-section">
+    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="container">
       <div class="section-heading" data-reveal>
         <span class="eyebrow">من السبورة</span>
@@ -339,6 +342,7 @@
 
   <!-- ============ FEATURES ============ -->
   <section id="features" class="section features-section">
+    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="container">
       <div class="section-heading" data-reveal>
         <span class="eyebrow">كل حاجة في مكان واحد</span>
@@ -395,6 +399,7 @@
 
   <!-- ============ GROUPS ============ -->
   <section id="groups" class="section groups-section">
+    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="container">
       <div class="section-heading" data-reveal>
         <span class="eyebrow">المجموعات</span>
@@ -457,11 +462,17 @@
 
   /* شريط تقدم القراءة */
   var bar = document.querySelector(".scroll-progress span");
+  var wide = window.matchMedia("(min-width: 901px)");
+  var lastAmb = -1;
   function onScroll() {
-    if (!bar) return;
     var h = document.documentElement;
     var max = h.scrollHeight - h.clientHeight;
-    bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ")";
+    if (bar) bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ")";
+    /* بارالاكس خفيف لأشكال الخلفية: ديسكتوب فقط، ومش مع تقليل الحركة */
+    if (!reduce && wide.matches) {
+      var y = Math.round(h.scrollTop * 0.05);
+      if (y !== lastAmb) { lastAmb = y; h.style.setProperty("--amb-y", y + "px"); }
+    }
   }
   document.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
