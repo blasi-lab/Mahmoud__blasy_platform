@@ -1258,6 +1258,7 @@ async function initParent() {
   const ctx = await requireRole("parent");
   if (!ctx) return;
   commonDash(ctx);
+  initAppTabs(); initQuiet();
 
   const { data: links, error: linkError } = await sb.from("parent_students").select("student_id,relation").eq("parent_id", ctx.user.id);
   if (linkError) { toast(friendlyError(linkError)); return; }
