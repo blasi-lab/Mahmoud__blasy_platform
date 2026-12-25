@@ -1,1 +1,27 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إنشاء حساب | د محمود بلاسي</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body data-page="register" class="auth-page"><main class="auth-layout"><a class="back-home" href="index.html">→ الرئيسية</a><section class="auth-card"><a class="brand auth-brand" href="index.html"><span class="brand-mark">م</span><span>د محمود بلاسي<small>الفيزياء أسهل مما تتخيل</small></span></a><span class="eyebrow">انضم لينا</span><h1>أنشئ حسابك</h1><p class="muted">سجّل بياناتك علشان تتابع مجموعتك ومحتواك الدراسي.</p><form id="register-form" class="form-stack"><label>الاسم بالكامل<input name="name" required placeholder="اكتب اسمك بالكامل"></label><label>رقم الموبايل<input name="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></label><label>البريد الإلكتروني<input name="email" type="email" required placeholder="name@example.com"></label><label>كلمة المرور<input name="password" type="password" minlength="8" required placeholder="8 أحرف على الأقل"></label><label>المجموعة<select name="group_id" id="register-group"><option value="">اختار المجموعة (اختياري)</option></select></label><button class="btn btn-gold btn-full" type="submit">إنشاء الحساب</button><p class="form-message" id="register-message"></p></form><p class="auth-switch">عندك حساب بالفعل؟ <a href="login.html">ادخل من هنا</a></p></section><aside class="auth-aside"><img src="assets/mahmoud-3.jpg" alt="د محمود بلاسي"><div><span class="eyebrow">ابدأ رحلتك</span><h2>افهم الفكرة،<br>والقانون هييجي لوحده.</h2></div></aside></main><div id="toast" class="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261225k"></script></body></html>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إنشاء حساب | د محمود بلاسي</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><style>
+/* توحيد لغة التصميم مع لوحة التحكم */
+.auth-page{
+  --hair:rgba(15,44,70,.10); --r-card:18px; --r-ctl:11px;
+  --sh-1:0 1px 2px rgba(15,44,70,.05);
+  --sh-2:0 2px 4px rgba(15,44,70,.04),0 12px 28px -12px rgba(15,44,70,.16);
+  --sh-3:0 18px 40px -18px rgba(15,44,70,.28);
+  background:
+    radial-gradient(1200px 420px at 88% -140px,rgba(216,173,89,.10),transparent 70%),
+    radial-gradient(900px 380px at 0% -120px,rgba(15,44,70,.055),transparent 70%),
+    #F4F7F9;
+}
+.auth-page .auth-card{
+  border-radius:18px; border-color:rgba(15,44,70,.10);
+  box-shadow:0 2px 4px rgba(15,44,70,.04),0 12px 28px -12px rgba(15,44,70,.16);
+}
+.auth-page .auth-aside{border-radius:18px;box-shadow:0 18px 40px -18px rgba(15,44,70,.28)}
+.auth-page .auth-card h1{color:#0B2237;font-weight:800;letter-spacing:-.01em}
+.auth-page .auth-aside h2{color:#fff;font-weight:800;letter-spacing:-.01em}
+.auth-page .eyebrow{color:#8A6220}
+.auth-page .muted,.auth-page .auth-card>.muted,.auth-page .auth-switch{color:#6C7F90;font-size:12.5px;line-height:1.75}
+.auth-page .form-stack label{font-size:11.5px;color:#41576A}
+.auth-page .form-stack input,.auth-page .form-stack select{border-radius:11px;border-color:rgba(15,44,70,.10)}
+.auth-page .btn{border-radius:11px}
+.auth-page .back-home{color:#6C7F90}
+</style>
+</head><body data-page="register" class="auth-page"><main class="auth-layout"><a class="back-home" href="index.html">→ الرئيسية</a><section class="auth-card"><a class="brand auth-brand" href="index.html"><span class="brand-mark">م</span><span>د محمود بلاسي<small>الفيزياء أسهل مما تتخيل</small></span></a><span class="eyebrow">انضم لينا</span><h1>أنشئ حسابك</h1><p class="muted">سجّل بياناتك علشان تتابع مجموعتك ومحتواك الدراسي.</p><form id="register-form" class="form-stack"><label>الاسم بالكامل<input name="name" required placeholder="اكتب اسمك بالكامل"></label><label>رقم الموبايل<input name="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></label><label>البريد الإلكتروني<input name="email" type="email" required placeholder="name@example.com"></label><label>كلمة المرور<input name="password" type="password" minlength="8" required placeholder="8 أحرف على الأقل"></label><label>المجموعة<select name="group_id" id="register-group"><option value="">اختار المجموعة (اختياري)</option></select></label><button class="btn btn-gold btn-full" type="submit">إنشاء الحساب</button><p class="form-message" id="register-message"></p></form><p class="auth-switch">عندك حساب بالفعل؟ <a href="login.html">ادخل من هنا</a></p></section><aside class="auth-aside"><img src="assets/mahmoud-3.jpg" alt="د محمود بلاسي"><div><span class="eyebrow">ابدأ رحلتك</span><h2>افهم الفكرة،<br>والقانون هييجي لوحده.</h2></div></aside></main><div id="toast" class="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=20261225k"></script></body></html>
