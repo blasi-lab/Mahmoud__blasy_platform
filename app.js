@@ -459,7 +459,8 @@ async function initStudent() {
     ]);
     const cur = (setRes.data && setRes.data.value) || "";
     /* المبلغ دايمًا موجب بأرقام لاتينية؛ الاتجاه هو اللي بيقول الإشارة */
-    const cash = n => Math.abs(Number(n) || 0).toLocaleString("en-US") + (cur ? " " + esc(cur) : "");
+    /* نفس تنسيق الفلوس في باقي المنصة: رقم لاتيني والعملة بعده */
+    const cash = n => Math.abs(Number(n) || 0).toLocaleString("en-US") + " " + esc(cur || "ج.م");
     const balances = balRes.data || [];
     const pays = payRes.data || [];
     const due = balances.reduce((a, r) => a + (Number(r.due_total) || 0), 0);
