@@ -705,13 +705,34 @@ body[data-page="home"] .hero{overflow-x:clip}
     img.addEventListener("load", function () { stage.classList.remove("no-photo"); });
   }
 
-  /* زر القائمة في الموبايل */
+  /* زر القائمة في الموبايل: الحالة تتقرأ بعد ما app.js يفتح/يقفل، والقائمة تتقفل مع أي اختيار أو لمسة برة */
   var toggle = document.querySelector(".menu-toggle");
   if (toggle) {
-    toggle.addEventListener("click", function () {
-      var open = document.querySelector(".site-header nav");
-      toggle.setAttribute("aria-expanded", open && open.classList.contains("open") ? "true" : "false");
+    var siteNav = document.querySelector(".site-header nav");
+    var syncMenu = function () {
+      var isOpen = !!(siteNav && siteNav.classList.contains("open"));
+      toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      toggle.setAttribute("aria-label", isOpen ? "إغلاق القائمة" : "القائمة");
+    };
+    toggle.addEventListener("click", function () { setTimeout(syncMenu, 0); });
+    if (siteNav) {
+      siteNav.addEventListener("click", function (e) {
+        if (e.target.closest("a")) { siteNav.classList.remove("open"); syncMenu(); }
+      });
+    }
+    document.addEventListener("click", function (e) {
+      if (!siteNav || !siteNav.classList.contains("open")) return;
+      if (e.target.closest(".site-header")) return;
+      siteNav.classList.remove("open");
+      syncMenu();
     });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !siteNav || !siteNav.classList.contains("open")) return;
+      siteNav.classList.remove("open");
+      syncMenu();
+      toggle.focus();
+    });
+    syncMenu();
   }
 
   /* شبكة الجزيئات في الهيرو */
