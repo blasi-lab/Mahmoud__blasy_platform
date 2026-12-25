@@ -165,3 +165,8 @@ insert into public.settings (key, value) values ('payment_note', '')
   on conflict (key) do nothing;
 
 select 'ok' as result;
+
+
+-- 7) صلاحيات القراءة للعروض الجديدة (RLS الجداول الأصلية هي اللي بتحمي الصفوف)
+grant select on public.student_balances to authenticated;
+grant select on public.group_stats to authenticated;
