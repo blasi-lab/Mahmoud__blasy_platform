@@ -845,7 +845,7 @@ body[data-page="home"] .lab-quiz{
   padding:16px;box-shadow:0 2px 4px rgba(15,44,70,.04),0 12px 28px -12px rgba(15,44,70,.16);
 }
 body[data-page="home"] .quiz-head h3{margin:8px 0 0;line-height:1.6}
-body[data-page="home"] .quiz-opts{display:flex;gap:8px;margin-top:12px}
+body[data-page="home"] .quiz-opts{display:flex;gap:8px;margin-top:12px;max-width:440px}
 body[data-page="home"] .quiz-opt{
   flex:1;height:40px;border-radius:11px;border:1px solid var(--hair);background:#F4F7F9;
   font-family:inherit;font-size:13px;font-weight:800;color:var(--ink-head,#0B2237);cursor:pointer;
