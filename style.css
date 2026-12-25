@@ -28,3 +28,9 @@ body.embedded .dashboard { padding-top: 4px; }
 .table-wrap table { font-size:14px; }
 .table-wrap code { font-size:12px; background:#f2f4f7; padding:2px 6px; border-radius:6px; }
 .inline-form .btn-sm { padding:6px 10px; }
+
+/* ---------- معاينة المدرس ---------- */
+.preview-tabs { margin-top: -6px; }
+.preview-label { font-size: 13px; color: #6b7280; align-self: center; margin-inline-end: 6px; }
+.preview-banner { background: #1d2a3a; color: #fff; font-size: 13px; padding: 8px 16px; text-align: center; }
+body.preview-mode .dash-header { display: none; }

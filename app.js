@@ -85,6 +85,16 @@ async function requireRole(...roles) {
     const ctx = await getProfile();
     if (!ctx) { location.href = "login.html"; return null; }
     if (roles.includes(ctx.profile.role)) return ctx;
+    /* معاينة: المدرس بس، وبيشتغل بصلاحياته هو، وموسوم على الشاشة */
+    const wanted = new URLSearchParams(location.search).get("preview");
+    if (ctx.profile.role === "teacher" && wanted && roles.includes(wanted)) {
+      document.body.classList.add("preview-mode");
+      const banner = document.createElement("div");
+      banner.className = "preview-banner";
+      banner.textContent = `معاينة واجهة ${ROLE_LABEL[wanted] || wanted} — بصلاحيات حسابك كمدرس. التعديل هنا بيتحفظ باسمك.`;
+      document.body.prepend(banner);
+      return ctx;
+    }
     const home = DASHBOARD[ctx.profile.role];
     if (home && home !== currentPage()) { location.href = home; return null; }
     toast(`الصفحة دي مش متاحة لدور «${ROLE_LABEL[ctx.profile.role] || ctx.profile.role}».`);
@@ -861,6 +871,46 @@ async function initShell() {
     if (!btn) return;
     show(btn.dataset.shellTab);
   });
+  if (ctx.profile.role === "teacher") {
+    const all = [
+      { role: "teacher", label: "مدرس", page: "teacher.html" },
+      { role: "student", label: "طالب", page: "student.html" },
+      { role: "secretary", label: "سكرتارية", page: "secretary.html" },
+      { role: "parent", label: "ولي أمر", page: "parent.html" }
+    ];
+    const pv = document.createElement("div");
+    pv.className = "tabs preview-tabs";
+    pv.innerHTML = '<span class="preview-label">معاينة الواجهات:</span>' + all.map(t => `<button class="tab" data-preview="${t.role}">${esc(t.label)}</button>`).join("");
+    bar.parentNode.insertBefore(pv, bar.nextSibling);
+    pv.addEventListener("click", e => {
+      const b = e.target.closest("[data-preview]");
+      if (b) openPreview(b.dataset.preview, all);
+    });
+    function openPreview(role, all) {
+      const t = all.find(x => x.role === role);
+      const key = "pv:" + role;
+      if (!frames[key]) {
+        const frame = document.createElement("iframe");
+        frame.className = "shell-frame";
+        frame.title = "معاينة " + t.label;
+        frame.src = role === "teacher" ? "teacher.html" : `${t.page}?preview=${role}`;
+        const wrap = document.createElement("div");
+        wrap.className = "shell-panel";
+        wrap.appendChild(frame);
+        host.appendChild(wrap);
+        frames[key] = { wrap, frame };
+        frame.addEventListener("load", () => sizeFrame(frame));
+      }
+      Object.keys(frames).forEach(r => frames[r].wrap.classList.toggle("active", r === key));
+      $$("#shell-tabs .tab").forEach(b => b.classList.remove("active"));
+      $$(".preview-tabs .tab").forEach(b => b.classList.toggle("active", b.dataset.preview === role));
+      const note = $("#shell-note");
+      if (note) { note.hidden = false; note.textContent = role === "teacher" ? "" : `بتعاين واجهة ${t.label} — دي معاينة بصلاحيات حسابك، مش حساب ${t.label}.`; if (role === "teacher") note.hidden = true; }
+      history.replaceState(null, "", `${SHELL}?preview=${encodeURIComponent(role)}`);
+      setTimeout(() => sizeFrame(frames[key].frame), 700);
+    }
+  }
+
   const wanted = new URLSearchParams(location.search).get("tab");
   show(tabs.some(t => t.role === wanted) ? wanted : tabs[0].role);
 }
