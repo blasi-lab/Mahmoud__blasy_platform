@@ -177,7 +177,18 @@ const SITE_KEYS = [
   { k: "groups.title",        l: "عنوان قسم المجموعات",         s: "#groups h2",                   m: "text" },
   { k: "groups.intro",        l: "وصف قسم المجموعات",           s: "#groups p",                    m: "text" },
   { k: "lab.title_line1",     l: "عنوان قسم التجربة",           s: "#lab-title",                   m: "lines1" },
-  { k: "lab.title_accent",    l: "سطر التجربة الذهبي",          s: "#lab-title",                   m: "lines2" }
+  { k: "lab.title_accent",    l: "سطر التجربة الذهبي",          s: "#lab-title",                   m: "lines2" },
+  { k: "contact.whatsapp",    l: "رقم الواتساب (صيغة دولية)",   s: "[data-site='whatsapp']",       m: "text" },
+  { k: "hero.note",           l: "سطر زيادة في الهيرو",         s: "[data-site='hero-note']",      m: "text" },
+  { k: "prices.note",         l: "ملاحظة تحت الأسعار",          s: "[data-site='prices-note']",    m: "text" },
+  { k: "payment.note",        l: "ملاحظة الدفع",                s: "[data-site='payment-note']",   m: "text" }
+];
+/* الحقول السريعة في تاب صفحة الموقع: الأربعة اللي بتتعدل كل شوية */
+const SITE_QUICK = [
+  { k: "contact.whatsapp", l: "رقم الواتساب",        h: "بصيغة دولية، مثال 201012345678", rows: 1 },
+  { k: "hero.note",        l: "سطر في الهيرو",       h: "سطر قصير تحت وصف الهيرو",        rows: 2 },
+  { k: "prices.note",      l: "ملاحظة تحت الأسعار",  h: "تفاصيل الاشتراك أو اللي بيشمله",  rows: 2 },
+  { k: "payment.note",     l: "ملاحظة الدفع",        h: "طريقة الدفع والمواعيد",           rows: 2 }
 ];
 
 function siteApply(rows) {
@@ -793,33 +804,66 @@ async function initStaff(p, role) {
   el("scan-start")?.addEventListener("click", startScan);
   el("scan-stop")?.addEventListener("click", stopScan);
 
+  /* ---------- مسح كارت الطالب: بيسجل حضور الطالب في الحصة المختارة ---------- */
+  let lastScan = null;
+
+  async function rosterFor(sid, gid) {
+    const rows = S.enrollments.filter(e => e.group_id === gid).map(e => studentOf(e.student_id));
+    const { data: old } = await sb.from("attendance").select("student_id,status").eq("session_id", sid);
+    return { rows, old: old || [] };
+  }
+  async function redrawRoster(sid, gid) {
+    const { rows, old } = await rosterFor(sid, gid);
+    renderRoster(rows, old, sid);
+  }
+  function showScanConfirm() {
+    const host = el("scan-msg"); if (!host || !lastScan) return;
+    host.innerHTML = `تم تسجيل حضور <b>${esc(lastScan.name)}</b> في الحصة`;
+    host.style.color = "#1d6b58";
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn btn-ghost btn-sm"; btn.textContent = "تراجع";
+    btn.onclick = undoScan;
+    host.appendChild(document.createTextNode(" "));
+    host.appendChild(btn);
+  }
+  async function undoScan() {
+    if (!lastScan) return;
+    const { sid, gid, studentId, prev, name } = lastScan;
+    const res = prev
+      ? await sb.from("attendance").update({ status: prev }).eq("session_id", sid).eq("student_id", studentId)
+      : await sb.from("attendance").delete().eq("session_id", sid).eq("student_id", studentId);
+    if (res.error) { say("scan-msg", friendlyError(res.error), true); return; }
+    say("scan-msg", `تم التراجع عن حضور ${name}.`, false);
+    lastScan = null;
+    await redrawRoster(sid, gid);
+  }
+
   async function onScan(text) {
     if (scanPaused || !text || text === lastCode) return;
     scanPaused = true; lastCode = text;
     try {
       if (scanner && scanner.pause) { try { scanner.pause(true); } catch (e) {} }
-      const { data, error } = await sb.rpc("scan_attendance", { p_code: text.trim(), p_force: false });
-      if (error) { say("scan-msg", friendlyError(error), true); }
-      else if (data.status === "marked") say("scan-msg", `تم تسجيل حضور ${data.name} — ${data.group}`, false);
-      else if (data.status === "already") say("scan-msg", `${data.name} مسجل بالفعل (${attLabel(data.state)}) — مفيش تكرار.`, false);
-      else if (data.status === "needs_confirmation") {
-        say("scan-msg", `${data.name}: ${data.reason}. لو عايز تسجله رغم كده دوس تأكيد.`, true);
-        const host = el("scan-msg");
-        const btn = document.createElement("button");
-        btn.className = "btn btn-outline btn-sm"; btn.textContent = "تأكيد التسجيل";
-        btn.onclick = async () => {
-          const r = await sb.rpc("scan_attendance", { p_code: text.trim(), p_force: true });
-          if (r.error) say("scan-msg", friendlyError(r.error), true);
-          else if (r.data.status === "marked") say("scan-msg", `تم تسجيل حضور ${r.data.name} — ${r.data.group}`, false);
-          else say("scan-msg", "مفيش تغيير.", false);
-          btn.remove();
-        };
-        host.appendChild(document.createTextNode(" "));
-        host.appendChild(btn);
+      const sid = el("att-session") ? el("att-session").value : "";
+      const gid = el("att-group") ? el("att-group").value : "";
+      if (!sid) { say("scan-msg", "اختار المجموعة والحصة من فوق الأول، وبعدها امسح الكارت.", true); return; }
+      const code = String(text).trim().toUpperCase();
+      const st = S.people.find(x => String(x.qr_code || "").toUpperCase() === code);
+      if (!st) { say("scan-msg", "الكود ده مش كارت طالب في المنصة. جرّب كارت تاني.", true); return; }
+      if (st.role !== "student") { say("scan-msg", `الكود ده لحساب ${st.name} ومش طالب.`, true); return; }
+      if (!S.enrollments.some(e => e.student_id === st.id && e.group_id === gid)) {
+        say("scan-msg", `${st.name} مش في المجموعة دي.`, true); return;
       }
-      else if (data.status === "no_group") say("scan-msg", `${data.name} مش مسجل في أي مجموعة.`, true);
-      else if (data.status === "not_student") say("scan-msg", `الكود ده لحساب ${data.name} ومش طالب.`, true);
-      else say("scan-msg", "الكود مش معروف.", true);
+      const { data: cur, error: e1 } = await sb.from("attendance").select("status").eq("session_id", sid).eq("student_id", st.id).maybeSingle();
+      if (e1) { say("scan-msg", friendlyError(e1), true); return; }
+      if (cur && cur.status === "present") { say("scan-msg", `${st.name} مسجل حاضر بالفعل.`, false); return; }
+      const { error } = await sb.from("attendance").upsert(
+        { session_id: sid, student_id: st.id, status: "present", marked_by: ctx.user.id },
+        { onConflict: "session_id,student_id" }
+      );
+      if (error) { say("scan-msg", friendlyError(error), true); return; }
+      lastScan = { sid, gid, studentId: st.id, name: st.name || "الطالب", prev: cur ? cur.status : null };
+      showScanConfirm();
+      await redrawRoster(sid, gid);
     } finally {
       setTimeout(() => { scanPaused = false; lastCode = null; if (scanner && scanner.resume) { try { scanner.resume(); } catch (e) {} } }, 1800);
     }
@@ -952,6 +996,28 @@ async function initStaff(p, role) {
   });
 
   /* ---------- صفحة الموقع ---------- */
+  function renderSiteQuick() {
+    const host = el("site-quick"); if (!host) return;
+    const byKey = new Map(S.site.map(r => [r.key, r.value || ""]));
+    host.innerHTML = '<form id="' + p + '-site-quick-form" class="site-quick-form">'
+      + SITE_QUICK.map(f => `<label>${esc(f.l)}<textarea data-qk="${f.k}" rows="${f.rows}" placeholder="${esc(f.h)}">${esc(byKey.get(f.k) || "")}</textarea><small>${esc(f.h)}</small></label>`).join("")
+      + '<button class="btn btn-gold btn-full" type="submit">حفظ نصوص الصفحة</button></form>';
+    const form = el("site-quick-form");
+    form?.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const rows = SITE_QUICK.map(f => {
+        const ta = form.querySelector(`[data-qk="${f.k}"]`);
+        let v = ta ? ta.value.trim() : "";
+        if (f.k === "contact.whatsapp" && v) v = waPhone(v) || v;
+        return { key: f.k, value: v, kind: "text", label: f.l, updated_by: ctx.user.id };
+      });
+      const { error } = await sb.from("site_content").upsert(rows, { onConflict: "key" });
+      if (error) { toast(friendlyError(error)); return; }
+      toast("تم حفظ نصوص الصفحة");
+      await refresh();
+    });
+  }
+
   function renderSite() {
     const host = el("site"); if (!host) return;
     const byKey = new Map(S.site.map(r => [r.key, r.value]));
@@ -1211,7 +1277,7 @@ async function initStaff(p, role) {
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
     renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics(); renderNextSessions();
     if (p === "t") {
-      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite();
+      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
     } else { renderParents(); renderMyShift(); }
     const tm = el("today-date"); if (tm) tm.textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
@@ -1246,7 +1312,7 @@ async function initStaff(p, role) {
   await refresh();
   await loadStaffExtra();
   renderPayAnalytics();
-  if (p === "t") { renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); } else { renderMyShift(); }
+  if (p === "t") { renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); } else { renderMyShift(); }
   const d = el("sess-date"); if (d && !d.value) d.value = today();
 }
 
