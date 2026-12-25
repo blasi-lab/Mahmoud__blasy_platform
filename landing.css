@@ -767,3 +767,45 @@ body[data-page="home"] .quiz-why b{color:#0F2C46}
   body[data-page="home"] .lab-hint{min-height:0}
   body[data-page="home"] .lab-quiz{padding:16px;border-radius:18px}
 }
+
+/* ==========================================================================
+   أيقونات في المتن: مجموعة واحدة، وزن واحد، بس حيث بتشرح حاجة
+   ========================================================================== */
+body[data-page="home"] .section-heading h2{font-size:clamp(28px,3.7vw,44px)}
+body[data-page="home"] .stage-card::after{
+  content:"";position:absolute;top:16px;inset-inline-end:16px;width:34px;height:34px;border-radius:11px;
+  background:linear-gradient(160deg,rgba(216,173,89,.16),rgba(216,173,89,.06));
+  border:1px solid rgba(216,173,89,.35);
+  -webkit-mask:none;mask:none;
+}
+body[data-page="home"] .stage-card:nth-child(1)::after,
+body[data-page="home"] .stage-card:nth-child(2)::after,
+body[data-page="home"] .stage-card:nth-child(3)::after{background-color:transparent}
+body[data-page="home"] .stage-card{
+  background-image:none;
+}
+body[data-page="home"] .stage-card:nth-child(1){
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A97B2E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='2.6'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='4.2'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='4.2' transform='rotate(60 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='9' ry='4.2' transform='rotate(120 12 12)'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-size:22px;background-position:left 22px top 22px;
+}
+body[data-page="home"] .stage-card:nth-child(2){
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A97B2E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 19h17'/%3E%3Cpath d='M5 19l9-11'/%3E%3Cpath d='M10.5 8H14v3.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-size:22px;background-position:left 22px top 22px;
+}
+body[data-page="home"] .stage-card:nth-child(3){
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A97B2E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12c2.6-5 5.2-5 7.8 0s5.2 5 7.8 0'/%3E%3Cpath d='M3 17c2.6-5 5.2-5 7.8 0s5.2 5 7.8 0' opacity='.45'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-size:22px;background-position:left 22px top 22px;
+}
+@media(max-width:560px){
+  body[data-page="home"] .stage-card::after{width:28px;height:28px;top:12px;inset-inline-end:12px;border-radius:9px}
+  body[data-page="home"] .stage-card:nth-child(1),
+  body[data-page="home"] .stage-card:nth-child(2),
+  body[data-page="home"] .stage-card:nth-child(3){background-size:18px;background-position:left 17px top 17px}
+}
+
+/* موبايل: البوربورد بتتقصّر علشان السكرول يبقى أقصر، من غير ما نشيل حاجة */
+@media(max-width:600px){
+  body[data-page="home"] .gallery-shot--board{aspect-ratio:16/10}
+  body[data-page="home"] .gallery-card figcaption small{font-size:10.5px;line-height:1.7}
+  body[data-page="home"] .gallery-grid{gap:14px}
+}
