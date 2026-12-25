@@ -260,7 +260,7 @@ async function initStaff(p, role) {
   const dashName = $("#dash-name"); if (dashName) dashName.textContent = ctx.profile.name || ctx.user.email;
   initTabs(); initModals();
 
-  const S = { groups: [], people: [], students: [], enrollments: [], sessions: [], grades: [], payments: [], links: [], parents: [], targets: [], stats: [], shifts: [], settings: [], audit: [], editingGroup: null, editingGrade: null, editingStudent: null, qrStudent: null };
+  const S = { groups: [], people: [], students: [], enrollments: [], sessions: [], grades: [], payments: [], links: [], parents: [], targets: [], stats: [], shifts: [], settings: [], audit: [], site: [], editingGroup: null, editingGrade: null, editingStudent: null, qrStudent: null };
   const el = id => $("#" + p + "-" + id);
   const say = (id, text, bad) => { const e = el(id); if (e) { e.textContent = text || ""; e.style.color = bad ? "#a33" : "#1d6b58"; } };
   const opt = (rows, label, placeholder) => '<option value="">' + esc(placeholder || "اختار") + '</option>' + rows.map(r => `<option value="${r.id}">${esc(label(r))}</option>`).join("");
@@ -590,6 +590,32 @@ async function initStaff(p, role) {
     toast("تم حفظ التارجت"); await refresh();
   });
 
+  /* ---------- صفحة الموقع ---------- */
+  function renderSite() {
+    const host = el("site"); if (!host) return;
+    if (!S.site.length) { host.innerHTML = '<div class="empty-state">مفيش محتوى محفوظ لسه.</div>'; return; }
+    host.innerHTML = table(["العنصر", "القيمة", ""], S.site.map(x => {
+      const isImage = x.kind === "image" || x.kind === "media";
+      return [esc(x.label || x.key),
+        isImage ? `<span class="muted">${esc(x.value || "—")}</span>` : inline("site_content", x.key, "value", x.value, "text", "key"),
+        isImage ? `<input type="file" accept="${x.kind === "media" ? "video/*" : "image/*"}" data-upload="${x.key}" data-kind="${x.kind}">` : ""];
+    }));
+    $$("#" + p + "-site input[data-upload]").forEach(inp => inp.addEventListener("change", async ev => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const key = inp.dataset.upload;
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+      const path = key + "-" + Date.now() + "." + ext;
+      toast("بنرفع الصورة…");
+      const { error } = await sb.storage.from("site").upload(path, file, { upsert: true });
+      if (error) { toast(friendlyError(error)); return; }
+      const { data } = sb.storage.from("site").getPublicUrl(path);
+      const { error: e2 } = await sb.from("site_content").update({ value: data.publicUrl }).eq("key", key);
+      toast(e2 ? friendlyError(e2) : "تم رفع الصورة وتحديث الصفحة");
+      await refresh();
+    }));
+  }
+
   /* ---------- الإعدادات والسجل (المدرس) ---------- */
   function renderSettings() {
     const host = el("settings"); if (!host) return;
@@ -817,7 +843,7 @@ async function initStaff(p, role) {
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
     renderGroups(); renderGrades(); renderPayments();
     if (p === "t") {
-      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog();
+      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
     } else { renderParents(); renderMyShift(); }
     const tm = el("today-date"); if (tm) tm.textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
@@ -836,6 +862,8 @@ async function initStaff(p, role) {
         sb.from("audit_log").select("table_name,action,changed_by_email,changed_at,row_id").order("changed_at", { ascending: false }).limit(80)
       ]);
       S.settings = setRes.data || []; S.audit = auRes.data || [];
+      const siteRes = await sb.from("site_content").select("key,value,kind,label").order("key");
+      S.site = siteRes.data || [];
     } else {
       const [sh, st, tg] = await Promise.all([
         sb.from("staff_shifts").select("*").eq("profile_id", ctx.user.id).order("work_date", { ascending: false }).limit(60),
@@ -849,7 +877,7 @@ async function initStaff(p, role) {
   bindTableEvents();
   await refresh();
   await loadStaffExtra();
-  if (p === "t") { renderStaffStats(); renderShifts(); renderSettings(); renderLog(); } else { renderMyShift(); }
+  if (p === "t") { renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); } else { renderMyShift(); }
   const d = el("sess-date"); if (d && !d.value) d.value = today();
 }
 
