@@ -1,8 +1,418 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="د محمود بلاسي - الفيزياء أسهل مما تتخيل"><title>د محمود بلاسي | الفيزياء أسهل مما تتخيل</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body data-page="home">
-<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">م</span><span>د محمود بلاسي<small>منصة الفيزياء</small></span></a><nav><a href="#about">عن المنصة</a><a href="#groups">المجموعات</a><a href="#features">المميزات</a></nav><div class="header-actions"><a class="btn btn-ghost" href="login.html">دخول</a><a class="btn btn-gold" href="register.html">سجّل الآن</a></div><button class="menu-toggle" aria-label="القائمة">☰</button></header>
-<main><section class="hero container"><div class="hero-copy"><span class="eyebrow"><i></i> منصة تعليمية لمادة الفيزياء</span><h1>الفيزياء أسهل<br><em>مما تتخيل</em></h1><p class="hero-lead">مع د محمود بلاسي، افهم الفكرة قبل القانون. شرح منظم، ملازم، امتحانات، ومتابعة مستمرة لمستواك خطوة بخطوة.</p><div class="hero-actions"><a class="btn btn-gold btn-lg" href="register.html">ابدأ رحلتك ←</a><a class="btn btn-outline btn-lg" href="#about">اكتشف المنصة</a></div><div class="hero-proof"><div class="proof-avatars"><b>م</b><b>ف</b><b>ع</b></div><span>تعلم بخطة واضحة ومتابعة مستمرة</span></div></div><div class="hero-visual"><div class="photo-frame"><img src="assets/mahmoud-1.jpg" alt="د محمود بلاسي"></div><div class="floating-note"><span class="note-icon">✦</span><span><b>افهمها صح</b><small>خطوة بخطوة</small></span></div><div class="hero-stamp">PHYSICS<br><strong>MADE</strong><br>EASY</div></div></section>
-<section class="stats-strip"><div class="container stats-grid"><div><b>شرح</b><span>منظم وبسيط</span></div><div><b>متابعة</b><span>مستمرة لكل طالب</span></div><div><b>تدريب</b><span>امتحانات وتقييم</span></div><div><b>محتوى</b><span>متاح في أي وقت</span></div></div></section>
-<section id="about" class="section container about-grid"><div><span class="eyebrow">عن المنصة</span><h2>مش مجرد شرح…<br><em>دي رحلة فهم وتفوّق</em></h2></div><p>منصة د محمود بلاسي بتجمع كل اللي تحتاجه في مكان واحد: شرح واضح، ملفات منظمة، امتحانات تقيس مستواك، ومتابعة للحضور والدرجات؛ علشان تعرف أنت فين وإيه الخطوة الجاية.</p></section>
-<section id="features" class="section features-section"><div class="container"><div class="section-heading"><span class="eyebrow">كل حاجة في مكان واحد</span><h2>اتعلم بتركيز، وتابع تقدمك</h2><p>أدوات بسيطة تساعدك تذاكر بانتظام وتعرف مستواك باستمرار.</p></div><div class="feature-grid"><article class="feature-card"><span class="feature-icon">◈</span><h3>شرح منظم</h3><p>محتوى مرتب حسب مجموعتك وموضوعات المنهج.</p></article><article class="feature-card"><span class="feature-icon">▤</span><h3>ملازم وملفات</h3><p>كل الملفات المسموح بها متاحة لك في حسابك.</p></article><article class="feature-card"><span class="feature-icon">✓</span><h3>حضور ومتابعة</h3><p>تابع حضورك ودرجاتك واعرف تقدمك أولاً بأول.</p></article><article class="feature-card"><span class="feature-icon">◎</span><h3>امتحانات وتقييم</h3><p>تدريب مستمر يساعدك تحدد نقاط القوة وما يحتاج مراجعة.</p></article></div></div></section>
-<section id="groups" class="section container"><div class="section-heading"><span class="eyebrow">ابدأ من هنا</span><h2>المجموعات المتاحة</h2><p>اختار مجموعتك المناسبة أثناء التسجيل.</p></div><div id="public-groups" class="group-grid"><div class="loading-card">جاري تحميل المجموعات…</div></div></section>
-<section class="cta-section container"><div><span class="eyebrow">جاهز تبدأ؟</span><h2>خطوتك الأولى نحو فهم الفيزياء</h2><p>أنشئ حسابك وتابع مجموعتك وكل تفاصيل رحلتك التعليمية.</p></div><a class="btn btn-gold btn-lg" href="register.html">سجّل دلوقتي ←</a></section></main><footer class="site-footer"><div class="container footer-inner"><a class="brand" href="index.html"><span class="brand-mark">م</span><span>د محمود بلاسي<small>الفيزياء أسهل مما تتخيل</small></span></a><span>© <span id="year"></span> جميع الحقوق محفوظة</span></div></footer><div id="toast" class="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="د محمود بلاسي - الفيزياء أسهل مما تتخيل. شرح منظم، ملازم وملفات، امتحانات وتقييم، ومتابعة مستمرة لمستواك خطوة بخطوة.">
+<meta name="theme-color" content="#0F2C46">
+<meta property="og:title" content="د محمود بلاسي | الفيزياء أسهل مما تتخيل">
+<meta property="og:description" content="افهم الفكرة قبل القانون. منصة الفيزياء مع د محمود بلاسي.">
+<meta property="og:type" content="website">
+<title>د محمود بلاسي | الفيزياء أسهل مما تتخيل</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F2C46'/%3E%3Ctext x='32' y='45' font-family='serif' font-size='36' font-weight='700' text-anchor='middle' fill='%23F1D9A6'%3E%D9%85%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body data-page="home">
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+<div class="scroll-progress" aria-hidden="true"><span></span></div>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">م</span>
+    <span>د محمود بلاسي<small>منصة الفيزياء</small></span>
+  </a>
+  <nav aria-label="روابط الصفحة">
+    <a href="#about">عن المنصة</a>
+    <a href="#how">إزاي بتمشي</a>
+    <a href="#features">المميزات</a>
+    <a href="#groups">المجموعات</a>
+  </nav>
+  <div class="header-actions">
+    <a class="btn btn-ghost" href="login.html">دخول</a>
+    <a class="btn btn-gold" href="register.html">سجّل الآن</a>
+  </div>
+  <button class="menu-toggle" aria-label="القائمة" aria-expanded="false">☰</button>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <span class="ghost-word ghost-word--hero" aria-hidden="true">PHYSICS</span>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><i></i> منصة تعليمية لمادة الفيزياء</span>
+        <h1 id="hero-title">الفيزياء أسهل<br><em>مما تتخيل</em></h1>
+        <p class="hero-lead">مع د محمود بلاسي، افهم الفكرة قبل القانون. شرح منظم، ملازم، امتحانات، ومتابعة مستمرة لمستواك خطوة بخطوة.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold btn-lg" href="register.html">ابدأ رحلتك
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>
+          </a>
+          <a class="btn btn-outline btn-lg" href="#about">اكتشف المنصة</a>
+        </div>
+        <ul class="hero-facts">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg>
+            شرح منظم
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
+            ملازم وملفات
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 4-7 5 9"/></svg>
+            متابعة مستمرة
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="portrait-stage" data-portrait-stage>
+          <span class="orbit orbit--1" aria-hidden="true"></span>
+          <span class="orbit orbit--2" aria-hidden="true"></span>
+          <span class="orbit orbit--3" aria-hidden="true"></span>
+          <div class="portrait-frame">
+            <!-- ============================================================
+                 مكان صورة د محمود الشخصية.
+                 عشان تحط صورته الجديدة: ارفع الصورة باسم hero-portrait.jpg
+                 جوّه مجلد assets، وبدّل الـ src تحت لـ assets/hero-portrait.jpg
+                 (سطر واحد بس). أفضل مقاس: صورة رأسية 4:5، الوش في النص
+                 في التلت الأعلى. ولو مفيش صورة خالص، بيظهر مكانها
+                 بانل بالحرف الأول من اسمه بشكل مرتب بدل الصورة المكسورة.
+                 الصورة الحالية مؤقتة ومقصوصة من صور المستودع.
+                 ============================================================ -->
+            <img class="portrait-img" src="assets/mahmoud-hero.jpg" alt="د محمود بلاسي" width="736" height="919" data-portrait>
+            <div class="portrait-fallback" aria-hidden="true">
+              <span>م ب</span>
+              <small>د محمود بلاسي</small>
+            </div>
+            <div class="portrait-plate" aria-hidden="true">
+              <b>د محمود بلاسي</b>
+              <small>مدرس الفيزياء</small>
+            </div>
+          </div>
+          <div class="chip chip--formula" aria-hidden="true">F = m·a</div>
+          <div class="chip chip--note">
+            <span class="chip-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+            </span>
+            <span><b>افهمها صح</b><small>خطوة بخطوة</small></span>
+          </div>
+          <div class="stamp" aria-hidden="true">PHYSICS<strong>MADE</strong>EASY</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TICKER ============ -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>شرح منظم</span><i>✦</i><span>متابعة مستمرة</span><i>✦</i><span>امتحانات وتقييم</span><i>✦</i><span>ملازم وملفات</span><i>✦</i><span>حضور ودرجات</span><i>✦</i><span>محتوى في أي وقت</span><i>✦</i>
+      <span>شرح منظم</span><i>✦</i><span>متابعة مستمرة</span><i>✦</i><span>امتحانات وتقييم</span><i>✦</i><span>ملازم وملفات</span><i>✦</i><span>حضور ودرجات</span><i>✦</i><span>محتوى في أي وقت</span><i>✦</i>
+    </div>
+  </div>
+
+  <!-- ============ ABOUT / PHILOSOPHY ============ -->
+  <section id="about" class="section why-section">
+    <span class="ghost-word ghost-word--dark" aria-hidden="true">WHY</span>
+    <div class="container why-grid">
+      <div class="why-copy" data-reveal>
+        <span class="eyebrow eyebrow--light">فلسفة الشرح</span>
+        <h2>مش مجرد شرح…<br><em>دي رحلة فهم وتفوّق</em></h2>
+        <p>منصة د محمود بلاسي بتجمع كل اللي تحتاجه في مكان واحد: شرح واضح، ملفات منظمة، امتحانات تقيس مستواك، ومتابعة للحضور والدرجات؛ علشان تعرف أنت فين وإيه الخطوة الجاية.</p>
+        <p>المنصة مش بديل عن الحصة، لكنها المكان اللي بيكمّلها: كل حاجة اتشرحت بترجع لها وقت ما تحتاجها، مرتبة حسب مجموعتك وموضوعات المنهج، ومربوطة بمستواك الحقيقي.</p>
+        <blockquote class="pull-quote">افهم الفكرة قبل القانون.</blockquote>
+      </div>
+
+      <div class="why-visual" data-reveal>
+        <ol class="flow">
+          <li>
+            <span class="flow-num">01</span>
+            <div>
+              <b>الفكرة</b>
+              <small>نبدأ من الظاهرة نفسها: إيه اللي بيحصل وليه.</small>
+            </div>
+          </li>
+          <li>
+            <span class="flow-num">02</span>
+            <div>
+              <b>القانون</b>
+              <small>بعد ما نفهم، القانون يبقى نتيجة منطقية مش حفظ.</small>
+            </div>
+          </li>
+          <li>
+            <span class="flow-num">03</span>
+            <div>
+              <b>المسألة</b>
+              <small>نطبّق على مسائل وامتحانات لحد ما الفكرة تثبت.</small>
+            </div>
+          </li>
+        </ol>
+        <div class="flow-foot">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 8l7-5 7 5"/></svg>
+          <span>خطة واضحة من أول درس لآخر امتحان</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section id="how" class="section how-section">
+    <div class="container">
+      <div class="section-heading" data-reveal>
+        <span class="eyebrow">ابدأ من هنا</span>
+        <h2>تلات خطوات وتبقى جوّه المنصة</h2>
+        <p>من غير تعقيد: سجّل، ابدأ الشرح، وتابع مستواك أول بأول.</p>
+        <span class="divider" aria-hidden="true"></span>
+      </div>
+      <div class="steps">
+        <article class="step-card" data-reveal>
+          <span class="step-ghost" aria-hidden="true">01</span>
+          <h3>سجّل حسابك</h3>
+          <p>أنشئ حسابك واختار مجموعتك أثناء التسجيل، وكل حاجة تتظبط على مستواك.</p>
+        </article>
+        <article class="step-card" data-reveal>
+          <span class="step-ghost" aria-hidden="true">02</span>
+          <h3>ابدأ الشرح</h3>
+          <p>المحتوى مرتب حسب مجموعتك وموضوعات المنهج، وترجع له في أي وقت.</p>
+        </article>
+        <article class="step-card" data-reveal>
+          <span class="step-ghost" aria-hidden="true">03</span>
+          <h3>تابع مستواك</h3>
+          <p>حضورك ودرجاتك وامتحاناتك في حسابك، تعرف أنت فين وإيه الخطوة الجاية.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section id="features" class="section features-section">
+    <div class="container">
+      <div class="section-heading" data-reveal>
+        <span class="eyebrow">كل حاجة في مكان واحد</span>
+        <h2>اتعلم بتركيز، وتابع تقدمك</h2>
+        <p>أدوات بسيطة تساعدك تذاكر بانتظام وتعرف مستواك باستمرار.</p>
+        <span class="divider" aria-hidden="true"></span>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 17l8 4 8-4"/></svg>
+          </span>
+          <h3>شرح منظم</h3>
+          <p>محتوى مرتب حسب مجموعتك وموضوعات المنهج، مش مبعتر.</p>
+        </article>
+        <article class="feature-card" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h5M10 17h5"/></svg>
+          </span>
+          <h3>ملازم وملفات</h3>
+          <p>كل الملفات المسموح بها متاحة لك في حسابك، جاهزة للتحميل.</p>
+        </article>
+        <article class="feature-card" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M9 16l2 2 4-4"/></svg>
+          </span>
+          <h3>حضور ومتابعة</h3>
+          <p>تابع حضورك ودرجاتك واعرف تقدمك أولاً بأول.</p>
+        </article>
+        <article class="feature-card" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          </span>
+          <h3>امتحانات وتقييم</h3>
+          <p>تدريب مستمر يوريك نقاط القوة وإيه اللي محتاج مراجعة.</p>
+        </article>
+        <article class="feature-card" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M16 5h3v2a3 3 0 01-3 3M8 5H5v2a3 3 0 003 3"/><path d="M12 13v4M9 21h6M10 21c0-2 1-3 2-4 1 1 2 2 2 4"/></svg>
+          </span>
+          <h3>نقاط ولوحة شرف</h3>
+          <p>نقاط XP وترتيب بين زمايلك، والجهد بيبان مش بيتنسى.</p>
+        </article>
+        <article class="feature-card feature-card--soon" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-8 8H8l-4 3v-6a8 8 0 018-8h1"/><path d="M8 11h8M8 15h5"/></svg>
+          </span>
+          <h3>اسأل بلاسي <span class="soon-badge">قيد التطوير</span></h3>
+          <p>تبعت سؤالك والدكتور يرد بنفسه، من غير ما تسيب المنصة.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GROUPS ============ -->
+  <section id="groups" class="section groups-section">
+    <div class="container">
+      <div class="section-heading" data-reveal>
+        <span class="eyebrow">المجموعات</span>
+        <h2>اختار مجموعتك</h2>
+        <p>المجموعات المتاحة بتظهر هنا، وبتختارها أثناء التسجيل.</p>
+        <span class="divider" aria-hidden="true"></span>
+      </div>
+      <div id="public-groups" class="group-grid">
+        <div class="loading-card">جاري تحميل المجموعات…</div>
+      </div>
+      <p class="groups-note" data-reveal>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+        مش لاقي مجموعتك؟ سجّل حسابك واختار «بدون مجموعة»، ونتواصل معاك لتحديد المجموعة المناسبة.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="cta-section">
+    <div class="container cta-inner" data-reveal>
+      <div>
+        <span class="eyebrow eyebrow--light">جاهز تبدأ؟</span>
+        <h2>خطوتك الأولى نحو فهم الفيزياء</h2>
+        <p>أنشئ حسابك وتابع مجموعتك وكل تفاصيل رحلتك التعليمية.</p>
+      </div>
+      <a class="btn btn-gold btn-lg" href="register.html">سجّل دلوقتي
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a class="brand brand--footer" href="index.html">
+      <span class="brand-mark">م</span>
+      <span>د محمود بلاسي<small>الفيزياء أسهل مما تتخيل</small></span>
+    </a>
+    <nav class="footer-links" aria-label="روابط سريعة">
+      <a href="login.html">تسجيل الدخول</a>
+      <a href="register.html">حساب جديد</a>
+      <a href="#groups">المجموعات</a>
+    </nav>
+    <span class="footer-legal">© <span id="year"></span> جميع الحقوق محفوظة</span>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+/* ---------- تحسينات الصفحة الرئيسية فقط (مفيش لمس لمنطق app.js) ---------- */
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* شريط تقدم القراءة */
+  var bar = document.querySelector(".scroll-progress span");
+  function onScroll() {
+    if (!bar) return;
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ")";
+  }
+  document.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ظهور تدريجي للأقسام */
+  var targets = document.querySelectorAll("[data-reveal]");
+  if (reduce || !("IntersectionObserver" in window)) {
+    targets.forEach(function (el) { el.classList.add("is-in"); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.12 });
+    targets.forEach(function (el) { io.observe(el); });
+  }
+
+  /* لو الصورة الشخصية مش موجودة، يظهر بانل الاسم بشكل مرتب */
+  var stage = document.querySelector("[data-portrait-stage]");
+  var img = document.querySelector("[data-portrait]");
+  if (stage && img) {
+    var markEmpty = function () { stage.classList.add("no-photo"); };
+    if (img.complete && img.naturalWidth === 0) markEmpty();
+    img.addEventListener("error", markEmpty);
+    img.addEventListener("load", function () { stage.classList.remove("no-photo"); });
+  }
+
+  /* زر القائمة في الموبايل */
+  var toggle = document.querySelector(".menu-toggle");
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      var open = document.querySelector(".site-header nav");
+      toggle.setAttribute("aria-expanded", open && open.classList.contains("open") ? "true" : "false");
+    });
+  }
+
+  /* شبكة الجزيئات في الهيرو */
+  var canvas = document.querySelector(".hero-canvas");
+  if (!canvas || reduce) return;
+  var ctx = canvas.getContext("2d");
+  var dots = [], w = 0, h = 0, raf = null, pointer = { x: -999, y: -999 };
+  function size() {
+    var r = canvas.parentElement.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = r.width; h = r.height;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = w + "px"; canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.round(Math.min(70, Math.max(26, w * h / 22000)));
+    dots = [];
+    for (var i = 0; i < count; i++) {
+      dots.push({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
+        r: Math.random() * 1.6 + 0.7
+      });
+    }
+  }
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < dots.length; i++) {
+      var d = dots[i];
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > w) d.vx *= -1;
+      if (d.y < 0 || d.y > h) d.vy *= -1;
+      var dx = d.x - pointer.x, dy = d.y - pointer.y;
+      var dist = Math.hypot(dx, dy);
+      if (dist < 110 && dist > 0.1) { d.x += (dx / dist) * 0.7; d.y += (dy / dist) * 0.7; }
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15,44,70,0.30)";
+      ctx.fill();
+      for (var j = i + 1; j < dots.length; j++) {
+        var o = dots[j];
+        var dd = Math.hypot(d.x - o.x, d.y - o.y);
+        if (dd < 128) {
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y); ctx.lineTo(o.x, o.y);
+          ctx.strokeStyle = "rgba(216,173,89," + (0.22 * (1 - dd / 128)).toFixed(3) + ")";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function start() { if (!raf) frame(); }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+  size();
+  start();
+  window.addEventListener("resize", function () { stop(); size(); start(); });
+  window.addEventListener("pointermove", function (e) {
+    var r = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top;
+  }, { passive: true });
+  document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); }, { threshold: 0 }).observe(canvas);
+  }
+})();
+</script>
+</body>
+</html>
