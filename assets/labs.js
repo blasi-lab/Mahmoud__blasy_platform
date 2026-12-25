@@ -36,6 +36,9 @@
     function place(th, k) {
       var apexX = RIGHT_X - PX * Math.cos(th), apexY = BASE_Y - PX * Math.sin(th);
       var x = apexX + (RIGHT_X - apexX) * k, y = apexY + (BASE_Y - apexY) * k;
+      // البلوك يقعد على السطح: نزيحه بنص ارتفاعه في اتجاه عمودي على المستوى
+      var off = 16;
+      x += off * Math.sin(th); y -= off * Math.cos(th);
       block.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + (th * 180 / Math.PI).toFixed(1) + ")");
     }
     function draw() {
