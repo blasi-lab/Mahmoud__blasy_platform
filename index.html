@@ -21,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261225b">
-<link rel="stylesheet" href="landing.css?v=20261225b">
+<link rel="stylesheet" href="style.css?v=20261225c">
+<link rel="stylesheet" href="landing.css?v=20261225c">
 <style>
 /* ---------- بانر المقدمة المتحرك ---------- */
 /* الخلفية: --ink-navy من landing.css (نفس كحلي شريط الفوتر وعلامة اللوجو) */
@@ -354,6 +354,14 @@ body[data-page="home"] .hero{overflow-x:clip}
         <p>كرة بتتقذف بسرعة وزاوية. غيّر أي حاجة وشوف المسار بيرسم نفسه. من غير مقاومة هواء، وعجلة الجاذبية 9.8 م/ث².</p>
       </div>
 
+<div class="lab-switch" role="tablist" aria-label="تجارب الفيزياء">
+        <button class="lab-tab is-active" role="tab" aria-selected="true" data-lab="1">الفيزياء بتتحرك</button>
+        <button class="lab-tab" role="tab" aria-selected="false" data-lab="2">المستوى المائل</button>
+        <button class="lab-tab" role="tab" aria-selected="false" data-lab="3">البندول</button>
+        <button class="lab-tab" role="tab" aria-selected="false" data-lab="4">التصادم</button>
+      </div>
+
+      <div class="lab-pane is-active" id="lab-pane-1" role="tabpanel">
       <div class="lab-grid" data-reveal>
         <div class="lab-stage">
           <svg id="lab-arc" viewBox="0 0 600 320" role="img" aria-label="مسار الكرة بيتغير مع الزاوية والسرعة">
@@ -410,6 +418,143 @@ body[data-page="home"] .hero{overflow-x:clip}
         </div>
         <p class="quiz-why" hidden>عند 45° المدى بيبقى أكبر: <b>المدى = السرعة² × جا(2×الزاوية) ÷ g</b>. جا(90°) = 1 وهي أقصى قيمة، فالمدى بيوصل لأقصاه عند 45°. جرّب 30° و60°: المدى بيطلع قريب من بعضه لأن جا(60°) = جا(120°).</p>
       </div>
+</div>
+      </div>
+
+      <div class="lab-pane" id="lab-pane-2" role="tabpanel" hidden>
+        <div class="lab-grid">
+          <div class="lab-stage">
+            <svg id="inc-arc" viewBox="0 0 600 320" role="img" aria-label="بلوك بيتزحلق على مستوى مائل">
+              <g class="lab-rules" aria-hidden="true"><line x1="34" y1="286" x2="566" y2="286"/><line x1="34" y1="286" x2="34" y2="30"/></g>
+              <path d="M34 286 L566 286 L34 96 Z" fill="rgba(15,44,70,.05)" stroke="rgba(15,44,70,.20)" stroke-width="1.5"/>
+              <g id="inc-block"><rect x="-24" y="-15" width="48" height="30" rx="6" fill="#0A1E31"/></g>
+              <circle id="inc-goal" cx="560" cy="286" r="4" class="lab-apex"/>
+              <text x="300" y="312" class="lab-axis" text-anchor="middle">القاعدة</text>
+              <text x="60" y="24" class="lab-axis" text-anchor="middle">الارتفاع</text>
+            </svg>
+            <div class="lab-legend" aria-hidden="true"><span class="lab-key lab-key--ball"></span>البلوك<span class="lab-key lab-key--apex"></span>القاع</div>
+          </div>
+          <div class="lab-panel">
+            <label class="lab-ctl">
+              <span class="lab-ctl-head"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M3 20L18 6"/></svg><span>زاوية المستوى</span><b id="inc-angle-out">30°</b></span>
+              <input id="inc-angle" type="range" min="10" max="60" step="1" value="30" aria-label="زاوية المستوى المائل بالدرجات">
+              <span class="lab-scale" aria-hidden="true"><i>10°</i><i>35°</i><i>60°</i></span>
+            </label>
+            <label class="lab-ctl">
+              <span class="lab-ctl-head"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>كتلة البلوك</span><b id="inc-mass-out">2 كجم</b></span>
+              <input id="inc-mass" type="range" min="1" max="20" step="1" value="2" aria-label="كتلة البلوك بالكيلوجرام">
+              <span class="lab-scale" aria-hidden="true"><i>1</i><i>10</i><i>20</i></span>
+            </label>
+            <dl class="lab-read">
+              <div><dt>التسارع</dt><dd id="inc-a">—</dd></div>
+              <div><dt>الزمن للقاع</dt><dd id="inc-t">—</dd></div>
+              <div><dt>السرعة النهائية</dt><dd id="inc-v">—</dd></div>
+            </dl>
+            <p class="lab-hint" id="inc-hint">المستوى أملس من غير احتكاك، وطوله 6 م. جرّب تغيّر الكتلة وشوف التسارع بيتحرك ولا لأ.</p>
+            <button class="btn btn-outline lab-play" id="inc-play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l10 6.5-10 6.5z"/></svg><span>شغّل الانزلاق</span></button>
+          </div>
+        </div>
+        <div class="lab-quiz" id="inc-quiz" data-answer="more">
+          <div class="quiz-head"><span class="eyebrow"><i></i>سؤال واحد</span><h3>لو زوّدت زاوية المستوى، التسارع بيحصل له إيه؟</h3></div>
+          <div class="quiz-opts" role="group" aria-label="اختار إجابة">
+            <button type="button" class="quiz-opt" data-opt="more" aria-pressed="false">يزيد</button>
+            <button type="button" class="quiz-opt" data-opt="less" aria-pressed="false">يقل</button>
+            <button type="button" class="quiz-opt" data-opt="same" aria-pressed="false">مايتغيرش</button>
+          </div>
+          <p class="quiz-why" hidden>التسارع على مستوى أملس = g × جا(الزاوية). كل ما الزاوية تكبر، جا(الزاوية) يكبر، فالتسارع يزيد. الكتلة مش داخلة في القانون خالص.</p>
+        </div>
+      </div>
+
+      <div class="lab-pane" id="lab-pane-3" role="tabpanel" hidden>
+        <div class="lab-grid">
+          <div class="lab-stage">
+            <svg id="pen-arc" viewBox="0 0 600 320" role="img" aria-label="بندول بيتحرك ذهاب وعودة">
+              <g class="lab-rules" aria-hidden="true"><line x1="34" y1="286" x2="566" y2="286"/></g>
+              <path id="pen-arcpath" d="" fill="none" stroke="rgba(216,173,89,.55)" stroke-width="2" stroke-dasharray="4 6"/>
+              <line id="pen-rod" x1="300" y1="40" x2="300" y2="240" stroke="rgba(15,44,70,.45)" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="300" cy="40" r="5" fill="rgba(15,44,70,.5)"/>
+              <circle id="pen-bob" cx="300" cy="240" r="14" fill="#0A1E31" stroke="#fff" stroke-width="2.5"/>
+              <text x="300" y="312" class="lab-axis" text-anchor="middle">المسار</text>
+            </svg>
+            <div class="lab-legend" aria-hidden="true"><span class="lab-key lab-key--ball"></span>البندول<span class="lab-key lab-key--apex"></span>أقصى إزاحة</div>
+          </div>
+          <div class="lab-panel">
+            <label class="lab-ctl">
+              <span class="lab-ctl-head"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><circle cx="12" cy="19" r="3"/><path d="M9 3h6"/></svg><span>طول الخيط</span><b id="pen-len-out">1.0 م</b></span>
+              <input id="pen-len" type="range" min="0.4" max="3" step="0.1" value="1" aria-label="طول الخيط بالمتر">
+              <span class="lab-scale" aria-hidden="true"><i>0.4</i><i>1.7</i><i>3.0</i></span>
+            </label>
+            <label class="lab-ctl">
+              <span class="lab-ctl-head"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14"/><path d="M8 13l4 4 4-4"/><path d="M5 21h14"/></svg><span>الجاذبية</span><b id="pen-g-out">9.8 م/ث²</b></span>
+              <input id="pen-g" type="range" min="1.6" max="25" step="0.1" value="9.8" aria-label="عجلة الجاذبية">
+              <span class="lab-scale" aria-hidden="true"><i>1.6</i><i>13</i><i>25</i></span>
+            </label>
+            <dl class="lab-read">
+              <div><dt>الدور</dt><dd id="pen-t">—</dd></div>
+              <div><dt>التردد</dt><dd id="pen-f">—</dd></div>
+              <div><dt>أقصى سرعة</dt><dd id="pen-v">—</dd></div>
+            </dl>
+            <p class="lab-hint" id="pen-hint">الإزاحة ثابتة عند 25°، يعني السعة صغيرة والحركة قريبة من البسيطة. غيّر الطول والجاذبية وشوف الدور.</p>
+            <button class="btn btn-outline lab-play" id="pen-play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l10 6.5-10 6.5z"/></svg><span>شغّل البندول</span></button>
+          </div>
+        </div>
+        <div class="lab-quiz" id="pen-quiz" data-answer="len">
+          <div class="quiz-head"><span class="eyebrow"><i></i>سؤال واحد</span><h3>إيه اللي بيغيّر دور البندول؟</h3></div>
+          <div class="quiz-opts" role="group" aria-label="اختار إجابة">
+            <button type="button" class="quiz-opt" data-opt="len" aria-pressed="false">طول الخيط</button>
+            <button type="button" class="quiz-opt" data-opt="mass" aria-pressed="false">كتلة الكرة</button>
+            <button type="button" class="quiz-opt" data-opt="amp" aria-pressed="false">حجم الإزاحة</button>
+          </div>
+          <p class="quiz-why" hidden>الدور = 2π × جذر(الطول ÷ الجاذبية). الطول بس (والجاذبية) هما اللي بيغيّروه: الكتلة مش موجودة في القانون، والإزاحة الصغيرة تأثيرها negligible.</p>
+        </div>
+      </div>
+
+      <div class="lab-pane" id="lab-pane-4" role="tabpanel" hidden>
+        <div class="lab-grid">
+          <div class="lab-stage">
+            <svg id="col-arc" viewBox="0 0 600 320" role="img" aria-label="جسمين بيتقابلوا ويتصادموا">
+              <g class="lab-rules" aria-hidden="true"><line x1="34" y1="240" x2="566" y2="240"/></g>
+              <circle id="col-a" cx="90" cy="200" r="34" fill="#0A1E31"/>
+              <circle id="col-b" cx="470" cy="200" r="26" fill="#D8AD59"/>
+              <text x="300" y="312" class="lab-axis" text-anchor="middle">قبل ← التصادم ← بعد</text>
+            </svg>
+            <div class="lab-legend" aria-hidden="true"><span class="lab-key lab-key--ball"></span>الجسم الأول<span class="lab-key lab-key--apex"></span>الجسم التاني</div>
+          </div>
+          <div class="lab-panel">
+            <label class="lab-ctl">
+              <span class="lab-ctl-head"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>كتلة الجسم الأول</span><b id="col-m1-out">4 كجم</b></span>
+              <input id="col-m1" type="range" min="1" max="10" step="1" value="4" aria-label="كتلة الجسم الأول">
+              <span class="lab-scale" aria-hidden="true"><i>1</i><i>5</i><i>10</i></span>
+            </label>
+            <label class="lab-ctl">
+              <span class="lab-ctl-head"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>كتلة الجسم التاني</span><b id="col-m2-out">2 كجم</b></span>
+              <input id="col-m2" type="range" min="1" max="10" step="1" value="2" aria-label="كتلة الجسم التاني">
+              <span class="lab-scale" aria-hidden="true"><i>1</i><i>5</i><i>10</i></span>
+            </label>
+            <div class="col-mode" role="group" aria-label="نوع التصادم">
+              <button type="button" class="col-mode-btn is-active" data-mode="elastic" aria-pressed="true">مرن</button>
+              <button type="button" class="col-mode-btn" data-mode="inelastic" aria-pressed="false">غير مرن</button>
+            </div>
+            <dl class="lab-read">
+              <div><dt>السرعة بعد</dt><dd id="col-v">—</dd></div>
+              <div><dt>كمية الحركة</dt><dd id="col-p">—</dd></div>
+              <div><dt>الطاقة المفقودة</dt><dd id="col-e">—</dd></div>
+            </dl>
+            <p class="lab-hint" id="col-hint">الجسم الأول بيبدأ بـ 4 م/ث والجسم التاني واقف. في التصادم المرن مفيش طاقة بتضيع، في غير المرن الجسمين بيلزقوا في بعض.</p>
+            <button class="btn btn-outline lab-play" id="col-play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l10 6.5-10 6.5z"/></svg><span>شغّل التصادم</span></button>
+          </div>
+        </div>
+        <div class="lab-quiz" id="col-quiz" data-answer="p">
+          <div class="quiz-head"><span class="eyebrow"><i></i>سؤال واحد</span><h3>إيه اللي بيفضل ثابت في كل أنواع التصادم؟</h3></div>
+          <div class="quiz-opts" role="group" aria-label="اختار إجابة">
+            <button type="button" class="quiz-opt" data-opt="p" aria-pressed="false">كمية الحركة</button>
+            <button type="button" class="quiz-opt" data-opt="ke" aria-pressed="false">الطاقة الحركية</button>
+            <button type="button" class="quiz-opt" data-opt="v" aria-pressed="false">السرعة</button>
+          </div>
+          <p class="quiz-why" hidden>كمية الحركة الكلية محفوظة دايماً: (الكتلة × السرعة) قبل = بعد. الطاقة الحركية بتفضل محفوظة في التصادم المرن بس، وفي غير المرن جزء منها بيتحول حرارة وتشوّه.</p>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -834,6 +979,7 @@ body[data-page="home"] .hero{overflow-x:clip}
   }
 })();
 </script>
-  <script src="assets/lab.js?v=20261225b" defer></script>
+  <script src="assets/lab.js?v=20261225c" defer></script>
+  <script src="assets/labs.js?v=20261225c" defer></script>
 </body>
 </html>

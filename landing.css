@@ -857,3 +857,22 @@ body[data-page="home"] .quiz-opt.is-right{background:#EDF3EC;border-color:rgba(4
 body[data-page="home"] .quiz-opt.is-wrong{background:#FBEDEA;border-color:rgba(141,58,48,.35);color:#8D3A30}
 body[data-page="home"] .quiz-why{margin:12px 0 0;font-size:12.5px;line-height:1.85;color:#6C7F90}
 body[data-page="home"] .quiz-why b{color:var(--ink-head,#0B2237)}
+
+/* ---------- مبدّل التجارب + وضع التصادم ---------- */
+body[data-page="home"] .lab-switch{display:flex;gap:8px;margin:16px 0 18px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+body[data-page="home"] .lab-switch::-webkit-scrollbar{display:none}
+body[data-page="home"] .lab-tab{
+  flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--hair);background:#fff;
+  font-family:inherit;font-size:12px;font-weight:800;color:#41576A;cursor:pointer;white-space:nowrap;
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+body[data-page="home"] .lab-tab.is-active{background:#0A1E31;border-color:#0A1E31;color:var(--gold-2)}
+body[data-page="home"] .lab-pane{display:none}
+body[data-page="home"] .lab-pane.is-active{display:block}
+body[data-page="home"] .col-mode{display:flex;gap:8px}
+body[data-page="home"] .col-mode-btn{
+  flex:1;height:36px;border-radius:11px;border:1px solid var(--hair);background:#F4F7F9;
+  font-family:inherit;font-size:12px;font-weight:800;color:#41576A;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+body[data-page="home"] .col-mode-btn.is-active{background:#FBF3E2;border-color:rgba(216,173,89,.55);color:var(--gold-ink,#8A6220)}
