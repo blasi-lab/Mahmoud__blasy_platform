@@ -1263,3 +1263,110 @@ body[data-page="home"] .stage-num{background:rgba(6,16,26,.82)}
 /* سؤال اللاب: العنوان كان كحلي غامق على خلفية غامقة في الوضع الليلي */
 html[data-theme="dark"] body[data-page="home"] .quiz-head h3{color:#F2F6FA}
 html[data-theme="dark"] body[data-page="home"] .quiz-head .eyebrow{color:#F1D9A6}
+
+
+/* ==========================================================================
+   خلفية فيزياء هادية: شبكة رقيقة بتتحرك ببطء + معادلات بتعوم
+   كله CSS بس: مفيش canvas، مفيش صور، مفيش JS في كل فريم.
+   الحركة transform بس (كومبوزيتور)، وبتقف لما التاب يخفى أو لو المستخدم
+   طالب تقليل الحركة.
+   ========================================================================== */
+.phys-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:paint}
+.phys-bg__grid{
+  position:absolute;inset:-150px;display:block;
+  background-image:
+    repeating-linear-gradient(0deg,rgba(15,44,70,.05) 0 1px,transparent 1px 88px),
+    repeating-linear-gradient(90deg,rgba(15,44,70,.05) 0 1px,transparent 1px 88px),
+    radial-gradient(circle,rgba(15,44,70,.26) 2.2px,transparent 2.9px),
+    radial-gradient(circle,rgba(15,44,70,.15) 1.5px,transparent 2.1px),
+    radial-gradient(circle,rgba(169,123,46,.22) 2.8px,transparent 3.5px);
+  background-size:88px 88px,88px 88px,150px 150px,150px 150px,150px 150px;
+  background-position:0 0,0 0,0 0,40px 70px,100px 30px;
+  -webkit-mask-image:radial-gradient(820px 560px at 42% 36%,#000,transparent 88%);
+  mask-image:radial-gradient(820px 560px at 42% 36%,#000,transparent 88%);
+  animation:physGrid 150s steps(150,end) infinite;will-change:transform;
+}
+@keyframes physGrid{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-150px,-150px,0)}
+}
+/* نفس بلاطة المعادلات اللي في لوحات التحكم: v=d/t و F=ma و P=F/A + مدار باهت */
+.phys-bg__eqs{
+  position:absolute;inset:-120px;display:block;background-repeat:repeat;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23A97B2E'%20fill-opacity='.22'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23A97B2E'%20stroke-opacity='.20'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E");
+  background-size:420px 420px;
+  animation:physEqs 44s linear infinite;will-change:transform;
+}
+@keyframes physEqs{from{transform:translate3d(0,0,0)}to{transform:translate3d(420px,-420px,0)}}
+html.anim-paused .phys-bg__grid,
+html.anim-paused .phys-bg__eqs{animation-play-state:paused}
+html[data-theme="dark"] .phys-bg__grid{
+  background-image:
+    repeating-linear-gradient(0deg,rgba(241,217,166,.055) 0 1px,transparent 1px 88px),
+    repeating-linear-gradient(90deg,rgba(241,217,166,.055) 0 1px,transparent 1px 88px),
+    radial-gradient(circle,rgba(127,220,207,.40) 2.4px,transparent 3.1px),
+    radial-gradient(circle,rgba(241,217,166,.28) 1.6px,transparent 2.2px),
+    radial-gradient(circle,rgba(241,217,166,.44) 2.8px,transparent 3.6px);
+}
+html[data-theme="dark"] .phys-bg__eqs{
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23F1D9A6'%20fill-opacity='.24'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23F1D9A6'%20stroke-opacity='.20'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion:reduce){
+  .phys-bg__grid,.phys-bg__eqs{animation:none}
+}
+
+/* ==========================================================================
+   شاشة البداية (سبلاش) — اللوجو + اسمه، بتختفي لوحدها
+   ========================================================================== */
+.splash{
+  position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+  background:#0B1B2B;pointer-events:none;
+  animation:splashOut .5s ease 1.05s forwards;
+}
+.splash.is-off{display:none}
+.splash__inner{display:grid;justify-items:center;gap:14px;text-align:center;padding:0 24px}
+.splash__mark{width:96px;height:96px;display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.splash__name{font-family:'Cairo',system-ui,sans-serif;font-size:24px;font-weight:900;color:#F2F6FA;letter-spacing:-.3px;line-height:1.3}
+.splash__sub{font-family:'Cairo',system-ui,sans-serif;font-size:12.5px;font-weight:700;color:#F1D9A6;letter-spacing:.3px}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){
+  .splash{animation:splashOut .3s ease .45s forwards}
+}
+
+/* ==========================================================================
+   الوضع الليلي: سطوح شبه مسطحة + خطوط شعرية، والذهبي هو الأكسنت الوحيد
+   (التركواز/الأخضر للحالة بس: صح/غلط)
+   ========================================================================== */
+html[data-theme="dark"] body[data-page="home"]{background:#091623}
+html[data-theme="dark"] body[data-page="home"] .brand-anim{
+  background-color:#0B1B2B;background-image:none;border-bottom:1px solid rgba(241,217,166,.14);
+}
+html[data-theme="dark"] body[data-page="home"] .hero{
+  background:#0B1B2B;border-bottom-color:rgba(241,217,166,.14);
+}
+html[data-theme="dark"] body[data-page="home"] .hero-glow{display:none}
+html[data-theme="dark"] body[data-page="home"] .hero::before{background-image:none}
+html[data-theme="dark"] body[data-page="home"] .stages-section{background:#0B1B2B}
+html[data-theme="dark"] body[data-page="home"] .how-section{background:#091623}
+html[data-theme="dark"] body[data-page="home"] .lab-section{background:#0B1B2B}
+html[data-theme="dark"] body[data-page="home"] .features-section{background:#091623}
+html[data-theme="dark"] body[data-page="home"] .gallery-section{background:#0B1B2B}
+html[data-theme="dark"] body[data-page="home"] .sample-section{background:#091623}
+html[data-theme="dark"] body[data-page="home"] .groups-section{background:#0B1B2B}
+html[data-theme="dark"] body[data-page="home"] .cta-section{background:#0E2134}
+html[data-theme="dark"] body[data-page="home"] .section{
+  border-top:1px solid rgba(241,217,166,.10);
+}
+html[data-theme="dark"] body[data-page="home"] .stage-card,
+html[data-theme="dark"] body[data-page="home"] .step-card,
+html[data-theme="dark"] body[data-page="home"] .feature-card,
+html[data-theme="dark"] body[data-page="home"] .group-card,
+html[data-theme="dark"] body[data-page="home"] .gallery-card,
+html[data-theme="dark"] body[data-page="home"] .media-block,
+html[data-theme="dark"] body[data-page="home"] .sample-card,
+html[data-theme="dark"] body[data-page="home"] .lab-stage,
+html[data-theme="dark"] body[data-page="home"] .lab-panel,
+html[data-theme="dark"] body[data-page="home"] .lab-quiz{
+  background:#12293F;border-color:rgba(241,217,166,.12);
+}
+html[data-theme="dark"] body[data-page="home"] .feature-card--soon{background:#12293F}
