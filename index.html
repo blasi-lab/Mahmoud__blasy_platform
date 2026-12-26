@@ -154,14 +154,15 @@ body[data-page="home"] .sample-formula{border-radius:12px}
 html{overflow-x:clip}
 body[data-page="home"] .hero{overflow-x:clip}
 
+/* owner: section headings, stage card titles and step numerals are solid; outline stays on the hero h1 and the footer wordmark only */
+body[data-page="home"] section h2,
+body[data-page="home"] .step-ghost{-webkit-text-fill-color:currentColor!important;-webkit-text-stroke:0!important;text-shadow:none}
 /* stage card titles are filled, not outlined (owner: revert) */
 body[data-page="home"] .stage-body b{-webkit-text-fill-color:currentColor!important;-webkit-text-stroke:0!important;color:var(--navy);text-shadow:none}
 html[data-theme="dark"] body[data-page="home"] .stage-body b{color:#F2F6FA}
 /* ===== outline display type (glyphs as stroke, no fill) ===== */
 body[data-page="home"] .hero-copy h1,
 body[data-page="home"] .hero-copy h1 em,
-body[data-page="home"] section h2,
-body[data-page="home"] .step-ghost,
 body[data-page="home"] .brand--footer .brand-name{
   color:transparent;
   -webkit-text-fill-color:transparent;
@@ -171,19 +172,9 @@ body[data-page="home"] .brand--footer .brand-name{
 }
 body[data-page="home"] .hero-copy h1,
 body[data-page="home"] .hero-copy h1 em{-webkit-text-stroke-width:1.4px;-webkit-text-stroke-color:#F1D9A6}
-body[data-page="home"] .step-ghost{-webkit-text-stroke-width:1.25px}
-/* dark bands stay dark in light theme: their headings need the gold stroke */
-body[data-page="home"] .physicists-head h2,
-body[data-page="home"] .physicists-head h2 em,
-body[data-page="home"] .why-copy h2,
-body[data-page="home"] .why-copy h2 em,
-body[data-page="home"] .cta-section h2,
-body[data-page="home"] .cta-section h2 em{-webkit-text-stroke-color:#F1D9A6}
-body[data-page="home"] .brand--footer .brand-name{-webkit-text-stroke-width:1px}
+body[data-page="home"] .brand--footer .brand-name{-webkit-text-stroke-width:1px;-webkit-text-stroke-color:#F1D9A6}
 html[data-theme="dark"] body[data-page="home"] .hero-copy h1,
 html[data-theme="dark"] body[data-page="home"] .hero-copy h1 em,
-html[data-theme="dark"] body[data-page="home"] section h2,
-html[data-theme="dark"] body[data-page="home"] .step-ghost,
 html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
   -webkit-text-stroke-color:#F1D9A6;
 }
