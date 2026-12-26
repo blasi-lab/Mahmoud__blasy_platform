@@ -1499,6 +1499,7 @@ async function initShell() {
   }
   if (loading) loading.remove();
   const bar = $("#shell-tabs"), host = $("#shell-panels");
+  watchThemeForFrames();
   bar.innerHTML = tabs.map((t, i) => `<button class="tab${i === 0 ? " active" : ""}" data-shell-tab="${t.role}">${esc(t.label)}</button>`).join("");
   const note = $("#shell-note");
   if (tabs.length > 1 && note) { note.hidden = false; note.textContent = "عندك أكتر من دور: بتنقل بين الواجهات من التابات فوق."; }
@@ -1518,7 +1519,7 @@ async function initShell() {
       const frame = document.createElement("iframe");
       frame.className = "shell-frame";
       frame.title = t.label;
-      frame.src = t.page;
+      frame.src = withTheme(t.page);
       const wrap = document.createElement("div");
       wrap.className = "shell-panel";
       wrap.dataset.shellPanel = t.role;
@@ -1559,7 +1560,7 @@ async function initShell() {
         const frame = document.createElement("iframe");
         frame.className = "shell-frame";
         frame.title = "معاينة " + t.label;
-        frame.src = role === "teacher" ? "teacher.html" : `${t.page}?preview=${role}`;
+        frame.src = withTheme(role === "teacher" ? "teacher.html" : `${t.page}?preview=${role}`);
         const wrap = document.createElement("div");
         wrap.className = "shell-panel";
         wrap.appendChild(frame);
@@ -1712,6 +1713,63 @@ function renderMetrics(host, d) {
 function attLabel(status) {
   return ({ present: "حاضر", absent: "غائب", late: "متأخر" })[status] || "—";
 }
+
+/* ---------- جسر الوضع الليلي: الشل -> اللوحات ----------
+   اللوحات بتتفتح في iframe، و data-theme مش بتتوارث للفريم. فبنمرّر السمة في
+   لينك الفريم (?theme=dark)، وبنبعت postMessage لو السمة اتغيّرت والفريم مفتوح. */
+const THEME_KEY = "blasy-theme";
+function readThemeParam() {
+  const t = new URLSearchParams(location.search).get("theme");
+  return t === "dark" || t === "light" ? t : "";
+}
+function applyThemeAttr(theme) {
+  const root = document.documentElement;
+  if (theme === "dark" || theme === "light") root.setAttribute("data-theme", theme);
+  else root.removeAttribute("data-theme");
+}
+function pageTheme() {
+  const t = document.documentElement.getAttribute("data-theme") || (document.body && document.body.getAttribute("data-theme"));
+  return t === "dark" || t === "light" ? t : "";
+}
+function parentTheme() {
+  try {
+    const p = window.parent;
+    if (!p || p === window) return "";
+    const t = p.document.documentElement.getAttribute("data-theme") || (p.document.body && p.document.body.getAttribute("data-theme"));
+    return t === "dark" || t === "light" ? t : "";
+  } catch (e) { return ""; }
+}
+function withTheme(url) {
+  const t = pageTheme();
+  if (!t) return url;
+  return url + (url.includes("?") ? "&" : "?") + "theme=" + encodeURIComponent(t);
+}
+function initThemeBridge() {
+  if (window.parent !== window) {
+    const t = parentTheme() || readThemeParam();
+    if (t) applyThemeAttr(t);
+    window.addEventListener("message", e => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== THEME_KEY) return;
+      applyThemeAttr(e.data.theme);
+    });
+    return;
+  }
+  const t = readThemeParam();
+  if (t) applyThemeAttr(t);
+}
+function broadcastTheme() {
+  const t = pageTheme();
+  $$(".shell-frame").forEach(f => {
+    try { f.contentWindow.postMessage({ type: THEME_KEY, theme: t }, location.origin); } catch (e) { /* فريم لسه بيتحمّل */ }
+  });
+}
+function watchThemeForFrames() {
+  if (window.parent !== window) return;
+  const fire = () => broadcastTheme();
+  new MutationObserver(fire).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (document.body) new MutationObserver(fire).observe(document.body, { attributes: true, attributeFilter: ["data-theme"] });
+}
+initThemeBridge();
 
 /* ---------- لوحة السكرتارية ---------- */
 let staffGroups = [], staffStudents = [], staffEnrollments = [], staffSessions = [];
