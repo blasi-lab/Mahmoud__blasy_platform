@@ -94,6 +94,25 @@ function nextSessionsHTML(sessions, nameOf, today) {
   }).join("") + '</ul></section>';
 }
 const money = n => `${Number(n || 0).toLocaleString("en-US")} ج.م`;
+/* الملفات متخزنة في باكت مقفول: بنجيب لينك مؤقت (ساعة) بدل لينك عام */
+async function hydrateFileLinks(root) {
+  const nodes = [...(root || document).querySelectorAll("[data-path]")];
+  for (const el of nodes) {
+    const url = await fileHref(el.dataset.path);
+    if (el.tagName === "IMG") el.src = url; else el.setAttribute("href", url);
+  }
+}
+
+async function fileHref(pathOrUrl) {
+  const v = String(pathOrUrl || "");
+  if (!v) return "#";
+  if (/^https?:/i.test(v)) return v;
+  try {
+    const { data, error } = await sb.storage.from("materials").createSignedUrl(v, 3600);
+    if (error || !data) return "#";
+    return data.signedUrl;
+  } catch (e) { return "#"; }
+}
 const SHELL = "app.html";
 /* كل دور بيفتح لوحته على طول: شريط أدوار واحد + شريط أقسام واحد بس */
 const DASHBOARD = { teacher: "teacher.html", secretary: "secretary.html", student: "student.html", parent: "parent.html" };
@@ -630,9 +649,12 @@ async function initStudent() {
   const KIND = { booklet: "ملزمة", video: "حصة مسجلة", file: "ملف", link: "رابط" };
   const materialsHost = $("#student-materials");
   if (materialsHost) {
-    materialsHost.innerHTML = materials.length
-      ? materials.map(m => '<article class="row-card"><span class="pill pill--att">' + esc(KIND[m.kind] || "ملف") + '</span><div class="rc-body"><span class="rc-title">' + esc(m.title) + '</span><span class="rc-meta">' + esc(formatDate(m.created_at)) + '</span></div><a class="rc-action" href="' + esc(m.file_url) + '" target="_blank" rel="noopener">' + (m.kind === "video" ? "اتفرج ↗" : "فتح ↗") + '</a></article>').join("")
-      : emptyCard("مفيش ملفات متاحة", "الملازم والفيديوهات اللي الدكتور ينزلها لمجموعتك هتظهر هنا.");
+    if (materials.length) {
+      const hrefs = await Promise.all(materials.map(m => fileHref(m.file_url)));
+      materialsHost.innerHTML = materials.map((m, i) => '<article class="row-card"><span class="pill pill--att">' + esc(KIND[m.kind] || "ملف") + '</span><div class="rc-body"><span class="rc-title">' + esc(m.title) + '</span><span class="rc-meta">' + esc(formatDate(m.created_at)) + '</span></div><a class="rc-action" href="' + esc(hrefs[i]) + '" target="_blank" rel="noopener">' + (m.kind === "video" ? "اتفرج ↗" : "فتح ↗") + '</a></article>').join("");
+    } else {
+      materialsHost.innerHTML = emptyCard("مفيش ملفات متاحة", "الملازم والفيديوهات اللي الدكتور ينزلها لمجموعتك هتظهر هنا.");
+    }
   }
 
   /* الحساب */
@@ -783,11 +805,12 @@ async function initStudent() {
           const st = ST[q.status] || ST.new;
           return '<article class="qa-card"><div class="qa-head"><span class="' + st[1] + '">' + st[0] + '</span><small>' + esc(formatDate(q.created_at)) + '</small></div>' +
             '<p class="qa-q">' + esc(q.body) + '</p>' +
-            (q.image_url ? '<a class="qa-img" href="' + esc(q.image_url) + '" target="_blank" rel="noopener"><img src="' + esc(q.image_url) + '" alt="صورة المسألة" loading="lazy"></a>' : '') +
+            (q.image_url ? '<a class="qa-img" data-path="' + esc(q.image_url) + '" href="#" target="_blank" rel="noopener"><img alt="صورة المسألة" loading="lazy"></a>' : '') +
             (q.answer ? '<div class="qa-a"><b>رد الدكتور بلاسي</b><p>' + esc(q.answer) + '</p></div>' : '<div class="qa-wait">الدكتور هيشوف سؤالك ويرد عليك هنا.</div>') +
             '</article>';
         }).join("")
       : '<p class="muted">لسه مبعتش سؤال. اكتب سؤالك فوق والدكتور بيرد عليك هنا.</p>';
+    await hydrateFileLinks(askHost);
   }
   await renderMyQuestions();
 
@@ -809,7 +832,7 @@ async function initStudent() {
       const path = "questions/" + uid + "-" + Date.now() + "." + ext;
       const { error: upErr } = await sb.storage.from("materials").upload(path, file, { upsert: true });
       if (upErr) { toast("الصورة مااترفعتش: " + friendlyError(upErr)); return; }
-      imageUrl = sb.storage.from("materials").getPublicUrl(path).data.publicUrl;
+      imageUrl = path;   /* المسار بس: اللينك بيتولد مؤقت للطالب صاحب السؤال */
     }
     const { error } = await sb.from("questions").insert({ student_id: uid, group_id: groupIds[0] || null, body, image_url: imageUrl, status: "new" });
     if (error) { toast(friendlyError(error)); return; }
@@ -1383,15 +1406,16 @@ async function initStaff(p, role) {
 
   /* ---------- الملازم والفيديوهات ---------- */
   const KIND_LABEL = { file: "ملف", booklet: "ملزمة", video: "فيديو", link: "رابط" };
-  function renderMaterials() {
+  async function renderMaterials() {
     const host = el("materials"); if (!host) return;
     if (!S.materials.length) { host.innerHTML = '<div class="empty-state">مفيش ملازم أو فيديوهات مرفوعة. ارفع أول ملزمة من الفورم فوق.</div>'; return; }
     host.innerHTML = table(["العنوان", "المجموعة", "النوع", "الحالة", ""], S.materials.map(m => [
-      `<a href="${esc(m.file_url)}" target="_blank" rel="noopener">${esc(m.title)}</a>`,
+      `<a data-path="${esc(m.file_url)}" href="#" target="_blank" rel="noopener">${esc(m.title)}</a>`,
       esc(groupName(m.group_id)), esc(KIND_LABEL[m.kind] || "ملف"),
       m.visible_to_students ? '<span class="pill ok">ظاهر للطلبة</span>' : '<span class="pill">مخفي</span>',
       `<button class="btn btn-ghost btn-sm" data-toggle-material="${m.id}">${m.visible_to_students ? "إخفاء" : "إظهار"}</button><button class="btn btn-ghost btn-sm" data-del-material="${m.id}">حذف</button>`
     ]));
+    await hydrateFileLinks(host);
   }
 
   el("material-form")?.addEventListener("submit", async ev => {
@@ -1412,8 +1436,7 @@ async function initStaff(p, role) {
       toast("بنرفع الملف…");
       const { error: upErr } = await sb.storage.from("materials").upload(path, file, { upsert: true });
       if (upErr) { toast("الرفع فشل: " + friendlyError(upErr)); return; }
-      const { data: pub } = sb.storage.from("materials").getPublicUrl(path);
-      url = pub.publicUrl;
+      url = path;   /* المسار بس: اللينك بيتولد مؤقت وقت العرض */
     }
     const { error } = await sb.from("materials").insert({
       group_id: gid, title, file_url: url, kind: kind || "file",
@@ -1456,7 +1479,7 @@ async function initStaff(p, role) {
   });
 
   /* ---------- أسئلة الطلاب ---------- */
-  function renderQuestions() {
+  async function renderQuestions() {
     const host = el("questions"); if (!host) return;
     if (!S.questions.length) { host.innerHTML = '<div class="empty-state">مفيش أسئلة من الطلبة لسه. أي سؤال يتبعت من «اسأل بلاسي» بيظهر هنا.</div>'; return; }
     const QST = { new: ["جديد", "pill"], answering: ["قيد الرد", "pill pill--task"], answered: ["تمت الإجابة", "pill ok"] };
@@ -1465,13 +1488,14 @@ async function initStaff(p, role) {
       const status = QST[q.status] || QST.new;
       return '<article class="qa-card"><div class="qa-head"><b>' + esc(st.name || "طالب") + '</b><span class="' + status[1] + '">' + status[0] + '</span><small>' + esc(groupName(q.group_id)) + ' · ' + esc(formatDate(q.created_at)) + '</small></div>' +
         '<p class="qa-q">' + esc(q.body) + '</p>' +
-        (q.image_url ? '<a class="qa-img" href="' + esc(q.image_url) + '" target="_blank" rel="noopener"><img src="' + esc(q.image_url) + '" alt="صورة المسألة" loading="lazy"></a>' : '') +
+        (q.image_url ? '<a class="qa-img" data-path="' + esc(q.image_url) + '" href="#" target="_blank" rel="noopener"><img alt="صورة المسألة" loading="lazy"></a>' : '') +
         (q.answer
           ? '<div class="qa-a"><b>ردّك</b><p>' + esc(q.answer) + '</p></div><button class="btn btn-ghost btn-sm" data-answer-q="' + q.id + '">تعديل الرد</button>'
           : '<div class="qa-actions">' + (q.status === "answering" ? '' : '<button class="btn btn-ghost btn-sm" data-answering-q="' + q.id + '">بدأت الرد</button>') + '</div>' +
             '<form class="qa-form" data-answer-form="' + q.id + '"><textarea rows="2" placeholder="اكتب الرد…"></textarea><button class="btn btn-gold btn-sm">إرسال الرد</button></form>') +
         '</article>';
     }).join("");
+    await hydrateFileLinks(host);
     $$("#" + p + "-questions form[data-answer-form]").forEach(f => f.addEventListener("submit", async ev => {
       ev.preventDefault();
       const id = f.dataset.answerForm;
@@ -2049,7 +2073,7 @@ async function initStaff(p, role) {
     const ok = await loadAll(); if (!ok) return;
     fillGroupSelects(); fillStageSelect(); renderStudents(el("student-search") ? el("student-search").value : "");
     renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics(); renderNextSessions();
-    renderExams(); renderMaterials(); renderQuestions(); renderNews();
+    renderExams(); await renderMaterials(); await renderQuestions(); renderNews();
     if (p === "t") {
       renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); renderParents();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
