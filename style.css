@@ -1289,47 +1289,44 @@ body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .bal-due{color
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-pcts span.is-zero{color:#8CA0B0}
 
 /* ==========================================================================
-   خلفية هادية: شبكة ورق رسم بياني ثابتة + معادلات بتتحرك ببطء شديد
-   مفيش نقط متوهجة. الحركة transform على طبقة واحدة، 90 ثانية للدورة،
-   يعني ~4.7px في الثانية — باينة لو بصّيت، ومش بتلفت. بتقف مع reduced-motion.
+   خلفية هادية — نفس خلفية الصفحة الرئيسية بالظبط (نفس البلاطة ونفس السرعة)
+   شبكة ورق رسم بياني + معادلات، الحركة 140 ثانية للدورة (~3px في الثانية)
+   يعني تكستشر بيتحرك مش حركة بتلفت. بتقف مع reduced-motion ومع html.anim-paused
+   (نفس الهوك اللي الصفحة الرئيسية بتستخدمه). مفيش JS هنا ولا canvas.
    ========================================================================== */
 body.dashboard-page{position:relative}
 body.dashboard-page::before,
 body.dashboard-page::after{
   content:"";position:fixed;inset:-16%;z-index:0;pointer-events:none;
-  background-repeat:repeat;
+  background-repeat:repeat;will-change:transform;
 }
 body.dashboard-page::before{
   background-image:
-    repeating-linear-gradient(0deg,rgba(15,44,70,.05) 0 1px,transparent 1px 88px),
-    repeating-linear-gradient(90deg,rgba(15,44,70,.05) 0 1px,transparent 1px 88px);
+    repeating-linear-gradient(0deg,rgba(15,44,70,.035) 0 1px,transparent 1px 88px),
+    repeating-linear-gradient(90deg,rgba(15,44,70,.035) 0 1px,transparent 1px 88px);
   background-size:88px 88px;
+  animation:physGrid 280s steps(140,end) infinite;
 }
 body.dashboard-page::after{
   background-image:
-    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23A97B2E'%20fill-opacity='.22'%20font-family='Georgia,serif'%20font-size='20'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23A97B2E'%20stroke-opacity='.18'%20stroke-dasharray='3%2014'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23A97B2E'%20fill-opacity='.10'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23A97B2E'%20stroke-opacity='.09'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E");
   background-size:420px 420px;
-  animation:fieldDriftB 90s linear infinite;will-change:transform;
+  animation:physEqs 140s linear infinite;
 }
-@keyframes fieldDriftB{from{transform:translate3d(0,0,0)}to{transform:translate3d(420px,-420px,0)}}
+@keyframes physGrid{from{transform:translate3d(0,0,0)}to{transform:translate3d(-88px,-88px,0)}}
+@keyframes physEqs{from{transform:translate3d(0,0,0)}to{transform:translate3d(420px,-420px,0)}}
+html.anim-paused body.dashboard-page::before,
+html.anim-paused body.dashboard-page::after{animation-play-state:paused}
 body.dashboard-page main.dashboard{position:relative;z-index:1}
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *)::before{
   background-image:
-    repeating-linear-gradient(0deg,rgba(241,217,166,.045) 0 1px,transparent 1px 88px),
-    repeating-linear-gradient(90deg,rgba(241,217,166,.045) 0 1px,transparent 1px 88px);
+    repeating-linear-gradient(0deg,rgba(241,217,166,.04) 0 1px,transparent 1px 88px),
+    repeating-linear-gradient(90deg,rgba(241,217,166,.04) 0 1px,transparent 1px 88px);
 }
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *)::after{
   background-image:
-    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23F1D9A6'%20fill-opacity='.14'%20font-family='Georgia,serif'%20font-size='20'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23F1D9A6'%20stroke-opacity='.12'%20stroke-dasharray='3%2014'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23F1D9A6'%20fill-opacity='.12'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23F1D9A6'%20stroke-opacity='.10'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E");
 }
 @media(prefers-reduced-motion:reduce){
-  body.dashboard-page::after{animation:none}
-}
-
-/* ---------- شيبس الحالة في شكل الكروت على الموبايل: على قد الكلمة، مش شريط ---------- */
-@media(max-width:700px){
-  body.dashboard-page .table-wrap td .pill,
-  body.dashboard-page .table-wrap td .seats-full{
-    justify-self:start;align-self:center;width:max-content;max-width:100%;
-  }
+  body.dashboard-page::before,body.dashboard-page::after{animation:none}
 }

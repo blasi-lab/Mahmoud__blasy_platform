@@ -1770,6 +1770,10 @@ function watchThemeForFrames() {
   if (document.body) new MutationObserver(fire).observe(document.body, { attributes: true, attributeFilter: ["data-theme"] });
 }
 initThemeBridge();
+/* وقف خلفية المعادلات لما التاب يخفى: نفس هوك الصفحة الرئيسية html.anim-paused */
+document.addEventListener("visibilitychange", () => {
+  document.documentElement.classList.toggle("anim-paused", document.hidden);
+});
 
 /* ---------- لوحة السكرتارية ---------- */
 let staffGroups = [], staffStudents = [], staffEnrollments = [], staffSessions = [];
