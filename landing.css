@@ -1272,6 +1272,7 @@ html[data-theme="dark"] body[data-page="home"] .quiz-head .eyebrow{color:#F1D9A6
    طالب تقليل الحركة.
    ========================================================================== */
 .phys-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:paint}
+body[data-page="home"] .brand-anim__grid{position:relative;z-index:1}
 .phys-bg__grid{
   position:absolute;inset:-150px;display:block;
   background-image:
