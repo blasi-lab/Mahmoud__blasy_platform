@@ -34,6 +34,9 @@ async function initStudent() {
   const ctx = await requireRole("student");
   if (!ctx) return;
   commonDash(ctx);
+  /* التاريخ في الهيدر بأرقام لاتينية زي باقي اللوحة */
+  const todayChip = document.getElementById("today-date");
+  if (todayChip) todayChip.textContent = new Date().toLocaleDateString(AR_NUM, { weekday: "long", day: "numeric", month: "long" });
   initAppTabs(); initQuiet();
   const uid = ctx.user.id;
   const me = ctx.profile || {};
