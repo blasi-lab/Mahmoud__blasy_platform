@@ -1021,3 +1021,227 @@ body[data-page="home"] .pay-note:empty,
 body[data-page="home"] .brand-mark--logo{background:transparent;box-shadow:none;padding:0;font-size:0;overflow:hidden}
 body[data-page="home"] .brand--footer .brand-mark--logo{background:transparent;box-shadow:none}
 body[data-page="home"] .brand-mark--logo img{width:100%;height:100%;display:block}
+
+/* ==========================================================================
+   زرار الوضع الليلي/النهاري + صور المراحل + شريط الفيزيائيين
+   ========================================================================== */
+
+/* ---------- زرار الثيم: شمس وقمر في كبسولة واحدة ---------- */
+body[data-page="home"] .theme-toggle{
+  display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;
+  width:62px;height:32px;padding:3px;border-radius:999px;cursor:pointer;
+  background:rgba(15,44,70,.07);border:1px solid var(--hair);
+  transition:background .2s ease,border-color .2s ease;
+}
+body[data-page="home"] .theme-toggle__opt{
+  flex:1 1 0;display:grid;place-items:center;height:100%;border-radius:999px;
+  color:#8795A2;transition:background .22s ease,color .22s ease,box-shadow .22s ease;
+}
+body[data-page="home"] .theme-toggle__opt svg{display:block}
+html:not([data-theme="dark"]) body[data-page="home"] .theme-toggle [data-mode="light"],
+html[data-theme="dark"] body[data-page="home"] .theme-toggle [data-mode="dark"]{
+  background:#fff;color:#0A1E31;box-shadow:0 2px 6px rgba(10,30,49,.24);
+}
+html[data-theme="dark"] body[data-page="home"] .theme-toggle{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.16)}
+html[data-theme="dark"] body[data-page="home"] .theme-toggle__opt{color:rgba(255,255,255,.55)}
+@media(max-width:600px){
+  body[data-page="home"] .theme-toggle{width:54px;height:29px;padding:3px}
+  body[data-page="home"] .theme-toggle__opt svg{width:13px;height:13px}
+}
+@media(max-width:400px){
+  body[data-page="home"] .theme-toggle{width:48px;height:26px;padding:2px}
+  body[data-page="home"] .theme-toggle__opt svg{width:12px;height:12px}
+}
+
+/* ---------- صورة فوق كل مرحلة ---------- */
+body[data-page="home"] .stage-card{padding:0}
+body[data-page="home"] .stage-photo{display:block;position:relative;aspect-ratio:16/10;overflow:hidden;background:#0A1E31}
+body[data-page="home"] .stage-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+body[data-page="home"] .stage-card:hover .stage-photo img{transform:scale(1.04)}
+body[data-page="home"] .stage-body{display:flex;flex-direction:column;flex:1 1 auto;padding:14px 18px 18px;min-height:92px}
+body[data-page="home"] .stage-num{
+  position:absolute;top:10px;inset-inline-start:10px;z-index:2;
+  background:rgba(6,16,26,.72);color:rgba(241,217,166,.95);
+  padding:3px 9px;border-radius:999px;font-size:10.5px;letter-spacing:.12em;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+@media(max-width:600px){
+  body[data-page="home"] .stage-body{padding:11px 13px 13px;min-height:74px}
+  body[data-page="home"] .stage-photo{aspect-ratio:16/9}
+}
+
+/* ---------- شريط الفيزيائيين ---------- */
+body[data-page="home"] .physicists{
+  position:relative;overflow:hidden;padding-block:58px;
+  background:
+    radial-gradient(700px 380px at 88% 0%,rgba(216,173,89,.14),transparent 66%),
+    radial-gradient(620px 420px at 4% 100%,rgba(23,61,93,.75),transparent 70%),
+    linear-gradient(160deg,#07121D 0%,#0F2C46 58%,#07121D 100%);
+  color:#fff;
+}
+body[data-page="home"] .physicists-head{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}
+body[data-page="home"] .physicists-head h2{color:#fff;font-size:clamp(22px,3vw,30px);font-weight:900;letter-spacing:-.4px;margin:0;line-height:1.4}
+body[data-page="home"] .physicists-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:700px}
+body[data-page="home"] .physicist-card{
+  margin:0;border-radius:18px;overflow:hidden;position:relative;
+  background:rgba(255,255,255,.045);border:1px solid rgba(241,217,166,.18);
+  box-shadow:0 30px 50px -40px rgba(0,0,0,.9);
+  transition:transform .25s ease,border-color .25s ease;
+}
+body[data-page="home"] .physicist-card:hover{transform:translateY(-3px);border-color:rgba(241,217,166,.42)}
+body[data-page="home"] .physicist-photo{display:block;aspect-ratio:3/4;overflow:hidden;background:#0A1E31}
+body[data-page="home"] .physicist-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+body[data-page="home"] .physicist-card:hover .physicist-photo img{transform:scale(1.03)}
+body[data-page="home"] .physicist-card figcaption{padding:12px 14px 14px;background:linear-gradient(180deg,rgba(7,18,29,.15),rgba(7,18,29,.62))}
+body[data-page="home"] .physicist-card figcaption b{display:block;color:#fff;font-size:14px;font-weight:900}
+body[data-page="home"] .physicist-card figcaption small{display:block;color:rgba(241,217,166,.85);font-size:11px;font-weight:700;margin-top:3px;line-height:1.6}
+@media(max-width:600px){
+  body[data-page="home"] .physicists{padding-block:42px}
+  body[data-page="home"] .physicists-grid{gap:10px}
+  body[data-page="home"] .physicist-card{border-radius:14px}
+  body[data-page="home"] .physicist-card figcaption{padding:9px 10px 11px}
+  body[data-page="home"] .physicist-card figcaption b{font-size:12px}
+  body[data-page="home"] .physicist-card figcaption small{font-size:10px}
+}
+
+/* ==========================================================================
+   الوضع الليلي — كل القواعد تحت data-theme="dark" على عنصر html
+   الصفحة بتفضل زي ما هي في الوضع النهاري، ودي بس اللي بتتغير.
+   ========================================================================== */
+html[data-theme="dark"] body[data-page="home"]{
+  --navy:#E9F1F8;
+  --navy-2:#173D5D;
+  --text:#E7EEF5;
+  --muted-2:#9DB0BF;
+  --hair:rgba(241,217,166,.14);
+  --cream:#0E2134;
+  --paper-2:#0E2134;
+  --ink-head:#E9F1F8;
+  background:#07121D;
+  color:var(--text);
+}
+html[data-theme="dark"] body[data-page="home"] .site-header{
+  background:rgba(7,18,29,.88);
+  border-bottom-color:rgba(241,217,166,.12);
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset;
+}
+html[data-theme="dark"] body[data-page="home"] .site-header nav{color:#B9C7D3;background:transparent}
+html[data-theme="dark"] body[data-page="home"] .site-header nav a:hover{color:var(--gold-2)}
+html[data-theme="dark"] body[data-page="home"] .menu-toggle{background:#0E2134;color:#E9F1F8;border-color:rgba(255,255,255,.14)}
+html[data-theme="dark"] body[data-page="home"] .brand-name{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .brand-sub{color:#8CA0B0}
+html[data-theme="dark"] body[data-page="home"] .skip-link{background:#0E2134;color:#E9F1F8}
+html[data-theme="dark"] body[data-page="home"] .header-actions .btn-ghost{background:#14293E;color:#DCE6EF}
+html[data-theme="dark"] body[data-page="home"] .btn-ghost{background:#14293E;color:#DCE6EF}
+html[data-theme="dark"] body[data-page="home"] .btn-ghost:hover{background:#1B3550}
+html[data-theme="dark"] body[data-page="home"] .btn-outline{color:#E9F1F8;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
+html[data-theme="dark"] body[data-page="home"] .btn-outline:hover{background:rgba(255,255,255,.11);border-color:var(--gold-2)}
+html[data-theme="dark"] body[data-page="home"] .btn-wa{background:rgba(37,211,102,.14);color:#9BE9B8}
+html[data-theme="dark"] body[data-page="home"] .site-header .btn-wa{background:rgba(37,211,102,.14);color:#9BE9B8}
+
+/* الهيرو */
+html[data-theme="dark"] body[data-page="home"] .hero{
+  background:
+    radial-gradient(1100px 640px at 88% -14%,rgba(216,173,89,.16),transparent 62%),
+    radial-gradient(900px 520px at 2% 112%,rgba(23,61,93,.55),transparent 66%),
+    linear-gradient(180deg,#0A1826 0%,#07121D 100%);
+}
+html[data-theme="dark"] body[data-page="home"] .hero::before{
+  background-image:
+    linear-gradient(to right,rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(255,255,255,.045) 1px,transparent 1px);
+}
+html[data-theme="dark"] body[data-page="home"] .hero h1{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .hero-lead{color:#A9BAC8}
+html[data-theme="dark"] body[data-page="home"] .hero-facts li{color:#A9BAC8}
+html[data-theme="dark"] body[data-page="home"] .hero-brand b{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .hero-brand-sub{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .hero-note,
+html[data-theme="dark"] body[data-page="home"] .pay-note{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .ghost-word--hero{-webkit-text-stroke-color:rgba(255,255,255,.07)}
+html[data-theme="dark"] body[data-page="home"] .orbit--2{border-color:rgba(255,255,255,.14)}
+html[data-theme="dark"] body[data-page="home"] .chip{background:rgba(14,32,50,.94);box-shadow:0 18px 34px -22px rgba(0,0,0,.85)}
+html[data-theme="dark"] body[data-page="home"] .chip--formula,
+html[data-theme="dark"] body[data-page="home"] .chip--note b{color:#E9F1F8}
+html[data-theme="dark"] body[data-page="home"] .chip--note small{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .stamp{background:rgba(14,32,50,.92);color:var(--gold-2)}
+html[data-theme="dark"] body[data-page="home"] .stamp strong{color:#F2F6FA}
+
+/* الأقسام الفاتحة */
+html[data-theme="dark"] body[data-page="home"] .stages-section{
+  background:linear-gradient(180deg,#07121D 0%,#0B1B2B 100%);
+}
+html[data-theme="dark"] body[data-page="home"] .stage-card{background:#0E2134;border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] body[data-page="home"] .stage-card b{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .stage-card small{color:var(--gold-2)}
+html[data-theme="dark"] body[data-page="home"] .how-section{background:linear-gradient(180deg,#0B1B2B,#081420)}
+html[data-theme="dark"] body[data-page="home"] .step-card{background:#0E2134;border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] body[data-page="home"] .step-card h3{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .step-card p{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .step-ghost{color:rgba(255,255,255,.05)}
+html[data-theme="dark"] body[data-page="home"] .features-section{background:#08131F}
+html[data-theme="dark"] body[data-page="home"] .feature-card{background:#0E2134;border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] body[data-page="home"] .feature-card h3{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .feature-card p{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .feature-card--soon{background:linear-gradient(180deg,#122639,#0E2134)}
+html[data-theme="dark"] body[data-page="home"] .groups-section{background:linear-gradient(180deg,#081420,#0B1B2B)}
+html[data-theme="dark"] body[data-page="home"] .group-card{background:#0E2134;border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] body[data-page="home"] .group-card h3{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .group-card p{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .group-card .group-price{color:var(--gold-2)}
+html[data-theme="dark"] body[data-page="home"] .loading-card,
+html[data-theme="dark"] body[data-page="home"] .empty-state{background:rgba(255,255,255,.04);color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .gallery-section{background:#08131F}
+html[data-theme="dark"] body[data-page="home"] .gallery-card{background:#0E2134;border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] body[data-page="home"] .gallery-shot--board{background:#0E2134}
+html[data-theme="dark"] body[data-page="home"] .gallery-card figcaption b{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .gallery-card figcaption small{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .media-block{background:#0E2134;border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] body[data-page="home"] .media-block figcaption b{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .media-block figcaption small{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .divider::after{background:#07121D}
+html[data-theme="dark"] body[data-page="home"] .section-heading p{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .section-heading h2{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .stages-head h2{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .stages-head p{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .stages-note{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .stages-note a{color:var(--gold-2)}
+html[data-theme="dark"] body[data-page="home"] .groups-note{color:#9DB0BF}
+
+/* المعمل والامتحان */
+html[data-theme="dark"] body[data-page="home"] .lab-section{background:linear-gradient(180deg,#08131F,#0B1B2B 72%,#08131F)}
+html[data-theme="dark"] body[data-page="home"] .lab-stage,
+html[data-theme="dark"] body[data-page="home"] .lab-panel,
+html[data-theme="dark"] body[data-page="home"] .lab-quiz{background:#0E2134;border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] body[data-page="home"] .lab-read>div{background:#12293F}
+html[data-theme="dark"] body[data-page="home"] .lab-read dt{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .lab-read dd{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .lab-legend,
+html[data-theme="dark"] body[data-page="home"] .lab-hint,
+html[data-theme="dark"] body[data-page="home"] .quiz-why,
+html[data-theme="dark"] body[data-page="home"] .lab-scale{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .quiz-why b{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .lab-tab{background:#12293F;color:#C7D5E1;border-color:rgba(255,255,255,.10)}
+html[data-theme="dark"] body[data-page="home"] .lab-tab.is-active{background:linear-gradient(135deg,#EBC77F,#D8AD59 55%,#C79A44);border-color:transparent;color:#1A1408}
+html[data-theme="dark"] body[data-page="home"] .quiz-opt{background:#12293F;color:#DCE6EF;border-color:rgba(255,255,255,.10)}
+html[data-theme="dark"] body[data-page="home"] .quiz-opt[aria-pressed="true"],
+html[data-theme="dark"] body[data-page="home"] .quiz-opt.is-picked{background:rgba(216,173,89,.16);border-color:rgba(216,173,89,.55);color:#F1D9A6}
+html[data-theme="dark"] body[data-page="home"] .quiz-opt.is-right{background:rgba(47,107,69,.22);border-color:rgba(91,208,138,.45);color:#A9E3BF}
+html[data-theme="dark"] body[data-page="home"] .quiz-opt.is-wrong{background:rgba(141,58,48,.22);border-color:rgba(226,140,128,.45);color:#F0B4AA}
+html[data-theme="dark"] body[data-page="home"] .col-mode-btn{background:#12293F;color:#C7D5E1}
+html[data-theme="dark"] body[data-page="home"] .col-mode-btn.is-active{background:rgba(216,173,89,.16);border-color:rgba(216,173,89,.55);color:#F1D9A6}
+html[data-theme="dark"] body[data-page="home"] .lab-ctl input[type="range"]::-webkit-slider-runnable-track{background:rgba(255,255,255,.16)}
+html[data-theme="dark"] body[data-page="home"] .lab-ctl input[type="range"]::-moz-range-track{background:rgba(255,255,255,.16)}
+
+/* نموذج الحصة + الدخول السريع */
+html[data-theme="dark"] body[data-page="home"] .sample-section{background:linear-gradient(180deg,#08131F,#0B1B2B 60%,#08131F)}
+html[data-theme="dark"] body[data-page="home"] .sample-card{background:#0E2134;border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] body[data-page="home"] .sample-line{color:#DCE6EF}
+html[data-theme="dark"] body[data-page="home"] .login-panel{background:rgba(10,24,38,.98);box-shadow:0 26px 44px -32px rgba(0,0,0,.9)}
+html[data-theme="dark"] body[data-page="home"] .login-panel__head{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .login-panel label{color:#C7D5E1}
+html[data-theme="dark"] body[data-page="home"] .login-panel input{background:#0B1B2B;color:#F2F6FA;border-color:rgba(255,255,255,.16)}
+html[data-theme="dark"] body[data-page="home"] .login-panel__x{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .login-panel__x:hover{background:#14293E;color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .login-panel__full{color:#9DB0BF}
+html[data-theme="dark"] body[data-page="home"] .login-panel__msg.is-ok{color:#8FE0C4}
