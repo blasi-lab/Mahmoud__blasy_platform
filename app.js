@@ -1785,7 +1785,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (page === "home") { loadPublicGroups(); loadSiteContent(); }
   if (page === "register") initRegister();
   if (page === "login") initLogin();
-  if (page === "student") initStudent();
+  if (page === "student" && !window.STUDENT_DASH_V2) initStudent();
   if (page === "teacher") initStaff("t", "teacher");
   if (page === "secretary") initStaff("s", "secretary");
   if (page === "parent") initParent();
