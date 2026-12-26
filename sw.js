@@ -3,7 +3,7 @@
    القاعدة: مفيش صفحة ولا ستايل قديم بعد أي نشر.
    كل الطلبات بتروح للنت الأول، والكاش بديل بس لما النت يقطع.
    ============================================================ */
-const VERSION = "20261226b";
+const VERSION = "20261226c";
 const CACHE = "blasy-shell-" + VERSION;
 const SHELL = [
   "./",
@@ -11,7 +11,7 @@ const SHELL = [
   "./login.html",
   "./register.html",
   "./style.css?v=20261225n",
-  "./landing.css?v=20261226b",
+  "./landing.css?v=20261226c",
   "./assets/lab.js?v=20261225i",
   "./assets/labs.js?v=20261225i",
   "./assets/mini-lab.js?v=20261225i",

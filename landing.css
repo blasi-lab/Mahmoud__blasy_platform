@@ -1258,3 +1258,7 @@ html[data-theme="dark"] body[data-page="home"] .login-panel__msg.is-ok{color:#8F
   body[data-page="home"] .menu-toggle{width:32px;height:32px;font-size:15px}
 }
 body[data-page="home"] .stage-num{background:rgba(6,16,26,.82)}
+
+/* سؤال اللاب: العنوان كان كحلي غامق على خلفية غامقة في الوضع الليلي */
+html[data-theme="dark"] body[data-page="home"] .quiz-head h3{color:#F2F6FA}
+html[data-theme="dark"] body[data-page="home"] .quiz-head .eyebrow{color:#F1D9A6}
