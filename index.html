@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261225q">
-<link rel="stylesheet" href="landing.css?v=20261226e">
+<link rel="stylesheet" href="landing.css?v=20261226f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/logo-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -153,6 +153,38 @@ body[data-page="home"] .sample-formula{border-radius:12px}
 /* الهالة الذهبية في الهيرو كانت بتطلع برة الشاشة فتزيح الصفحة 31px على الموبايل */
 html{overflow-x:clip}
 body[data-page="home"] .hero{overflow-x:clip}
+
+/* ===== outline display type (glyphs as stroke, no fill) ===== */
+body[data-page="home"] .hero-copy h1,
+body[data-page="home"] .hero-copy h1 em,
+body[data-page="home"] section h2,
+body[data-page="home"] .stage-body b,
+body[data-page="home"] .step-ghost,
+body[data-page="home"] .brand--footer .brand-name{
+  color:transparent;
+  -webkit-text-stroke:1.1px #0F2C46;
+  text-shadow:none;
+}
+body[data-page="home"] .hero-copy h1,
+body[data-page="home"] .hero-copy h1 em{-webkit-text-stroke-width:1.4px}
+body[data-page="home"] .step-ghost{-webkit-text-stroke-width:1.25px}
+body[data-page="home"] .stage-body b,
+body[data-page="home"] .brand--footer .brand-name{-webkit-text-stroke-width:1px}
+html[data-theme="dark"] body[data-page="home"] .hero-copy h1,
+html[data-theme="dark"] body[data-page="home"] .hero-copy h1 em,
+html[data-theme="dark"] body[data-page="home"] section h2,
+html[data-theme="dark"] body[data-page="home"] .stage-body b,
+html[data-theme="dark"] body[data-page="home"] .step-ghost,
+html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
+  -webkit-text-stroke-color:#F1D9A6;
+}
+@supports not (-webkit-text-stroke:1px #000){
+  body[data-page="home"] .hero-copy h1,
+  body[data-page="home"] section h2,
+  body[data-page="home"] .stage-body b,
+  body[data-page="home"] .step-ghost,
+  body[data-page="home"] .brand--footer .brand-name{color:inherit}
+}
 </style>
 </head>
 <body data-page="home">

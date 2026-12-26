@@ -1280,34 +1280,34 @@ body[data-page="home"] .brand-anim::after{
 }
 body[data-page="home"] .brand-anim::before{
   background-image:
-    repeating-linear-gradient(0deg,rgba(15,44,70,.05) 0 1px,transparent 1px 88px),
-    repeating-linear-gradient(90deg,rgba(15,44,70,.05) 0 1px,transparent 1px 88px),
-    radial-gradient(circle,rgba(15,44,70,.26) 2.2px,transparent 2.9px),
-    radial-gradient(circle,rgba(15,44,70,.15) 1.5px,transparent 2.1px),
-    radial-gradient(circle,rgba(169,123,46,.22) 2.8px,transparent 3.5px);
+    repeating-linear-gradient(0deg,rgba(15,44,70,.035) 0 1px,transparent 1px 88px),
+    repeating-linear-gradient(90deg,rgba(15,44,70,.035) 0 1px,transparent 1px 88px),
+    radial-gradient(circle,rgba(15,44,70,.13) 2.2px,transparent 2.9px),
+    radial-gradient(circle,rgba(15,44,70,.075) 1.5px,transparent 2.1px),
+    radial-gradient(circle,rgba(169,123,46,.11) 2.8px,transparent 3.5px);
   background-size:88px 88px,88px 88px,150px 150px,150px 150px,150px 150px;
   background-position:0 0,0 0,0 0,40px 70px,100px 30px;
-  animation:physGrid 150s steps(150,end) infinite;
+  animation:physGrid 280s steps(140,end) infinite;
 }
-@keyframes physGrid{from{transform:translate3d(0,0,0)}to{transform:translate3d(-150px,-150px,0)}}
+@keyframes physGrid{from{transform:translate3d(0,0,0)}to{transform:translate3d(-140px,-140px,0)}}
 body[data-page="home"] .brand-anim::after{
-  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23A97B2E'%20fill-opacity='.22'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23A97B2E'%20stroke-opacity='.20'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23A97B2E'%20fill-opacity='.10'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23A97B2E'%20stroke-opacity='.09'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E");
   background-size:420px 420px;
-  animation:physEqs 44s linear infinite;
+  animation:physEqs 140s linear infinite;
 }
 @keyframes physEqs{from{transform:translate3d(0,0,0)}to{transform:translate3d(420px,-420px,0)}}
 html.anim-paused body[data-page="home"] .brand-anim::before,
 html.anim-paused body[data-page="home"] .brand-anim::after{animation-play-state:paused}
 html[data-theme="dark"] body[data-page="home"] .brand-anim::before{
   background-image:
-    repeating-linear-gradient(0deg,rgba(241,217,166,.06) 0 1px,transparent 1px 88px),
-    repeating-linear-gradient(90deg,rgba(241,217,166,.06) 0 1px,transparent 1px 88px),
-    radial-gradient(circle,rgba(127,220,207,.40) 2.4px,transparent 3.1px),
-    radial-gradient(circle,rgba(241,217,166,.28) 1.6px,transparent 2.2px),
-    radial-gradient(circle,rgba(241,217,166,.44) 2.8px,transparent 3.6px);
+    repeating-linear-gradient(0deg,rgba(241,217,166,.04) 0 1px,transparent 1px 88px),
+    repeating-linear-gradient(90deg,rgba(241,217,166,.04) 0 1px,transparent 1px 88px),
+    radial-gradient(circle,rgba(127,220,207,.20) 2.4px,transparent 3.1px),
+    radial-gradient(circle,rgba(241,217,166,.14) 1.6px,transparent 2.2px),
+    radial-gradient(circle,rgba(241,217,166,.22) 2.8px,transparent 3.6px);
 }
 html[data-theme="dark"] body[data-page="home"] .brand-anim::after{
-  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23F1D9A6'%20fill-opacity='.26'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23F1D9A6'%20stroke-opacity='.22'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23F1D9A6'%20fill-opacity='.12'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23F1D9A6'%20stroke-opacity='.10'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E");
 }
 @media (prefers-reduced-motion:reduce){
   body[data-page="home"] .brand-anim::before,
