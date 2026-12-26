@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261226i">
-<link rel="stylesheet" href="landing.css?v=20261226i">
+<link rel="stylesheet" href="landing.css?v=20261226j">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/logo-180.png?v=20261226n"><link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png?v=20261226n"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261226n"><link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=20261226n">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -256,25 +256,6 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
             <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 5l-7 7 7 7"/></svg>
           </a>
           <a class="btn btn-outline btn-lg" href="#about">اكتشف المنصة</a>
-        </div>
-        <div class="mini-lab" id="mini-lab" aria-label="جرّب القذيفة">
-          <div class="mini-lab__top">
-            <span class="mini-lab__tag">جرّب القذيفة</span>
-            <span class="mini-lab__val"><b id="mini-angle-out">45°</b> الزاوية</span>
-          </div>
-          <svg id="mini-arc" class="mini-lab__svg" viewBox="0 0 320 96" role="img" aria-label="مسار القذيفة">
-            <line x1="10" y1="88" x2="310" y2="88" class="mini-lab__ground"></line>
-            <path id="mini-path" d="" class="mini-lab__path"></path>
-            <circle id="mini-apex" r="2.4" class="mini-lab__apex"></circle>
-            <circle id="mini-ball" r="4" class="mini-lab__ball"></circle>
-          </svg>
-          <input id="mini-angle" class="mini-lab__range" type="range" min="10" max="80" step="1" value="45" aria-label="زاوية القذيفة">
-          <div class="mini-lab__reads">
-            <span><b id="mini-range">33.1</b><small>المدى (م)</small></span>
-            <span><b id="mini-h">8.3</b><small>أقصى ارتفاع (م)</small></span>
-            <span><b id="mini-t">2.6</b><small>زمن الطيران (ث)</small></span>
-          </div>
-          <a class="mini-lab__more" href="#lab">التلات تجارب التانية ↓</a>
         </div>
         <ul class="hero-facts">
           <li class="fact-pill fact-pill--task"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><circle cx="5" cy="6.5" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="5" cy="17.5" r="1.5"/></svg>شرح منظم</li>
@@ -629,6 +610,15 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
         <span class="divider" aria-hidden="true"></span>
       </div>
       <div class="feature-grid">
+        <article class="feature-card feature-card--wide" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.6l6 3.4-6 3.4z"/></svg>
+          </span>
+          <div class="feature-card__wide-text">
+            <h3>حصص مسجّلة</h3>
+            <p>كل حصة بتتسجّل. لو فاتتك حصة أو حبيت تراجع جزء تاني، التسجيل موجود في حسابك ترجع له وقت ما تحب، من غير ما تستنى ميعاد.</p>
+          </div>
+        </article>
         <article class="feature-card" data-reveal>
           <span class="feature-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 17l8 4 8-4"/></svg>
@@ -1145,7 +1135,6 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
     <button class="btn btn-gold btn-sm" id="install-yes" type="button">تثبيت</button>
     <button class="install-prompt__x" id="install-no" type="button" aria-label="مش دلوقتي">✕</button>
   </div>
-  <script src="assets/mini-lab.js?v=20261225l" defer></script>
   <script src="assets/site-auth.js?v=20261225l" defer></script>
   <script>
   (function () {

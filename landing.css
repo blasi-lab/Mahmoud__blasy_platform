@@ -1426,3 +1426,13 @@ html[data-theme="dark"] body[data-page="home"] .feature-card--soon{background:#1
 }
 
 /* شريط التثبيت بياخد مساحته في آخر الصفحة بدل ما يغطي الكروت */
+
+/* ---------- كارت المميزات العريض (الحصص المسجّلة) ---------- */
+body[data-page="home"] .feature-card--wide{grid-column:1 / -1;display:flex;align-items:center;gap:18px;padding:22px 24px}
+body[data-page="home"] .feature-card--wide .feature-icon{flex:0 0 auto}
+body[data-page="home"] .feature-card--wide .feature-card__wide-text h3{margin:0 0 4px}
+body[data-page="home"] .feature-card--wide .feature-card__wide-text p{max-width:70ch}
+@media (max-width:640px){
+  body[data-page="home"] .feature-card--wide{flex-direction:column;align-items:flex-start;gap:12px;padding:24px 20px 22px}
+  body[data-page="home"] .feature-card--wide .feature-card__wide-text h3{margin:0 0 6px}
+}
