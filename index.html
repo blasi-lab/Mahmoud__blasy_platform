@@ -91,7 +91,7 @@ body[data-page="home"] .brand-anim .btn-outline.btn-lg:hover { background:rgba(2
 }
 @media (prefers-reduced-motion: reduce) {
   .brand-anim video { display:none; }
-  .brand-anim__fallback { display:block; background-image:url("hero-poster.png"); }
+  .brand-anim__fallback { display:block; background-image:url("hero-poster.webp?v=20261226m"); }
 }
 
 /* ===== توحيد لغة التصميم مع لوحة التحكم ===== */
@@ -283,8 +283,8 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
       </div>
     </div>
     <div class="brand-anim__media">
-      <video autoplay muted loop playsinline preload="metadata" poster="hero-poster.png" aria-label="مقدمة متحركة لمنصة البسيط مع د محمود بلاسي">
-        <source src="hero-anim.mp4" type="video/mp4">
+      <video autoplay muted loop playsinline preload="metadata" poster="hero-poster.webp?v=20261226m" aria-label="مقدمة متحركة لمنصة البسيط مع د محمود بلاسي">
+        <source src="hero-anim.mp4?v=20261226m" type="video/mp4">
       </video>
       <div class="brand-anim__fallback" role="img" aria-label="د محمود بلاسي — منصة البسيط"></div>
       <script>
@@ -305,7 +305,7 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
           var fb = document.querySelector(".brand-anim__fallback");
           if (!fb) return;
           fb.style.display = "block";
-          fb.style.backgroundImage = 'url("hero-poster.png")';
+          fb.style.backgroundImage = 'url("hero-poster.webp?v=20261226m")';
           v.style.display = "none";
         });
       })();
