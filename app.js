@@ -303,7 +303,7 @@ async function loadPublicGroups() {
   if (error) { if (host) host.innerHTML = '<p class="empty-state">تعذر تحميل المجموعات حالياً.</p>'; return; }
   const groups = data || [];
   if (host) host.innerHTML = groups.length ? groups.map(g => `<article class="group-card"><h3>${esc(g.name)}</h3><p>${esc(g.grade || "")}</p><p>${esc(g.schedule || "مواعيد تحدد لاحقاً")}</p><div class="group-price">${money(g.price)}</div></article>`).join("") : '<p class="empty-state">سيتم الإعلان عن المجموعات قريباً.</p>';
-  if (select) select.innerHTML = '<option value="">اختار المجموعة (اختياري)</option>' + groups.map(g => `<option value="${g.id}">${esc(g.name)} - ${esc(g.grade || "")}</option>`).join("");
+  if (select) select.innerHTML = '<option value="">اختار المجموعة (اختياري)</option>' + groups.map(g => `<option value="${g.id}">${esc(g.name)}${g.grade ? ` - ${esc(g.grade)}` : ""}</option>`).join("");
 }
 
 async function initRegister() {
