@@ -317,7 +317,7 @@ async function loadSiteContent() {
 async function loadStages() {
   const sel = $("#register-grade");
   if (!sel || !sb) return;
-  const { data } = await sb.from("settings").select("value").eq("key", "stages").maybeSingle();
+  const { data } = await sb.from("public_settings").select("value").eq("key", "stages").maybeSingle();
   const stages = String((data && data.value) || "").split("|").map(x => x.trim()).filter(Boolean);
   if (!stages.length) return;
   sel.innerHTML = '<option value="">اختار الصف</option>' + stages.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");

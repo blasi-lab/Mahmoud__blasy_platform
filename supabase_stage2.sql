@@ -341,3 +341,8 @@ create policy "site bucket avatars update" on storage.objects for update to auth
 drop policy if exists "questions images upload" on storage.objects;
 create policy "questions images upload" on storage.objects for insert to authenticated
   with check (bucket_id = 'materials' and (storage.foldername(name))[1] = 'questions');
+
+-- ---------- 20) إعدادات عامة للزوار (المراحل والعملة بس) ----------
+create or replace view public.public_settings as
+  select key, value from public.settings where key in ('stages','currency','brand','tagline');
+grant select on public.public_settings to anon, authenticated;
