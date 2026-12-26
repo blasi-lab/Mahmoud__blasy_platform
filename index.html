@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261226b">
+<link rel="stylesheet" href="style.css?v=20261226c">
 <link rel="stylesheet" href="landing.css?v=20261226f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/logo-180.png?v=20261226n"><link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png?v=20261226n"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261226n"><link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=20261226n">
@@ -212,6 +212,7 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
     <a href="#how">إزاي بتمشي</a>
     <a href="#features">المميزات</a>
     <a href="#groups">المجموعات</a>
+    <a href="#parents">لأولياء الأمور</a>
   </nav>
   <div class="header-actions">
     <a class="btn btn-wa" href="https://wa.me/201018157098" target="_blank" rel="noopener" aria-label="كلّم د محمود على واتساب"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12.04 2c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.42 1.28 4.86L2 22l5.3-1.35a9.9 9.9 0 0 0 4.74 1.2c5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2zm0 18.1c-1.5 0-2.9-.4-4.12-1.1l-.3-.18-3.14.8.84-3.06-.2-.31a8.1 8.1 0 0 1-1.25-4.35c0-4.5 3.66-8.15 8.17-8.15s8.15 3.66 8.15 8.15-3.66 8.2-8.15 8.2zm4.5-6.1c-.25-.13-1.46-.72-1.68-.8-.23-.09-.39-.13-.55.13-.16.25-.63.8-.77.96-.14.16-.28.18-.53.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.39.11-.51.11-.11.25-.28.37-.42.13-.14.17-.25.25-.41.08-.16.04-.31-.02-.44-.06-.13-.55-1.34-.76-1.83-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2 0 1.18.86 2.32.98 2.48.13.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.19 1.11.16 1.53.1.47-.07 1.46-.6 1.66-1.18.2-.58.2-1.07.14-1.18-.06-.11-.22-.17-.47-.3z"/></svg><span class="btn-wa__t">كلّمنا</span></a>
@@ -372,6 +373,28 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
   </div>
 
   <!-- ============ STAGES ============ -->
+  <section id="groups" class="section groups-section">
+    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="container">
+      <div class="section-heading" data-reveal>
+        <span class="eyebrow">المجموعات</span>
+        <h2>اختار مجموعتك</h2>
+        <p>المجموعات المتاحة بتظهر هنا، وبتختارها أثناء التسجيل.</p>
+        <span class="divider" aria-hidden="true"></span>
+      </div>
+      <div id="public-groups" class="group-grid">
+        <div class="loading-card">جاري تحميل المجموعات…</div>
+      </div>
+      <p class="groups-note" data-reveal>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+        <span data-site="prices-note">مش لاقي مجموعتك؟ سجّل حسابك واختار «بدون مجموعة»، ونتواصل معاك لتحديد المجموعة المناسبة.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  
+
   <section id="stages" class="section stages-section">
     <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="container">
@@ -387,7 +410,7 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
           <span class="stage-photo"><img src="assets/physics/stage-1.webp?v=20261226k" alt="نموذج جزيء وسحّارة في معمل علوم" width="720" height="450" loading="lazy" decoding="async"></span>
           <span class="stage-num">01</span>
           <span class="stage-body">
-            <b>أولى ثانوي</b>
+            <b>الصف الأول الثانوي</b>
             <small>العلوم المتكاملة</small>
           </span>
         </li>
@@ -395,7 +418,7 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
           <span class="stage-photo"><img src="assets/physics/stage-2.webp?v=20261226k" alt="كرة نيوتن المعدنية على قاعدة خشبية" width="720" height="450" loading="lazy" decoding="async"></span>
           <span class="stage-num">02</span>
           <span class="stage-body">
-            <b>تانية بكالوريا</b>
+            <b>الصف الثاني الثانوي</b>
             <small>الفيزياء</small>
           </span>
         </li>
@@ -403,7 +426,7 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
           <span class="stage-photo"><img src="assets/physics/stage-3.webp?v=20261226k" alt="يد بتكتب معادلات فيزياء على سبورة سوداء" width="720" height="450" loading="lazy" decoding="async"></span>
           <span class="stage-num">03</span>
           <span class="stage-body">
-            <b>تالتة بكالوريا</b>
+            <b>الصف الثالث الثانوي</b>
             <small>الفيزياء</small>
           </span>
         </li>
@@ -420,32 +443,6 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
   </section>
 
   <!-- ============ PHYSICISTS ============ -->
-  <section class="physicists" aria-labelledby="phys-title">
-    <div class="container">
-      <div class="physicists-head" data-reveal>
-        <span class="eyebrow eyebrow--light">الفيزياء اللي بنحبها</span>
-        <h2 id="phys-title">اللي بدأوا الحكاية</h2>
-      </div>
-      <div class="physicists-grid">
-        <figure class="physicist-card" data-reveal>
-          <span class="physicist-photo"><img src="assets/physics/einstein.webp?v=20261226k" alt="ألبرت أينشتاين" width="560" height="747" loading="lazy" decoding="async"></span>
-          <figcaption>
-            <b>ألبرت أينشتاين</b>
-            <small>النسبية، والزمن اللي مش ثابت</small>
-          </figcaption>
-        </figure>
-        <figure class="physicist-card" data-reveal>
-          <span class="physicist-photo"><img src="assets/physics/tesla.webp?v=20261226k" alt="نيكولا تسلا" width="560" height="751" loading="lazy" decoding="async"></span>
-          <figcaption>
-            <b>نيكولا تسلا</b>
-            <small>المجال المغناطيسي والتيار المتردد</small>
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ ABOUT / PHILOSOPHY ============ -->
   <section id="about" class="section why-section">
     <span class="ghost-word ghost-word--dark" aria-hidden="true">WHY</span>
     <div class="container why-grid">
@@ -490,6 +487,195 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
   </section>
 
   <!-- ============ LAB: تجربة تفاعلية ============ -->
+  <section id="how" class="section how-section">
+    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="container">
+      <div class="section-heading" data-reveal>
+        <span class="eyebrow">ابدأ من هنا</span>
+        <h2>تلات خطوات وتبقى جوّه المنصة</h2>
+        <p>من غير تعقيد: سجّل، ابدأ الشرح، وتابع مستواك أول بأول.</p>
+        <span class="divider" aria-hidden="true"></span>
+      </div>
+      <div class="steps">
+        <article class="step-card" data-reveal>
+          <span class="step-ghost" aria-hidden="true">01</span>
+          <h3>سجّل حسابك</h3>
+          <p>أنشئ حسابك واختار مجموعتك أثناء التسجيل، وكل حاجة تتظبط على مستواك.</p>
+        </article>
+        <article class="step-card" data-reveal>
+          <span class="step-ghost" aria-hidden="true">02</span>
+          <h3>ابدأ الشرح</h3>
+          <p>المحتوى مرتب حسب مجموعتك وموضوعات المنهج، وترجع له في أي وقت.</p>
+        </article>
+        <article class="step-card" data-reveal>
+          <span class="step-ghost" aria-hidden="true">03</span>
+          <h3>تابع مستواك</h3>
+          <p>حضورك ودرجاتك وامتحاناتك في حسابك، تعرف أنت فين وإيه الخطوة الجاية.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ طريقة الشرح (السبورة) ============ -->
+  <section id="method" class="section method-section">
+    <span class="ghost-word ghost-word--dark" aria-hidden="true">BOARD</span>
+    <div class="container method-inner">
+      <div class="method-head" data-reveal>
+        <span class="eyebrow eyebrow--light">طريقة الشرح</span>
+        <h2>الشرح بيتبني <em>على السبورة</em></h2>
+        <p>مفيش حاجة بتتقال وبتخلص: القانون، والرسم اللي بيوضحه، وخطوات الحل، كلهم على السبورة. والسبورات اللي تحت مصورة من حصصه زي ما هي.</p>
+      </div>
+
+      <ol class="method-list" data-reveal>
+        <li>
+          <span class="method-num">01</span>
+          <b>لوحة لكل فكرة</b>
+          <small>السبورة مقسومة لوحات، فوق كل لوحة عنوانها، وكل لوحة بتخلص فكرة واحدة.</small>
+        </li>
+        <li>
+          <span class="method-num">02</span>
+          <b>القانون جنب خطوات الحل</b>
+          <small>القانون مكتوب الأول بشكل واضح، وتحته خطوات التعويض بالأرقام، مش قانون لوحده.</small>
+        </li>
+        <li>
+          <span class="method-num">03</span>
+          <b>الرسم والأسهم</b>
+          <small>نابض، موجة، أو دورة الكربون: الشكل مرسوم على السبورة والأسهم بتوصل الفكرة ببعضها.</small>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ MATERIAL / GALLERY ============ -->
+  <section id="material" class="section gallery-section">
+    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="container">
+      <div class="section-heading" data-reveal>
+        <span class="eyebrow">من السبورة</span>
+        <h2>اللي بيتكتب على السبورة</h2>
+        <p>ثلاث سبورات من شرحه، كل واحدة بتغطي موضوع كامل من المنهج، ومن تحتهم غلافين من ملازمه.</p>
+        <span class="divider" aria-hidden="true"></span>
+      </div>
+      <div class="gallery-grid gallery-grid--boards">
+        <figure class="gallery-card gallery-card--wide" data-reveal>
+          <div class="gallery-shot gallery-shot--board">
+            <img src="assets/board-shm.jpg" alt="سبورة الحركة التوافقية البسيطة: قانون F = -KX، والطاقة الميكانيكية ME = PE + KE، ورسم البندول والزمن الدوري" width="1600" height="801" loading="lazy" decoding="async">
+          </div>
+          <figcaption>
+            <b>الحركة التوافقية البسيطة</b>
+            <small>قانون الحركة F = −KX · الطاقة الميكانيكية ME = PE + KE · البندول وزمنه الدوري</small>
+          </figcaption>
+        </figure>
+        <figure class="gallery-card" data-reveal>
+          <div class="gallery-shot gallery-shot--board">
+            <img src="assets/board-waves.jpg" alt="سبورة الموجات: الموجة المستعرضة والطولية، والتردد F = N/t، وسرعة انتشار الموجة V = λf" width="1600" height="818" loading="lazy" decoding="async">
+          </div>
+          <figcaption>
+            <b>الموجات</b>
+            <small>الموجة المستعرضة والطولية · التردد F = N/t · سرعة الانتشار V = λf</small>
+          </figcaption>
+        </figure>
+        <figure class="gallery-card" data-reveal>
+          <div class="gallery-shot gallery-shot--board">
+            <img src="assets/board-environment.jpg" alt="سبورة العلوم المتكاملة: الملوثات وتلوث الهواء، الأمطار الحمضية من SOx و NOx، وأول أكسيد الكربون، والاحتباس الحراري" width="1600" height="755" loading="lazy" decoding="async">
+          </div>
+          <figcaption>
+            <b>الملوثات وتلوث الهواء</b>
+            <small>أمطار حمضية من SOx و NOx · أول أكسيد الكربون وأثره على الجسم · الاحتباس الحراري</small>
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3 class="gallery-sub" data-reveal>ومن الملازم</h3>
+      <div class="gallery-grid gallery-grid--covers">
+        <figure class="gallery-card" data-reveal>
+          <div class="gallery-shot">
+            <img src="assets/gallery-physics.jpg" alt="غلاف ملزمة الفيزياء - The Vortex" width="480" height="602" loading="lazy">
+          </div>
+          <figcaption><b>ملزمة الفيزياء</b><small>The Vortex · الصف الثالث الثانوي</small></figcaption>
+        </figure>
+        <figure class="gallery-card" data-reveal>
+          <div class="gallery-shot">
+            <img src="assets/gallery-integrated.jpg" alt="غلاف ملزمة العلوم المتكاملة - الروشتة" width="480" height="598" loading="lazy">
+          </div>
+          <figcaption><b>ملزمة العلوم المتكاملة</b><small>الروشتة</small></figcaption>
+        </figure>
+      </div>
+
+      <!-- ==================================================================
+           مكان محجوز لمقطع فيديو من الحصص (لسه مش موجود).
+           لما يوصل: حط الملف في assets/ وبعدين شيل التعليق عن البلوك اللي تحت،
+           وغيّر مسار الملف والوصف. مفيش أي تصميم جديد مطلوب.
+      <figure class="media-block" data-reveal>
+        <div class="media-frame">
+          <video controls preload="metadata" poster="assets/board-shm.jpg">
+            <source src="assets/lesson-clip.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption><b>من الحصة</b><small>وصف المقطع</small></figcaption>
+      </figure>
+           ================================================================== -->
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section id="features" class="section features-section">
+    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="container">
+      <div class="section-heading" data-reveal>
+        <span class="eyebrow">كل حاجة في مكان واحد</span>
+        <h2>اتعلم بتركيز، وتابع تقدمك</h2>
+        <p>أدوات بسيطة تساعدك تذاكر بانتظام وتعرف مستواك باستمرار.</p>
+        <span class="divider" aria-hidden="true"></span>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 17l8 4 8-4"/></svg>
+          </span>
+          <h3>شرح منظم</h3>
+          <p>محتوى مرتب حسب مجموعتك وموضوعات المنهج، مش مبعتر.</p>
+        </article>
+        <article class="feature-card" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h5M10 17h5"/></svg>
+          </span>
+          <h3>ملازم وملفات</h3>
+          <p>الملازم والملفات اللي تخص مجموعتك في حسابك، جاهزة للتحميل.</p>
+        </article>
+        <article class="feature-card" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M9 16l2 2 4-4"/></svg>
+          </span>
+          <h3>حضور ومتابعة</h3>
+          <p>تابع حضورك ودرجاتك واعرف تقدمك أولاً بأول.</p>
+        </article>
+        <article class="feature-card" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          </span>
+          <h3>امتحانات وتقييم</h3>
+          <p>تدريب مستمر يوريك نقاط القوة وإيه اللي محتاج مراجعة.</p>
+        </article>
+        <article class="feature-card" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M16 5h3v2a3 3 0 01-3 3M8 5H5v2a3 3 0 003 3"/><path d="M12 13v4M9 21h6M10 21c0-2 1-3 2-4 1 1 2 2 2 4"/></svg>
+          </span>
+          <h3>نقاط ولوحة شرف</h3>
+          <p>نقاط XP وترتيب بين زمايلك، والجهد بيبان مش بيتنسى.</p>
+        </article>
+        <article class="feature-card" data-reveal>
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-8 8H8l-4 3v-6a8 8 0 018-8h1"/><path d="M8 11h8M8 15h5"/></svg>
+          </span>
+          <h3>اسأل بلاسي</h3>
+          <p>تبعت سؤالك أو صورة مسألة من حسابك، والدكتور يرد عليك بنفسه، والرد بيفضل محفوظ عندك.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GROUPS ============ -->
   <section id="lab" class="section lab-section" aria-labelledby="lab-title">
     <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="container">
@@ -650,7 +836,7 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
             <button type="button" class="quiz-opt" data-opt="mass" aria-pressed="false">كتلة الكرة</button>
             <button type="button" class="quiz-opt" data-opt="amp" aria-pressed="false">حجم الإزاحة</button>
           </div>
-          <p class="quiz-why" hidden>الدور = 2π × جذر(الطول ÷ الجاذبية). الطول بس (والجاذبية) هما اللي بيغيّروه: الكتلة مش موجودة في القانون، والإزاحة الصغيرة تأثيرها negligible.</p>
+          <p class="quiz-why" hidden>الدور = 2π × جذر(الطول ÷ الجاذبية). الطول بس (والجاذبية) هما اللي بيغيّروه: الكتلة مش موجودة في القانون، والإزاحة الصغيرة تأثيرها ضئيل.</p>
         </div>
       </div>
 
@@ -704,215 +890,102 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
   </section>
 
   <!-- ============ HOW IT WORKS ============ -->
-  <section id="how" class="section how-section">
-    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
+  
+
+<section class="physicists" aria-labelledby="phys-title">
     <div class="container">
-      <div class="section-heading" data-reveal>
-        <span class="eyebrow">ابدأ من هنا</span>
-        <h2>تلات خطوات وتبقى جوّه المنصة</h2>
-        <p>من غير تعقيد: سجّل، ابدأ الشرح، وتابع مستواك أول بأول.</p>
-        <span class="divider" aria-hidden="true"></span>
+      <div class="physicists-head" data-reveal>
+        <span class="eyebrow eyebrow--light">الفيزياء اللي بنحبها</span>
+        <h2 id="phys-title">اللي بدأوا الحكاية</h2>
       </div>
-      <div class="steps">
-        <article class="step-card" data-reveal>
-          <span class="step-ghost" aria-hidden="true">01</span>
-          <h3>سجّل حسابك</h3>
-          <p>أنشئ حسابك واختار مجموعتك أثناء التسجيل، وكل حاجة تتظبط على مستواك.</p>
-        </article>
-        <article class="step-card" data-reveal>
-          <span class="step-ghost" aria-hidden="true">02</span>
-          <h3>ابدأ الشرح</h3>
-          <p>المحتوى مرتب حسب مجموعتك وموضوعات المنهج، وترجع له في أي وقت.</p>
-        </article>
-        <article class="step-card" data-reveal>
-          <span class="step-ghost" aria-hidden="true">03</span>
-          <h3>تابع مستواك</h3>
-          <p>حضورك ودرجاتك وامتحاناتك في حسابك، تعرف أنت فين وإيه الخطوة الجاية.</p>
-        </article>
+      <div class="physicists-grid">
+        <figure class="physicist-card" data-reveal>
+          <span class="physicist-photo"><img src="assets/physics/einstein.webp?v=20261226k" alt="ألبرت أينشتاين" width="560" height="747" loading="lazy" decoding="async"></span>
+          <figcaption>
+            <b>ألبرت أينشتاين</b>
+            <small>النسبية، والزمن اللي مش ثابت</small>
+          </figcaption>
+        </figure>
+        <figure class="physicist-card" data-reveal>
+          <span class="physicist-photo"><img src="assets/physics/tesla.webp?v=20261226k" alt="نيكولا تسلا" width="560" height="751" loading="lazy" decoding="async"></span>
+          <figcaption>
+            <b>نيكولا تسلا</b>
+            <small>المجال المغناطيسي والتيار المتردد</small>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- ============ طريقة الشرح (السبورة) ============ -->
-  <section id="method" class="section method-section">
-    <span class="ghost-word ghost-word--dark" aria-hidden="true">BOARD</span>
-    <div class="container method-inner">
-      <div class="method-head" data-reveal>
-        <span class="eyebrow eyebrow--light">طريقة الشرح</span>
-        <h2>الشرح بيتبني <em>على السبورة</em></h2>
-        <p>مفيش حاجة بتتقال وبتخلص: القانون، والرسم اللي بيوضحه، وخطوات الحل، كلهم على السبورة. والسبورات اللي تحت مصورة من حصصه زي ما هي.</p>
-      </div>
+  <!-- ============ ABOUT / PHILOSOPHY ============ -->
+  
 
-      <ol class="method-list" data-reveal>
-        <li>
-          <span class="method-num">01</span>
-          <b>لوحة لكل فكرة</b>
-          <small>السبورة مقسومة لوحات، فوق كل لوحة عنوانها، وكل لوحة بتخلص فكرة واحدة.</small>
-        </li>
-        <li>
-          <span class="method-num">02</span>
-          <b>القانون جنب خطوات الحل</b>
-          <small>القانون مكتوب الأول بشكل واضح، وتحته خطوات التعويض بالأرقام، مش قانون لوحده.</small>
-        </li>
-        <li>
-          <span class="method-num">03</span>
-          <b>الرسم والأسهم</b>
-          <small>نابض، موجة، أو دورة الكربون: الشكل مرسوم على السبورة والأسهم بتوصل الفكرة ببعضها.</small>
-        </li>
-      </ol>
+  <!-- ============ NEWS ============ -->
+  <section id="news-section" class="section news-section" hidden>
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">آخر الأخبار</span>
+        <h2>اللي جاي في البسيط</h2>
+        <p>مواعيد الامتحانات والحصص، الملازم الجديدة، وإعلانات المسابقات والجوائز.</p>
+      </div>
+      <div id="public-news" class="news-list"></div>
     </div>
   </section>
 
-  <!-- ============ MATERIAL / GALLERY ============ -->
-  <section id="material" class="section gallery-section">
-    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
+  <!-- ============ PARENTS ============ -->
+  <section id="parents" class="section parents-section">
     <div class="container">
-      <div class="section-heading" data-reveal>
-        <span class="eyebrow">من السبورة</span>
-        <h2>اللي بيتكتب على السبورة</h2>
-        <p>ثلاث سبورات من شرحه، كل واحدة بتغطي موضوع كامل من المنهج، ومن تحتهم غلافين من ملازمه.</p>
-        <span class="divider" aria-hidden="true"></span>
-      </div>
-      <div class="gallery-grid gallery-grid--boards">
-        <figure class="gallery-card gallery-card--wide" data-reveal>
-          <div class="gallery-shot gallery-shot--board">
-            <img src="assets/board-shm.jpg" alt="سبورة الحركة التوافقية البسيطة: قانون F = -KX، والطاقة الميكانيكية ME = PE + KE، ورسم البندول والزمن الدوري" width="1600" height="801" loading="lazy" decoding="async">
+      <div class="parents-card">
+        <div class="parents-copy">
+          <span class="eyebrow">لأولياء الأمور</span>
+          <h2>تابع ابنك من غير ما تسأله كل شوية</h2>
+          <p>لكل طالب حساب ولي أمر بيوصله من المكتب. بتدخل بحسابك وتشوف حضور ابنك ودرجاته ونتائج امتحاناته وحالة المدفوعات، من غير ما تعدل أي حاجة.</p>
+          <div class="parents-actions">
+            <a class="btn btn-gold" href="parent.html">دخول ولي الأمر</a>
+            <a class="btn btn-outline" href="https://wa.me/201018157098" target="_blank" rel="noopener">اطلب حساب ولي أمر</a>
           </div>
-          <figcaption>
-            <b>الحركة التوافقية البسيطة</b>
-            <small>قانون الحركة F = −KX · الطاقة الميكانيكية ME = PE + KE · البندول وزمنه الدوري</small>
-          </figcaption>
-        </figure>
-        <figure class="gallery-card" data-reveal>
-          <div class="gallery-shot gallery-shot--board">
-            <img src="assets/board-waves.jpg" alt="سبورة الموجات: الموجة المستعرضة والطولية، والتردد F = N/t، وسرعة انتشار الموجة V = λf" width="1600" height="818" loading="lazy" decoding="async">
-          </div>
-          <figcaption>
-            <b>الموجات</b>
-            <small>الموجة المستعرضة والطولية · التردد F = N/t · سرعة الانتشار V = λf</small>
-          </figcaption>
-        </figure>
-        <figure class="gallery-card" data-reveal>
-          <div class="gallery-shot gallery-shot--board">
-            <img src="assets/board-environment.jpg" alt="سبورة العلوم المتكاملة: الملوثات وتلوث الهواء، الأمطار الحمضية من SOx و NOx، وأول أكسيد الكربون، والاحتباس الحراري" width="1600" height="755" loading="lazy" decoding="async">
-          </div>
-          <figcaption>
-            <b>الملوثات وتلوث الهواء</b>
-            <small>أمطار حمضية من SOx و NOx · أول أكسيد الكربون وأثره على الجسم · الاحتباس الحراري</small>
-          </figcaption>
-        </figure>
-      </div>
-
-      <h3 class="gallery-sub" data-reveal>ومن الملازم</h3>
-      <div class="gallery-grid gallery-grid--covers">
-        <figure class="gallery-card" data-reveal>
-          <div class="gallery-shot">
-            <img src="assets/gallery-physics.jpg" alt="غلاف ملزمة الفيزياء - The Vortex" width="480" height="602" loading="lazy">
-          </div>
-          <figcaption><b>ملزمة الفيزياء</b><small>The Vortex · الصف الثالث الثانوي</small></figcaption>
-        </figure>
-        <figure class="gallery-card" data-reveal>
-          <div class="gallery-shot">
-            <img src="assets/gallery-integrated.jpg" alt="غلاف ملزمة العلوم المتكاملة - الروشتة" width="480" height="598" loading="lazy">
-          </div>
-          <figcaption><b>ملزمة العلوم المتكاملة</b><small>الروشتة</small></figcaption>
-        </figure>
-      </div>
-
-      <!-- ==================================================================
-           مكان محجوز لمقطع فيديو من الحصص (لسه مش موجود).
-           لما يوصل: حط الملف في assets/ وبعدين شيل التعليق عن البلوك اللي تحت،
-           وغيّر مسار الملف والوصف. مفيش أي تصميم جديد مطلوب.
-      <figure class="media-block" data-reveal>
-        <div class="media-frame">
-          <video controls preload="metadata" poster="assets/board-shm.jpg">
-            <source src="assets/lesson-clip.mp4" type="video/mp4">
-          </video>
         </div>
-        <figcaption><b>من الحصة</b><small>وصف المقطع</small></figcaption>
-      </figure>
-           ================================================================== -->
+        <ul class="parents-list">
+          <li><b>الحضور والغياب</b><span>كل حصة بتتسجل، وتعرف ابنك حضر ولا لأ.</span></li>
+          <li><b>الدرجات والامتحانات</b><span>نتيجة كل امتحان بنسبتها.</span></li>
+          <li><b>المدفوعات</b><span>المطلوب والمتأخر ومعاد السداد الجاي.</span></li>
+          <li><b>بدون تعديل</b><span>ولي الأمر بيشوف بس، مش بيعدل درجات ولا مدفوعات.</span></li>
+        </ul>
+      </div>
     </div>
   </section>
 
-  <!-- ============ FEATURES ============ -->
-  <section id="features" class="section features-section">
-    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
+  <!-- ============ TRUST ============ -->
+  <section id="trust" class="section trust-section">
     <div class="container">
-      <div class="section-heading" data-reveal>
-        <span class="eyebrow">كل حاجة في مكان واحد</span>
-        <h2>اتعلم بتركيز، وتابع تقدمك</h2>
-        <p>أدوات بسيطة تساعدك تذاكر بانتظام وتعرف مستواك باستمرار.</p>
-        <span class="divider" aria-hidden="true"></span>
+      <div class="section-heading">
+        <span class="eyebrow">قبل ما تسجّل</span>
+        <h2>تعرف إيه عن البسيط</h2>
       </div>
-      <div class="feature-grid">
-        <article class="feature-card" data-reveal>
-          <span class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4-8 4-8-4 8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 17l8 4 8-4"/></svg>
-          </span>
-          <h3>شرح منظم</h3>
-          <p>محتوى مرتب حسب مجموعتك وموضوعات المنهج، مش مبعتر.</p>
+      <div class="trust-grid">
+        <article class="trust-card">
+          <h3>مكان الحصص</h3>
+          <p data-site="location">الحصص في قاعات د محمود بلاسي، والعنوان التفصيلي بيتبعت على واتساب مع تأكيد الحجز.</p>
+          <a class="btn btn-outline btn-sm" href="https://wa.me/201018157098" target="_blank" rel="noopener">اسأل عن المكان</a>
         </article>
-        <article class="feature-card" data-reveal>
-          <span class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h5M10 17h5"/></svg>
-          </span>
-          <h3>ملازم وملفات</h3>
-          <p>كل الملفات المسموح بها متاحة لك في حسابك، جاهزة للتحميل.</p>
+        <article class="trust-card">
+          <h3>الأسعار</h3>
+          <p data-site="prices-note">الاشتراك الشهري لكل مجموعة مكتوب في قسم المجموعات فوق، ومفيش رسوم مخفية.</p>
+          <a class="btn btn-outline btn-sm" href="#groups">شوف المجموعات والأسعار</a>
         </article>
-        <article class="feature-card" data-reveal>
-          <span class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M9 16l2 2 4-4"/></svg>
-          </span>
-          <h3>حضور ومتابعة</h3>
-          <p>تابع حضورك ودرجاتك واعرف تقدمك أولاً بأول.</p>
+        <article class="trust-card">
+          <h3>اللي بيميّز البسيط</h3>
+          <p>ملازم مطبوعة، سبورة لكل فكرة، امتحانات بتتصحح، وحساب لكل طالب وولي أمر.</p>
+          <a class="btn btn-outline btn-sm" href="#material">شوف السبورات والملازم</a>
         </article>
-        <article class="feature-card" data-reveal>
-          <span class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-          </span>
-          <h3>امتحانات وتقييم</h3>
-          <p>تدريب مستمر يوريك نقاط القوة وإيه اللي محتاج مراجعة.</p>
-        </article>
-        <article class="feature-card" data-reveal>
-          <span class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 01-8 0V4z"/><path d="M16 5h3v2a3 3 0 01-3 3M8 5H5v2a3 3 0 003 3"/><path d="M12 13v4M9 21h6M10 21c0-2 1-3 2-4 1 1 2 2 2 4"/></svg>
-          </span>
-          <h3>نقاط ولوحة شرف</h3>
-          <p>نقاط XP وترتيب بين زمايلك، والجهد بيبان مش بيتنسى.</p>
-        </article>
-        <article class="feature-card feature-card--soon" data-reveal>
-          <span class="feature-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-8 8H8l-4 3v-6a8 8 0 018-8h1"/><path d="M8 11h8M8 15h5"/></svg>
-          </span>
-          <h3>اسأل بلاسي <span class="soon-badge">قيد التطوير</span></h3>
-          <p>تبعت سؤالك والدكتور يرد بنفسه، من غير ما تسيب المنصة.</p>
-        </article>
+      </div>
+      <div class="reviews-wrap" data-reviews-wrap hidden>
+        <h3 class="reviews-title">آراء الطلبة</h3>
+        <div id="trust-reviews" class="reviews-grid"></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ GROUPS ============ -->
-  <section id="groups" class="section groups-section">
-    <div class="amb" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="container">
-      <div class="section-heading" data-reveal>
-        <span class="eyebrow">المجموعات</span>
-        <h2>اختار مجموعتك</h2>
-        <p>المجموعات المتاحة بتظهر هنا، وبتختارها أثناء التسجيل.</p>
-        <span class="divider" aria-hidden="true"></span>
-      </div>
-      <div id="public-groups" class="group-grid">
-        <div class="loading-card">جاري تحميل المجموعات…</div>
-      </div>
-      <p class="groups-note" data-reveal>
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
-        <span data-site="prices-note">مش لاقي مجموعتك؟ سجّل حسابك واختار «بدون مجموعة»، ونتواصل معاك لتحديد المجموعة المناسبة.</span>
-      </p>
-    </div>
-  </section>
-
-  <!-- ============ CTA ============ -->
   <section class="cta-section">
     <div class="container cta-inner" data-reveal>
       <div>
@@ -946,6 +1019,7 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
       <a href="login.html">تسجيل الدخول</a>
       <a href="register.html">حساب جديد</a>
       <a href="#groups">المجموعات</a>
+      <a href="parent.html">متابعة ولي الأمر</a>
     </nav>
     <span class="footer-legal">© <span id="year"></span> جميع الحقوق محفوظة</span>
   </div>
@@ -954,7 +1028,7 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
 <div id="toast" class="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=20261226b"></script>
+<script src="app.js?v=20261226c"></script>
 <script>
 /* ---------- تحسينات الصفحة الرئيسية فقط (مفيش لمس لمنطق app.js) ---------- */
 (function () {

@@ -1330,3 +1330,118 @@ body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *)::after{
 @media(prefers-reduced-motion:reduce){
   body.dashboard-page::before,body.dashboard-page::after{animation:none}
 }
+
+
+/* ==========================================================================
+   2026-12-26 — دفعة المراجعة: كروت على قد الشاشة، شريط واحد ثابت، وخانات
+   كل واحدة في سطرها. مفيش اسم كلاس قديم اتغيّر.
+   ========================================================================== */
+
+/* ---------- الموبايل: كل خانة في سطر لوحدها (بدل ما النص يتقص) ---------- */
+@media(max-width:700px){
+  body.dashboard-page .inline-form{grid-template-columns:1fr}
+  body.dashboard-page .inline-form label{width:100%}
+  body.dashboard-page .inline-form .check-label{justify-self:start}
+  body.dashboard-page .inline-form input,
+  body.dashboard-page .inline-form select,
+  body.dashboard-page .inline-form textarea{width:100%;min-width:0;font-size:16px}   /* 16px: مفيش زوم أوتوماتيك على iOS */
+  body.dashboard-page .app-tabs{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+  body.dashboard-page .app-tab{font-size:9.5px;padding:7px 1px 6px}
+  body.dashboard-page .app-tab svg{width:18px;height:18px}
+  body.dashboard-page .tabs{margin-inline:0;padding:5px}
+  body.dashboard-page .table-wrap{overflow:visible}
+  body.dashboard-page .table-wrap table{min-width:0;width:100%}
+  body.dashboard-page .panel{padding:14px}
+  body.dashboard-page .container.dashboard,body[data-page="app"] .container.dashboard{width:calc(100% - 24px)}
+  body.dashboard-page .table-wrap td{grid-template-columns:78px minmax(0,1fr);gap:8px}
+  body.dashboard-page .table-wrap td > *{min-width:0;max-width:100%}
+  body.dashboard-page .table-wrap td input,
+  body.dashboard-page .table-wrap td select,
+  body.dashboard-page .table-wrap td textarea{width:100%;font-size:16px}
+  body.dashboard-page .table-wrap td .btn{width:100%}
+}
+/* أي تاب أو لوحة ما تتغطاش بالشريط الثابت */
+body.dashboard-page .tab-panel,body.dashboard-page .app-panel{scroll-margin-top:76px}
+
+/* ---------- زر رفع ملف بالعربي ---------- */
+.file-btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.file-btn span{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--hair,#e3e9ee);background:#fff;border-radius:10px;padding:8px 13px;font-size:12px;font-weight:800;color:#0B2237;white-space:nowrap}
+.file-btn span::before{content:"";width:15px;height:15px;background:currentColor;opacity:.6;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7.5 8.5 12 4l4.5 4.5'/%3E%3Cpath d='M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7.5 8.5 12 4l4.5 4.5'/%3E%3Cpath d='M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16'/%3E%3C/svg%3E") center/contain no-repeat}
+.file-btn:hover span{border-color:#cbd6df;background:#F7FAFC}
+.file-btn input[type=file]{display:none}
+
+/* ---------- الامتحانات: شبكة تصحيح ---------- */
+.panel-sub{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 12px}
+.panel-sub h3{margin:0;font-size:14px;color:#0B2237}
+.grade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.grade-cell{display:grid;gap:6px;background:#F7FAFC;border:1px solid rgba(15,44,70,.08);border-radius:12px;padding:10px 12px}
+.grade-cell span{font-size:12px;font-weight:800;color:#31485C}
+.grade-cell input{border:1px solid #dfe5e9;border-radius:9px;padding:9px 10px;font-size:14px;background:#fff;width:100%}
+.exam-score{display:grid;gap:6px;justify-items:end;font-weight:800;color:#0B2237;font-size:15px}
+.exam-score em{font-style:normal;color:#93A2AE;font-size:12px}
+.exam-score .qbar{width:64px;height:5px;border-radius:99px;background:#EDF1F5;overflow:hidden}
+.exam-score .qbar i{display:block;height:100%;width:calc(var(--p,0) * 1%);background:linear-gradient(90deg,#D8AD59,#E9C57F)}
+
+/* ---------- النقاط ولوحة الشرف ---------- */
+.points-wrap{display:grid;gap:14px}
+.points-total{display:flex;align-items:baseline;gap:8px;padding:14px 16px;border-radius:14px;background:linear-gradient(165deg,#173D5D,#0B2237);color:#fff}
+.points-total b{font-size:30px;font-weight:900;color:#F1D9A6;font-variant-numeric:tabular-nums}
+.points-total span{font-size:12px;color:#C7D3DD}
+.leaderboard-item.is-me{background:#FBF3E3;box-shadow:inset 0 0 0 1px rgba(216,173,89,.45)}
+
+/* ---------- اسأل بلاسي ---------- */
+.ask-form{display:grid;gap:10px;margin-bottom:14px}
+.ask-form textarea{border:1px solid #dfe5e9;border-radius:12px;padding:12px;font:inherit;font-size:14px;resize:vertical;background:#fff;color:#172b3c}
+.ask-form textarea:focus{outline:0;border-color:#D8AD59;box-shadow:0 0 0 3px rgba(216,173,89,.16)}
+.qa-list{display:grid;gap:12px}
+.qa-card{border:1px solid rgba(15,44,70,.09);border-radius:14px;padding:13px 15px;background:#fff;box-shadow:0 1px 2px rgba(15,44,70,.04)}
+.qa-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.qa-head b{font-size:13px;color:#0B2237}
+.qa-head small{font-size:11px;color:#93A2AE}
+.qa-q{margin:0 0 4px;font-size:13.5px;line-height:1.85;color:#22384A}
+.qa-card > small{font-size:11px;color:#93A2AE}
+.qa-a{margin-top:10px;border-radius:11px;background:#F5F8FA;border:1px solid rgba(15,44,70,.06);padding:10px 12px}
+.qa-a b{display:block;font-size:11.5px;color:#8A6220;margin-bottom:4px}
+.qa-a p{margin:0;font-size:13px;line-height:1.85;color:#2C4256}
+.qa-wait{margin-top:8px;font-size:11.5px;color:#8A6220;font-weight:700}
+.qa-form{display:flex;gap:8px;margin-top:10px;align-items:flex-start}
+.qa-form textarea{flex:1;border:1px solid #dfe5e9;border-radius:10px;padding:9px 11px;font:inherit;font-size:13px;resize:vertical;background:#fff}
+.small-note{font-size:12px;margin:6px 0 0}
+
+/* ---------- أرقام لاتينية على طول في الجداول والأرقام ---------- */
+body.dashboard-page table,body.dashboard-page .bal,body.dashboard-page .metric-card strong,
+body.dashboard-page .points-total b,body.dashboard-page .exam-score{font-variant-numeric:tabular-nums}
+
+/* ---------- بطاقة المجموعة على الصفحة العامة: عناوين للأرقام ---------- */
+.group-card .group-facts{display:grid;gap:4px;margin:10px 0 0;padding:0;list-style:none}
+.group-card .group-facts li{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:#71808F}
+.group-card .group-facts b{color:#0B2237;font-weight:800}
+.group-card .group-facts .ltr-num{direction:ltr;unicode-bidi:isolate}
+
+/* ---------- لوحة الطالب الجديدة ---------- */
+body.dashboard-page .student-hero{display:flex;align-items:center;justify-content:space-between;gap:14px}
+body.dashboard-page .student-id{display:flex;align-items:center;gap:12px;min-width:0}
+body.dashboard-page .student-id h1{font-size:clamp(18px,4.4vw,24px);margin:0 0 3px;color:var(--navy-ink,#0B2237);font-weight:800}
+body.dashboard-page .student-id h1 em{font-style:normal;color:var(--gold-ink,#8A6220)}
+body.dashboard-page .student-id p{margin:0;font-size:12px;color:#71808F}
+body.dashboard-page .student-id p b{color:#31485C}
+body.dashboard-page .avatar{
+  width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(160deg,#173D5D,#0B2237);color:#F1D9A6;font-weight:900;font-size:20px;
+  box-shadow:0 8px 18px -10px rgba(15,44,70,.7);
+}
+body.dashboard-page .avatar img{width:100%;height:100%;object-fit:cover}
+.progress-num{font-size:15px;font-weight:900;color:#0B2237;font-variant-numeric:tabular-nums}
+.progress-bar{height:10px;border-radius:99px;background:#EDF1F5;overflow:hidden;margin:2px 0 8px}
+.progress-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#D8AD59,#E9C57F);transition:width .5s ease}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px dashed rgba(15,44,70,.18);background:#F7FAFC;color:#8A98A6;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:800}
+.badge--on{border-style:solid;border-color:rgba(216,173,89,.55);background:#FBF3E3;color:#8A6220}
+body.dashboard-page .news-list{display:grid;gap:10px}
+.news-card{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid rgba(15,44,70,.09);border-radius:13px;padding:12px 14px}
+.news-card .pill{flex:none;background:#fbf3e3;color:#8A6220}
+.news-card b{display:block;font-size:13px;color:#0B2237;margin-bottom:2px}
+.news-card p{margin:0;font-size:12px;line-height:1.9;color:#6C7C8B}
+.news-card small{display:block;margin-top:5px;font-size:10.5px;color:#93A2AE}
+.qa-img{display:block;margin:8px 0;max-width:260px;border-radius:12px;overflow:hidden;border:1px solid rgba(15,44,70,.1)}
+.qa-img img{display:block;width:100%;height:auto}
