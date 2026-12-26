@@ -869,3 +869,329 @@ body.dashboard-page .next-body small{display:block;font-size:11px;font-weight:60
 .brand-mark--logo{background:transparent;color:inherit;font-size:0;padding:0;overflow:hidden;border-radius:14px}
 .brand-mark--logo img{width:100%;height:100%;display:block}
 @media (max-width:600px){.brand-mark--logo{border-radius:11px}}
+
+/* ==========================================================================
+   أغلفة الملازم على الموبايل: عمودين بدل عمود واحد
+   صور الأغلفة في المستودع عرضها 560px (الفيزياء) و480px (المتكاملة).
+   بعمود واحد على 390px الغلاف بيتعرض 358px، وده محتاج ~1074px على شاشة
+   DPR 3، فالبراوزر بيكبّر الصورة ~2x فتبان مش واضحة. عمودين بيخلّوها 172px
+   = 516px على DPR 3، يعني في حدود المصدر. (الحل النهائي للشاشات الكبيرة
+   أغلفة أصلية أعلى دقة، مش CSS.)
+   ========================================================================== */
+@media (max-width:600px){
+  body[data-page="home"] .gallery-grid.gallery-grid--covers{grid-template-columns:repeat(2,1fr);gap:10px}
+  body[data-page="home"] .gallery-grid--covers .gallery-card figcaption{padding:10px 11px 12px;gap:2px}
+  body[data-page="home"] .gallery-grid--covers .gallery-card figcaption b{font-size:12px;line-height:1.5}
+  body[data-page="home"] .gallery-grid--covers .gallery-card figcaption small{font-size:9.5px;line-height:1.6}
+}
+
+/* ==========================================================================
+   الوضع الليلي — [data-theme="dark"]
+   خامل 100% لحد ما السمة تتحط على html أو body (مفيش زرار هنا، ولا تعديل HTML).
+   كل السيلكتورات محصورة في body.dashboard-page، يعني اللوحات الأربعة والشل بس؛
+   الصفحة الرئيسية وصفحات الدخول مش بتتأثر.
+   ملحوظة: الشل (app.html) بيفتح اللوحات في iframe، والسمة مش بتتوارث للفريم،
+   فالفريم لازم ياخد data-theme بنفسه (app.js) قبل ما الزرار يشتغل جوه الشل.
+   ========================================================================== */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *){
+  --navy-ink:#E9F0F7;
+  --gold-ink:#E8C57E;
+  --hair:rgba(255,255,255,.10);
+  --hair-soft:rgba(255,255,255,.055);
+  --sh-1:0 1px 2px rgba(0,0,0,.35);
+  --sh-2:0 2px 4px rgba(0,0,0,.30),0 14px 30px -14px rgba(0,0,0,.55);
+  --sh-3:0 20px 44px -20px rgba(0,0,0,.70);
+  --paper-2:#0A1A28;
+  --ink:#E6EDF4;--muted:#93A6B5;--line:rgba(255,255,255,.10);
+  --paper:#0A1D2C;--white:#0E2233;
+  background:
+    radial-gradient(1200px 420px at 88% -140px,rgba(216,173,89,.10),transparent 70%),
+    radial-gradient(900px 380px at 0% -120px,rgba(90,150,210,.07),transparent 70%),
+    #07131F;
+  color:#DCE6EF;
+}
+
+/* ---------- الهيدر + البراند ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .dash-header{
+  background:rgba(9,24,38,.86);border-bottom-color:var(--hair);box-shadow:0 1px 0 rgba(0,0,0,.4);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .brand{color:#E9F0F7}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .brand small{color:#93A6B5}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .user-menu{color:#A9BCCB}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .user-menu .btn-sm{
+  background:#12293C;border-color:rgba(255,255,255,.12);color:#C3D2DE;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .user-menu .btn-sm:hover{
+  border-color:rgba(255,255,255,.26);color:#fff;
+}
+
+/* ---------- رأس الصفحة ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-hero p,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .welcome-row p.muted,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .panel > .muted,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) p.muted{color:#93A6B5}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .date-chip{
+  background:#12293C;border-color:var(--hair);color:#B7C7D4;box-shadow:none;
+}
+
+/* ---------- شريط التابات (المدرس/السكرتارية/الشل) ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .tabs,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .shell-tabs{
+  background:rgba(9,24,38,.82);border-color:var(--hair);box-shadow:none;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .tabs .tab,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .shell-tabs .tab{color:#9FB2C1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .tabs .tab:hover,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .shell-tabs .tab:hover{
+  background:rgba(255,255,255,.06);color:#E9F0F7;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .tabs .tab.active,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .shell-tabs .tab.active{
+  background:linear-gradient(165deg,#1E4C72,#123049);color:#fff;box-shadow:0 10px 22px -14px rgba(0,0,0,.9);
+}
+
+/* ---------- تابات الطالب (تطبيق) ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-tab{color:#9FB2C1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-tab:hover{
+  background:rgba(255,255,255,.06);border-color:var(--hair);color:#E9F0F7;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-tab.active{
+  background:linear-gradient(165deg,#1E4C72,#123049);color:#fff;box-shadow:0 10px 22px -14px rgba(0,0,0,.9);
+}
+@media(max-width:700px){
+  body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-tabs{
+    background:rgba(9,24,38,.96);border-top-color:var(--hair);box-shadow:0 -14px 34px -24px rgba(0,0,0,.9);
+  }
+  body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-tab.active{
+    background:transparent;box-shadow:none;color:#E9F0F7;
+  }
+  body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-tab.active svg{color:#E8C57E}
+}
+
+/* ---------- الكروت ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .panel,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-card,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-row,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .data-row,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-top,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-item,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .note-card,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .index-card,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .leaderboard-item,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-board,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-row,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .next-item{
+  background:#0E2233;border-color:var(--hair);box-shadow:var(--sh-1);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-row{background:#0B1D2B;border-color:var(--hair-soft)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .panel-heading{border-bottom-color:var(--hair-soft)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-card span,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-card small{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-head{color:#A9BCCB}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-row small,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .data-row small{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .data-row{color:#C6D5E1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .data-row:hover{border-color:rgba(255,255,255,.22)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-row .bar,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-bar,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .index-bar,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-bar{background:rgba(255,255,255,.10)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-bar b,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-legend i.due{background:rgba(255,255,255,.16)}
+
+/* ---------- الجداول ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap{
+  background:#0E2233;border-color:var(--hair);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap thead th{
+  background:#0B2030;color:#93A6B5;border-bottom-color:var(--hair);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap tbody td{
+  color:#C6D5E1;border-bottom-color:var(--hair-soft);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap tbody tr:hover{background:rgba(255,255,255,.04)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap code{background:#162C3E;color:#A9BCCB}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) input.inline-edit{color:#E9F0F7}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) input.inline-edit:hover{
+  background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) input.inline-edit:focus{background:#0A1D2C}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap:empty::after{
+  background:
+    linear-gradient(#16293A,#16293A) 0 0/100% 14px no-repeat,
+    linear-gradient(#122433,#122433) 0 30px/100% 14px no-repeat,
+    linear-gradient(#122433,#122433) 0 60px/100% 14px no-repeat,
+    linear-gradient(#122433,#122433) 0 90px/100% 14px no-repeat;
+}
+
+/* ---------- الفورمز والحقول ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-form{
+  background:linear-gradient(180deg,#0F2537,#0B1F2E);border-color:var(--hair);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-form label,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .form-stack label{color:#9FB2C1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-form input,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-form select,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .form-stack input,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .form-stack select{
+  background-color:#0A1D2C;border-color:rgba(255,255,255,.14);color:#E6EDF4;box-shadow:inset 0 1px 0 rgba(0,0,0,.25);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-form input::placeholder,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .form-stack input::placeholder{color:#6C8091}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-form input:hover,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-form select:hover,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .form-stack input:hover{border-color:rgba(255,255,255,.26)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-form input:focus,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-form select:focus,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .form-stack input:focus,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .form-stack select:focus{background-color:#0C2233;border-color:#C9A257}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-form select,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .form-stack select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239FB2C1' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 12px center;background-size:14px;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .site-quick-form label{color:#C6D5E1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .site-quick-form textarea{
+  background:#0A1D2C;border-color:rgba(255,255,255,.14);color:#E6EDF4;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .site-quick-form small{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .btn-ghost{
+  background:#12293C;border-color:rgba(255,255,255,.14);color:#C3D2DE;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .btn-outline{
+  background:transparent;border-color:rgba(255,255,255,.30);color:#E9F0F7;
+}
+
+/* ---------- الحالة الفاضية + المودال + الشيبس ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .empty-state{
+  background:#0C1F2E;border-color:rgba(255,255,255,.16);color:#93A6B5;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .empty-state::before{background:#5A7285}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) #shell-loading{background:#0E2233;box-shadow:var(--sh-2)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) #shell-loading::before{border-color:rgba(255,255,255,.16);border-top-color:#D8AD59}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .modal-card{
+  background:#0E2233;border-color:rgba(255,255,255,.08);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .modal-close{background:#162C3E;color:#A9BCCB}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill.ok{background:rgba(29,107,88,.24);color:#74D6B7}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill.due{background:rgba(154,91,24,.26);color:#E8B573}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill--task{background:rgba(216,173,89,.16);color:#E8C57E}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill--msg{background:rgba(60,120,170,.22);color:#A9CBE6}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill--att{background:rgba(47,107,69,.24);color:#8FD3A8}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill--grade{background:rgba(74,63,114,.30);color:#C0B6E6}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill--money{background:rgba(141,58,48,.26);color:#E79C92}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill--muted{background:rgba(255,255,255,.08);color:#A9BCCB}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .seats-full{background:rgba(163,39,27,.26);color:#F0A79C}
+
+/* ---------- تقدم الطالب ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-now span{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-trend{color:#A9BCCB}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-trend.is-up{color:#74D6B7}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-trend.is-down{color:#E79C92}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-trend.is-flat{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-item{color:#C6D5E1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-score{color:#A9BCCB}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-weak{
+  background:rgba(216,173,89,.12);border-color:rgba(216,173,89,.30);color:#D9C08A;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-weak b{color:#F1D9A6}
+
+/* ---------- كروت النوت + الفهرس ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .note-card .note-detail,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .index-card .index-say{color:#93A6B5}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .note-card .note-date{color:#7E93A4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .leaderboard-item{color:#C6D5E1}
+
+/* ---------- المدفوعات + المتأخرات + الحصص القادمة ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-legend{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-foot{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-foot b{color:#C6D5E1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-meta,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-pcts span.is-zero{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-pcts span{color:#74D6B7}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-pcts span.due,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-total,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-amt{color:#E79C92}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-group-head{color:#8FA3B4;border-bottom-color:var(--hair-soft)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-group-head b{color:#C6D5E1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-main small{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-wa.is-off{
+  background:rgba(255,255,255,.06);color:#7E93A4;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .next-date{
+  background:rgba(216,173,89,.14);border-color:rgba(216,173,89,.30);color:#E8C57E;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .next-body small{color:#8FA3B4}
+
+/* ---------- بيانات الدخول ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .cred-row>span{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .cred-row>b{color:#E9F0F7}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .cred-val{
+  background:#0A1D2C;border-color:var(--hair);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .cred-val code{color:#E6EDF4}
+
+/* ---------- الشل ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .shell-panel{background:#0E2233;border-color:var(--hair)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .shell-frame{background:transparent}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .shell-note{color:#8FA3B4}
+/* الباركود لازم يفضل أسود على أبيض علشان الكاميرا تقراه */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .qr-holder{background:#fff}
+
+/* ---------- اللي فاضل من الأسطح: الجدول ككروت على الموبايل، القوائم الهادية،
+   ورقة المزيد، سكيلتون التحميل، وحقول القيمة ---------- */
+@media(max-width:700px){
+  body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap tr{
+    background:#0E2233;border-color:var(--hair);box-shadow:var(--sh-1);
+  }
+  body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) > .app-tabs{
+    background:rgba(9,24,38,.96);border-top-color:var(--hair);
+  }
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap td::before{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap select{color:#C6D5E1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap select:hover{background-color:rgba(255,255,255,.05)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap select:focus{background-color:#0A1D2C}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .table-wrap code{background:#162C3E;color:#A9BCCB}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-edit{color:#C6D5E1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-edit:hover{background-color:rgba(255,255,255,.05)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-edit:focus{background-color:#0A1D2C}
+
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .quiet-item{background:#0E2233;border-color:var(--hair)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .quiet-row:hover{background:rgba(255,255,255,.04)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .quiet-main small,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .quiet-val em{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .quiet-row svg{color:#5E7A8F}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .quiet-detail{
+  background:#0B1D2B;border-top-color:rgba(255,255,255,.10);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .quiet-detail dt{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .quiet-detail dd{color:#C6D5E1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .quiet-detail .qbar{background:rgba(255,255,255,.10)}
+
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .row-card{background:#0E2233;border-color:var(--hair)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .row-card .rc-meta{color:#8FA3B4}
+
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .empty-card{
+  background:#0C1F2E;border-color:rgba(255,255,255,.16);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .empty-card svg{color:#5A7285}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .empty-card b{color:#C6D5E1}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .empty-card span{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .skel-row{
+  background:linear-gradient(90deg,#12242F 25%,#1A3140 37%,#12242F 63%);background-size:400% 100%;
+}
+
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-sheet{background:rgba(3,10,17,.6)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-sheet-card{background:#0E2233}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-sheet-close{background:#162C3E;color:#A9BCCB}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-sheet-item:hover{background:rgba(255,255,255,.06)}
+
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .cap-count{color:#A9BCCB}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .bal-due{color:#E79C92}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .bal-ahead{color:#74D6B7}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .bal-ok,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .bal-due-date{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .form-hint,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .roster-head .muted{color:#8FA3B4}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) [id$="qr-code"]{background:#162C3E;color:#A9BCCB}
