@@ -1287,32 +1287,52 @@ body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-weak{
 }
 
 /* ==========================================================================
-   خلفية فيزياء متحركة: شبكة ورق رسم بياني + نقط، بتتحرك بخطوات بطيئة
-   (steps بدل حركة مستمرة: إعادة رسم مرة كل ~ثانية بدل 60 مرة، مفيش JS ولا canvas)
+   خلفية فيزياء متحركة — طبقتين متحركتين:
+   ١) جزيئات (نقط) بتتحرك بسرعة ملحوظة (~6px في الثانية)
+   ٢) معادلات فيزياء + دائرة مدار باهتة، بتتحرك في الاتجاه التاني أبطأ (parallax)
+   الحركة كلها transform على طبقة واحدة (compositor) — مفيش JS ولا canvas
+   ولا صور بتتحمّل من الشبكة. الدورة مقفولة على نفسها (الحركة = مقاس التكرار)
+   فمفيش أي قفزة. بتقف تمامًا مع prefers-reduced-motion.
    ========================================================================== */
 body.dashboard-page{position:relative}
+body.dashboard-page::before,
+body.dashboard-page::after{
+  content:"";position:fixed;inset:-16%;z-index:0;pointer-events:none;
+  background-repeat:repeat;will-change:transform;
+}
+/* جزيئات */
 body.dashboard-page::before{
-  content:"";position:fixed;inset:-14%;z-index:0;pointer-events:none;
   background-image:
-    repeating-linear-gradient(0deg,rgba(15,44,70,.055) 0 1px,transparent 1px 88px),
-    repeating-linear-gradient(90deg,rgba(15,44,70,.055) 0 1px,transparent 1px 88px),
-    radial-gradient(circle,rgba(15,44,70,.10) 1.1px,transparent 1.4px);
-  background-size:88px 88px,88px 88px,176px 176px;
-  background-position:0 0,0 0,44px 44px;
-  animation:fieldDrift 150s steps(150,end) infinite;
+    radial-gradient(circle,rgba(15,44,70,.30) 2.2px,transparent 2.9px),
+    radial-gradient(circle,rgba(15,44,70,.17) 1.5px,transparent 2.1px),
+    radial-gradient(circle,rgba(169,123,46,.26) 2.8px,transparent 3.5px);
+  background-size:150px 150px;
+  background-position:0 0,40px 70px,100px 30px;
+  animation:fieldDriftA 26s linear infinite;
 }
+/* مدار + معادلات */
+body.dashboard-page::after{
+  background-image:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23A97B2E'%20fill-opacity='.30'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23A97B2E'%20stroke-opacity='.26'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 50% 50%,transparent 64%,rgba(15,44,70,.14) 65%,transparent 66%);
+  background-size:420px 420px;
+  animation:fieldDriftB 44s linear infinite;
+}
+@keyframes fieldDriftA{from{transform:translate3d(0,0,0)}to{transform:translate3d(-150px,-150px,0)}}
+@keyframes fieldDriftB{from{transform:translate3d(0,0,0)}to{transform:translate3d(420px,-420px,0)}}
 body.dashboard-page main.dashboard{position:relative;z-index:1}
-@keyframes fieldDrift{
-  from{background-position:0 0,0 0,44px 44px}
-  to{background-position:88px 44px,88px 44px,132px 88px}
-}
+/* الوضع الليلي: النقط أخضر مزرق ودهبي أوضح، والمعادلات دهبي فاتح */
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *)::before{
   background-image:
-    repeating-linear-gradient(0deg,rgba(241,217,166,.055) 0 1px,transparent 1px 88px),
-    repeating-linear-gradient(90deg,rgba(241,217,166,.055) 0 1px,transparent 1px 88px),
-    radial-gradient(circle,rgba(127,220,207,.16) 1.1px,transparent 1.4px);
-  background-size:88px 88px,88px 88px,176px 176px;
+    radial-gradient(circle,rgba(127,220,207,.42) 2.4px,transparent 3.1px),
+    radial-gradient(circle,rgba(241,217,166,.30) 1.6px,transparent 2.2px),
+    radial-gradient(circle,rgba(241,217,166,.46) 2.8px,transparent 3.6px);
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *)::after{
+  background-image:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23F1D9A6'%20fill-opacity='.26'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23F1D9A6'%20stroke-opacity='.22'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 50% 50%,transparent 64%,rgba(241,217,166,.16) 65%,transparent 66%);
 }
 @media(prefers-reduced-motion:reduce){
-  body.dashboard-page::before{animation:none}
+  body.dashboard-page::before,body.dashboard-page::after{animation:none}
 }
