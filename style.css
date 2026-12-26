@@ -1197,8 +1197,9 @@ body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .roster-head .
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) [id$="qr-code"]{background:#162C3E;color:#A9BCCB}
 
 /* ==========================================================================
-   الوضع الليلي جولة تانية: لون أكتر وعمق، بنفس بالِت الصفحة الرئيسية
-   (أساس #07121D، كريم #0E2134، دهبي #F1D9A6/#D8AD59، وأخضر مزرق للتأكيد)
+   الوضع الليلي جولة تانية: ورقة كتاب تحت لمبة — مش لوحة ألعاب
+   أساس كحلي غامق، أسطح شبه مسطحة بحد شعري رفيع، دهبي واحد كأكسنت،
+   وأخضر مزرق للحالة بس (شيبس صغير). مفيش تدرّجات على الكروت ولا هالات.
    ========================================================================== */
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *){
   --teal:#3FBFAE;
@@ -1206,133 +1207,119 @@ body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *){
   --gold-ink:#F1D9A6;
   --navy-ink:#E9F1F8;
   --muted:#9DB0BF;
-  --line:rgba(241,217,166,.14);
-  --hair:rgba(241,217,166,.16);
-  --hair-soft:rgba(241,217,166,.09);
+  --line:rgba(241,217,166,.12);
+  --hair:rgba(241,217,166,.13);
+  --hair-soft:rgba(241,217,166,.08);
   --paper:#0B1B2B;
   --white:#0E2134;
   --paper-2:#0E2134;
-  background:
-    radial-gradient(760px 420px at 92% -80px,rgba(216,173,89,.20),transparent 68%),
-    radial-gradient(700px 420px at 4% 8%,rgba(63,191,174,.13),transparent 66%),
-    radial-gradient(900px 520px at 50% 112%,rgba(216,173,89,.10),transparent 70%),
-    #07121D;
+  --sh-1:0 1px 2px rgba(0,0,0,.30);
+  --sh-2:0 10px 24px -20px rgba(0,0,0,.85);
+  --sh-3:0 18px 40px -26px rgba(0,0,0,.9);
+  background:#07121D;
   color:#E7EEF5;
 }
 
-/* ---------- عمق للكروت: حافة دهبية خفيفة فوق، وظل أغمق تحت ---------- */
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .panel{
-  background:linear-gradient(178deg,#102738,#0C1F2E 62%,#0B1C29);
-  border-color:var(--hair);
-  box-shadow:inset 0 1px 0 rgba(241,217,166,.10),0 22px 44px -30px rgba(0,0,0,.95);
-}
+/* ---------- الأسطح: مسطحة، حد شعري، وظل خفيف ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .panel,
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-card,
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-board,
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-top,
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .index-card{
-  background:linear-gradient(165deg,#13293B,#0D2030);
-  border-color:var(--hair);
-  box-shadow:inset 0 1px 0 rgba(241,217,166,.09),0 18px 34px -26px rgba(0,0,0,.9);
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .index-card,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-row,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .data-row,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-item,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .note-card,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .row-card,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .quiet-item,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .leaderboard-item,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-row,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .next-item{
+  background:#0E2134;
+  border:1px solid var(--hair);
+  box-shadow:var(--sh-2);
 }
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-card::after{
-  width:4px;background:linear-gradient(180deg,#F1D9A6,rgba(216,173,89,.12));
+  width:3px;background:rgba(216,173,89,.75);
 }
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-card:nth-child(even)::after{
-  background:linear-gradient(180deg,#7FDCCF,rgba(63,191,174,.12));
+  background:rgba(216,173,89,.75);
 }
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-card strong,
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-kpis .metric-card strong{
-  color:#F4F8FC;
-}
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .panel-heading{border-bottom-color:var(--hair-soft)}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-kpis .metric-card strong{color:#F2F7FB}
 
-/* ---------- أشرطة التابات: الشيبس النشط بحد دهبي ---------- */
+/* ---------- الهيدر والتابات: حد شعري، من غير هالات ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .dash-header{
+  background:rgba(7,18,29,.94);border-bottom:1px solid var(--hair);box-shadow:none;
+}
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .tabs .tab.active,
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .shell-tabs .tab.active,
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .app-tab.active{
-  background:linear-gradient(165deg,#1F4E75,#123049);
-  color:#fff;
-  box-shadow:inset 0 0 0 1px rgba(241,217,166,.28),0 12px 24px -16px rgba(0,0,0,.95);
+  background:#17364F;color:#F2F7FB;
+  box-shadow:inset 0 0 0 1px rgba(241,217,166,.20);
 }
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .dash-header{
-  border-bottom-color:rgba(241,217,166,.14);
-  box-shadow:0 1px 0 rgba(0,0,0,.5),0 18px 34px -30px rgba(216,173,89,.35);
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .panel-heading{border-bottom-color:var(--hair-soft)}
+
+/* ---------- الأشرطة: دهبي واحد، من غير تدرّج لأخضر ---------- */
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-row .bar i,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-bar i,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .index-bar i,
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-bar i{
+  background:#D8AD59;
+}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-bar.is-low i{background:#C4744B}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-weak{
+  background:rgba(216,173,89,.10);border-color:rgba(241,217,166,.26);color:#EAD8AE;
 }
 
-/* ---------- التأكيد الإيجابي أخضر مزرق، والسلبي نحاسي ---------- */
+/* ---------- الحالة بس هي اللي بتاخد لون: أخضر مزرق صغير ---------- */
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill.ok,
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill--att{background:rgba(63,191,174,.16);color:#7FDCCF}
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-pcts span,
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-trend.is-up,
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .bal-ahead{color:#7FDCCF}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill--att{background:rgba(63,191,174,.14);color:#8FE3D6}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-trend.is-up{color:#8FE3D6}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .bal-ahead{color:#8FE3D6}
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill.due,
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill--money{background:rgba(196,116,66,.18);color:#F0B08A}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill--money{background:rgba(196,116,66,.16);color:#F0B08A}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-pcts span{color:#E8C57E}
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-pcts span.due,
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-total,
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-amt,
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .bal-due{color:#F0B08A}
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-pcts span.is-zero{color:#8CA0B0}
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .metric-row .bar i,
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-bar i,
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .index-bar i,
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-bar i{
-  background:linear-gradient(90deg,#D8AD59,#F1D9A6 60%,#7FDCCF);
-}
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-bar.is-low i{
-  background:linear-gradient(90deg,#C4744B,#F0B08A);
-}
-body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .prog-weak{
-  background:linear-gradient(180deg,rgba(216,173,89,.16),rgba(216,173,89,.08));
-  border-color:rgba(241,217,166,.32);color:#EAD8AE;
-}
 
 /* ==========================================================================
-   خلفية فيزياء متحركة — طبقتين متحركتين:
-   ١) جزيئات (نقط) بتتحرك بسرعة ملحوظة (~6px في الثانية)
-   ٢) معادلات فيزياء + دائرة مدار باهتة، بتتحرك في الاتجاه التاني أبطأ (parallax)
-   الحركة كلها transform على طبقة واحدة (compositor) — مفيش JS ولا canvas
-   ولا صور بتتحمّل من الشبكة. الدورة مقفولة على نفسها (الحركة = مقاس التكرار)
-   فمفيش أي قفزة. بتقف تمامًا مع prefers-reduced-motion.
+   خلفية هادية: شبكة ورق رسم بياني ثابتة + معادلات بتتحرك ببطء شديد
+   مفيش نقط متوهجة. الحركة transform على طبقة واحدة، 90 ثانية للدورة،
+   يعني ~4.7px في الثانية — باينة لو بصّيت، ومش بتلفت. بتقف مع reduced-motion.
    ========================================================================== */
 body.dashboard-page{position:relative}
 body.dashboard-page::before,
 body.dashboard-page::after{
   content:"";position:fixed;inset:-16%;z-index:0;pointer-events:none;
-  background-repeat:repeat;will-change:transform;
+  background-repeat:repeat;
 }
-/* جزيئات */
 body.dashboard-page::before{
   background-image:
-    radial-gradient(circle,rgba(15,44,70,.30) 2.2px,transparent 2.9px),
-    radial-gradient(circle,rgba(15,44,70,.17) 1.5px,transparent 2.1px),
-    radial-gradient(circle,rgba(169,123,46,.26) 2.8px,transparent 3.5px);
-  background-size:150px 150px;
-  background-position:0 0,40px 70px,100px 30px;
-  animation:fieldDriftA 26s linear infinite;
+    repeating-linear-gradient(0deg,rgba(15,44,70,.05) 0 1px,transparent 1px 88px),
+    repeating-linear-gradient(90deg,rgba(15,44,70,.05) 0 1px,transparent 1px 88px);
+  background-size:88px 88px;
 }
-/* مدار + معادلات */
 body.dashboard-page::after{
   background-image:
-    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23A97B2E'%20fill-opacity='.30'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23A97B2E'%20stroke-opacity='.26'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 50% 50%,transparent 64%,rgba(15,44,70,.14) 65%,transparent 66%);
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23A97B2E'%20fill-opacity='.22'%20font-family='Georgia,serif'%20font-size='20'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23A97B2E'%20stroke-opacity='.18'%20stroke-dasharray='3%2014'/%3E%3C/svg%3E");
   background-size:420px 420px;
-  animation:fieldDriftB 44s linear infinite;
+  animation:fieldDriftB 90s linear infinite;will-change:transform;
 }
-@keyframes fieldDriftA{from{transform:translate3d(0,0,0)}to{transform:translate3d(-150px,-150px,0)}}
 @keyframes fieldDriftB{from{transform:translate3d(0,0,0)}to{transform:translate3d(420px,-420px,0)}}
 body.dashboard-page main.dashboard{position:relative;z-index:1}
-/* الوضع الليلي: النقط أخضر مزرق ودهبي أوضح، والمعادلات دهبي فاتح */
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *)::before{
   background-image:
-    radial-gradient(circle,rgba(127,220,207,.42) 2.4px,transparent 3.1px),
-    radial-gradient(circle,rgba(241,217,166,.30) 1.6px,transparent 2.2px),
-    radial-gradient(circle,rgba(241,217,166,.46) 2.8px,transparent 3.6px);
+    repeating-linear-gradient(0deg,rgba(241,217,166,.045) 0 1px,transparent 1px 88px),
+    repeating-linear-gradient(90deg,rgba(241,217,166,.045) 0 1px,transparent 1px 88px);
 }
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *)::after{
   background-image:
-    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23F1D9A6'%20fill-opacity='.26'%20font-family='Georgia,serif'%20font-size='21'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23F1D9A6'%20stroke-opacity='.22'%20stroke-dasharray='3%2012'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 50% 50%,transparent 64%,rgba(241,217,166,.16) 65%,transparent 66%);
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='420'%20height='420'%3E%3Cg%20fill='%23F1D9A6'%20fill-opacity='.14'%20font-family='Georgia,serif'%20font-size='20'%3E%3Ctext%20x='28'%20y='72'%3Ev%20=%20d%20/%20t%3C/text%3E%3Ctext%20x='232'%20y='214'%3EF%20=%20m%20a%3C/text%3E%3Ctext%20x='66'%20y='344'%3EP%20=%20F%20/%20A%3C/text%3E%3C/g%3E%3Ccircle%20cx='210'%20cy='210'%20r='152'%20fill='none'%20stroke='%23F1D9A6'%20stroke-opacity='.12'%20stroke-dasharray='3%2014'/%3E%3C/svg%3E");
 }
 @media(prefers-reduced-motion:reduce){
-  body.dashboard-page::before,body.dashboard-page::after{animation:none}
+  body.dashboard-page::after{animation:none}
 }
