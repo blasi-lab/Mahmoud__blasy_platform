@@ -443,6 +443,59 @@ function initLogin() {
   });
 }
 
+/* ---------- استعادة كلمة المرور ---------- */
+function initReset() {
+  const fromLink = /type=recovery|access_token|code=/.test(location.hash + location.search);
+  const showNew = async () => {
+    const { data } = await sb.auth.getSession();
+    if (!data?.session) return false;
+    const req = $("#reset-request-form"), nw = $("#reset-new-form");
+    if (req) req.hidden = true;
+    if (nw) nw.hidden = false;
+    const t = $("#reset-title"), l = $("#reset-lead");
+    if (t) t.textContent = "اختار كلمة مرور جديدة";
+    if (l) l.textContent = "اكتب كلمة المرور الجديدة مرتين، وهترجع لحسابك على طول.";
+    return true;
+  };
+  if (fromLink) setTimeout(showNew, 600);
+
+  $("#reset-request-form")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (needConfig()) return;
+    const f = new FormData(e.currentTarget);
+    let identifier = String(f.get("identifier") || "").trim();
+    if (!identifier) return;
+    try {
+      if (identifier.indexOf("@") === -1) {
+        const digits = identifier.replace(/[^0-9]/g, "");
+        const { data: mail } = await sb.rpc("login_email_for_phone", { p_identifier: digits });
+        if (!mail) throw new Error("مفيش حساب طالب بالرقم ده. جرّب بريدك، أو كلّم د محمود.");
+        identifier = mail;
+      }
+      const redirectTo = location.origin + location.pathname;
+      const { error } = await sb.auth.resetPasswordForEmail(identifier, { redirectTo });
+      if (error) throw error;
+      message("#reset-message", "لو الحساب موجود، وصلك لينك على بريدك. افتحه من نفس الجهاز وغيّر كلمة المرور.", false);
+    } catch (err) {
+      message("#reset-message", friendlyError(err));
+    }
+  });
+
+  $("#reset-new-form")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (needConfig()) return;
+    const f = new FormData(e.currentTarget);
+    const p1 = String(f.get("password") || ""), p2 = String(f.get("password2") || "");
+    if (p1.length < 8) { message("#reset-new-message", "كلمة المرور لازم 8 حروف على الأقل."); return; }
+    if (p1 !== p2) { message("#reset-new-message", "الكلمتين مش زي بعض."); return; }
+    const { error } = await sb.auth.updateUser({ password: p1 });
+    if (error) { message("#reset-new-message", friendlyError(error)); return; }
+    message("#reset-new-message", "تم تغيير كلمة المرور. بنحوّلك لحسابك…", false);
+    await sb.auth.signOut();
+    setTimeout(() => { location.href = "login.html"; }, 1200);
+  });
+}
+
 /* ---------- مشترك ---------- */
 function commonDash(ctx) {
   const name = ctx.profile.name || ctx.user.email;
@@ -1599,7 +1652,7 @@ async function initStaff(p, role) {
     const byKey = new Map(S.site.map(r => [r.key, r.value]));
     /* الصور والفيديو بس هي اللي بتترفع كملف؛ وصف الصورة (alt) نص عادي */
     const MEDIA_KEYS = { "hero.video_src": "video/*", "hero.video_poster": "image/*", "hero.portrait_src": "image/*" };
-    host.innerHTML = table(["العنصر", "القيمة (فاضي = النص الأصلي في الصفحة)", ""], SITE_KEYS.map(def => {
+    host.innerHTML = table(["العنصر", "القيمة", ""], SITE_KEYS.map(def => {
       const v = byKey.get(def.k) || "";
       const accept = MEDIA_KEYS[def.k];
       const shown = def.k === "contact.whatsapp" ? waLocal(v) : v;
@@ -2253,6 +2306,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (page === "home") { loadPublicGroups(); loadSiteContent(); loadPublicNews(); }
   if (page === "register") initRegister();
   if (page === "login") initLogin();
+  if (page === "reset") initReset();
   if (page === "student") initStudent();
   if (page === "teacher") initStaff("t", "teacher");
   if (page === "secretary") initStaff("s", "secretary");
