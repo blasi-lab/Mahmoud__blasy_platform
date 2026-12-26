@@ -594,12 +594,12 @@ function payAnalyticsHTML(groups, balances, cur, people, links) {
     return `<li class="pay-row">
       <div class="pay-row-top">
         <span class="pay-name">${esc(r.name)}</span>
-        <span class="pay-pcts"><span class="${r.collectedPct === 0 ? "is-zero" : ""}">تحصيل ${pctHtml(r.collectedPct)}</span><span class="due ${r.remainingPct === 0 ? "is-zero" : ""}">باقي ${pctHtml(r.remainingPct)}</span></span>
+        <span class="pay-pcts"><span class="${r.collectedPct === 0 ? "is-zero" : ""}">تحصيل ${pctHtml(r.collectedPct)}</span><span class="pay-amt">${money(r.paid)}</span></span>
       </div>
       <div class="pay-bar" role="img" aria-label="متحصل ${r.collectedPct} في المية والباقي ${r.remainingPct} في المية">
         <i style="width:${r.collectedPct}%"></i><b style="width:${r.remainingPct}%"></b>
       </div>
-      <div class="pay-foot"><span>متحصل <b>${money(r.paid)}</b></span><span>باقي <b>${money(r.remaining)}</b></span></div>
+      <div class="pay-foot"><span>باقي <b>${money(r.remaining)}</b></span></div>
       <div class="pay-meta">من ${money(r.expected)} · ${note}</div>
     </li>`;
   }).join("");

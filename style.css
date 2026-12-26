@@ -774,6 +774,7 @@ body.dashboard-page .pay-name{
 body.dashboard-page .pay-pcts{display:flex;gap:9px;flex:none;font-variant-numeric:tabular-nums}
 body.dashboard-page .pay-pcts span{font-size:11px;font-weight:800;color:#1D6B58}
 body.dashboard-page .pay-pcts span.due{color:#9A3B2C}
+body.dashboard-page .pay-pcts .pay-amt{color:#61748A;font-weight:800}
 body.dashboard-page .pay-bar{
   display:flex;height:9px;border-radius:99px;overflow:hidden;background:#EDF1F5;margin:8px 0 7px;
 }
@@ -1280,6 +1281,7 @@ body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .bal-ahead{col
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill.due,
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pill--money{background:rgba(196,116,66,.16);color:#F0B08A}
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-pcts span{color:#E8C57E}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-pcts .pay-amt{color:#9DB0BF}
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .pay-pcts span.due,
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-total,
 body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .debt-amt,
@@ -1322,4 +1324,12 @@ body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *)::after{
 }
 @media(prefers-reduced-motion:reduce){
   body.dashboard-page::after{animation:none}
+}
+
+/* ---------- شيبس الحالة في شكل الكروت على الموبايل: على قد الكلمة، مش شريط ---------- */
+@media(max-width:700px){
+  body.dashboard-page .table-wrap td .pill,
+  body.dashboard-page .table-wrap td .seats-full{
+    justify-self:start;align-self:center;width:max-content;max-width:100%;
+  }
 }
