@@ -146,6 +146,39 @@ function friendlyError(err) {
 const AR_DATE = { year: "numeric", month: "long", day: "numeric" };
 const AR_NUM = "ar-EG-u-nu-latn";
 function formatDate(v) { if (!v) return "—"; return new Date(String(v).slice(0, 10) + "T00:00:00").toLocaleDateString(AR_NUM, AR_DATE); }
+/* قوائم بالعربي بدل الخانات الأصلية اللي بتطلع mm/dd/yyyy */
+function dayOptions(back, fwd, selected) {
+  const out = [];
+  const base = new Date(); base.setHours(12, 0, 0, 0);
+  for (let i = -back; i <= fwd; i++) {
+    const d = new Date(base); d.setDate(base.getDate() + i);
+    const iso = d.toISOString().slice(0, 10);
+    out.push(`<option value="${iso}" ${iso === selected ? "selected" : ""}>${formatDay(iso)}</option>`);
+  }
+  return out.join("");
+}
+function monthOptions(selected) {
+  const out = [];
+  const base = new Date(); base.setDate(1); base.setHours(12, 0, 0, 0);
+  for (let i = -3; i <= 9; i++) {
+    const d = new Date(base); d.setMonth(base.getMonth() + i);
+    const v = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    const label = d.toLocaleDateString(AR_NUM, { month: "long", year: "numeric" });
+    out.push(`<option value="${v}" ${v === selected ? "selected" : ""}>${label}</option>`);
+  }
+  return out.join("");
+}
+function timeOptions(selected) {
+  const out = ['<option value="">بدون وقت</option>'];
+  for (let h = 8; h <= 22; h++) {
+    for (const m of ["00", "30"]) {
+      const v = String(h).padStart(2, "0") + ":" + m;
+      out.push(`<option value="${v}" ${v === selected ? "selected" : ""}>${fmtTime(v)}</option>`);
+    }
+  }
+  return out.join("");
+}
+
 function formatDay(v) { if (!v) return "—"; return new Date(String(v).slice(0, 10) + "T00:00:00").toLocaleDateString(AR_NUM, { weekday: "long", day: "numeric", month: "long" }); }
 function currentPage() { return location.pathname.split("/").pop() || "index.html"; }
 
@@ -1122,6 +1155,13 @@ async function initStaff(p, role) {
     }));
   }
 
+  function fillArabicPickers() {
+    const d = el("sess-date"); if (d && d.tagName === "SELECT") { const keep = d.value; d.innerHTML = dayOptions(30, 90, keep); }
+    const e = el("exam-date"); if (e && e.tagName === "SELECT") { const keep = e.value; e.innerHTML = dayOptions(0, 120, keep); }
+    const m = el("target-month"); if (m && m.tagName === "SELECT") { const keep = m.value; m.innerHTML = monthOptions(keep); }
+    const t = el("sess-time"); if (t && t.tagName === "SELECT") { const keep = t.value; t.innerHTML = timeOptions(keep); }
+  }
+
   function fillStageSelect() {
     const sel = el("group-stage");
     if (!sel) return;
@@ -1614,7 +1654,7 @@ async function initStaff(p, role) {
     host.innerHTML = table(["السكرتير", "اليوم", "الحضور", "الانصراف", "المدة"], S.shifts.slice(0, 60).map(x => {
       const who = S.people.find(y => y.id === x.profile_id) || {};
       const hhmm = v => v ? new Date(v).toTimeString().slice(0, 5) : "";
-      const tcell = (field, v) => `<input type="time" data-shift="${x.id}" data-field="${field}" data-day="${String(x.work_date).slice(0, 10)}" value="${hhmm(v)}">`;
+      const tcell = (field, v) => `<select data-shift="${x.id}" data-field="${field}" data-day="${String(x.work_date).slice(0, 10)}">${timeOptions(hhmm(v))}</select>`;
       return [esc(who.name || "—"), formatDate(x.work_date), tcell("check_in", x.check_in), tcell("check_out", x.check_out),
         x.check_in && x.check_out ? `${Math.round((new Date(x.check_out) - new Date(x.check_in)) / 60000)} دقيقة` : "—"];
     }));
@@ -2043,7 +2083,7 @@ async function initStaff(p, role) {
         toast(error ? friendlyError(error) : "تم تحديث حالة الدفعة");
         return refresh();
       }
-      const sh = ev.target.closest("input[data-shift]");
+      const sh = ev.target.closest("select[data-shift],input[data-shift]");
       if (sh) {
         const id = sh.dataset.shift, field = sh.dataset.field, day = sh.dataset.day;
         const value = sh.value ? new Date(day + "T" + sh.value).toISOString() : null;
@@ -2071,7 +2111,7 @@ async function initStaff(p, role) {
 
   async function refresh() {
     const ok = await loadAll(); if (!ok) return;
-    fillGroupSelects(); fillStageSelect(); renderStudents(el("student-search") ? el("student-search").value : "");
+    fillGroupSelects(); fillStageSelect(); fillArabicPickers(); renderStudents(el("student-search") ? el("student-search").value : "");
     renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics(); renderNextSessions();
     renderExams(); await renderMaterials(); await renderQuestions(); renderNews();
     if (p === "t") {

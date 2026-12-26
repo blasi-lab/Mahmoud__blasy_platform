@@ -1422,3 +1422,7 @@ html[data-theme="dark"] body[data-page="home"] .feature-card--soon{background:#1
   .parents-copy h2{font-size:22px}
   .news-card{padding:12px 13px}
 }
+
+/* شريط التثبيت بياخد مساحته في آخر الصفحة بدل ما يغطي الكروت */
+html.has-install-bar body[data-page="home"]{padding-bottom:92px}
+@media(max-width:600px){html.has-install-bar body[data-page="home"]{padding-bottom:104px}}
