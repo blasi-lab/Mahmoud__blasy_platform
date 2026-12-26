@@ -972,13 +972,15 @@ body[data-page="home"] .cta-note a{color:rgba(241,217,166,.95);font-weight:800;w
 body[data-page="home"] .cta-section .cta-inner{flex-wrap:wrap}
 
 /* ---------- شريط تثبيت التطبيق ---------- */
+/* شريط التثبيت في مساره جوّا الصفحة تحت الهيدر: ما يغطّيش أي كارت */
 body[data-page="home"] .install-prompt{
-  position:fixed;inset-inline:12px;bottom:12px;z-index:80;
-  display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;
-  background:rgba(10,30,49,.97);border:1px solid rgba(241,217,166,.28);
-  box-shadow:0 22px 44px -22px rgba(2,8,15,.9);color:#fff;
-  max-width:520px;margin-inline:auto;
+  position:static;z-index:auto;
+  display:flex;align-items:center;gap:10px;padding:10px 16px;
+  background:#0B1B2B;border-bottom:1px solid rgba(241,217,166,.28);
+  color:#fff;width:100%;max-width:none;margin:0;border-radius:0;
+  box-shadow:none;justify-content:center;
 }
+body[data-page="home"] .install-prompt__copy{max-width:520px}
 body[data-page="home"] .install-prompt[hidden]{display:none}
 body[data-page="home"] .install-prompt__copy{display:grid;gap:2px;flex:1 1 auto;min-width:0}
 body[data-page="home"] .install-prompt__copy b{font-size:12.5px;font-weight:900}
@@ -1424,5 +1426,3 @@ html[data-theme="dark"] body[data-page="home"] .feature-card--soon{background:#1
 }
 
 /* شريط التثبيت بياخد مساحته في آخر الصفحة بدل ما يغطي الكروت */
-html.has-install-bar body[data-page="home"]{padding-bottom:92px}
-@media(max-width:600px){html.has-install-bar body[data-page="home"]{padding-bottom:104px}}

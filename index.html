@@ -26,8 +26,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261226h">
-<link rel="stylesheet" href="landing.css?v=20261226h">
+<link rel="stylesheet" href="style.css?v=20261226i">
+<link rel="stylesheet" href="landing.css?v=20261226i">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/logo-180.png?v=20261226n"><link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png?v=20261226n"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261226n"><link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=20261226n">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1028,7 +1028,7 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
 <div id="toast" class="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=20261226h"></script>
+<script src="app.js?v=20261226i"></script>
 <script>
 /* ---------- تحسينات الصفحة الرئيسية فقط (مفيش لمس لمنطق app.js) ---------- */
 (function () {
@@ -1162,9 +1162,13 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
     function dismissed() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault(); evt = e;
-      if (!dismissed()) setTimeout(function () { box.hidden = false; document.documentElement.classList.add('has-install-bar'); }, 1800);
+      if (!dismissed()) setTimeout(function () {
+        var head = document.querySelector('.site-header');
+        if (head && head.parentNode) head.parentNode.insertBefore(box, head.nextSibling);
+        box.hidden = false;
+      }, 1800);
     });
-    function hideBar() { box.hidden = true; document.documentElement.classList.remove('has-install-bar'); }
+    function hideBar() { box.hidden = true; }
     if (yes) yes.addEventListener('click', function () {
       hideBar();
       if (!evt) return;
