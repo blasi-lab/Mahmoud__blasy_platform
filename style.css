@@ -1377,9 +1377,9 @@ body.dashboard-page .tab-panel,body.dashboard-page .app-panel{scroll-margin-top:
 .grade-cell{display:grid;gap:6px;background:#F7FAFC;border:1px solid rgba(15,44,70,.08);border-radius:12px;padding:10px 12px}
 .grade-cell span{font-size:12px;font-weight:800;color:#31485C}
 .grade-cell input{border:1px solid #dfe5e9;border-radius:9px;padding:9px 10px;font-size:14px;background:#fff;width:100%}
-.exam-score{display:grid;gap:6px;justify-items:end;font-weight:800;color:#0B2237;font-size:15px}
+.exam-score{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:4px;font-weight:800;color:#0B2237;font-size:15px}
 .exam-score em{font-style:normal;color:#93A2AE;font-size:12px}
-.exam-score .qbar{width:64px;height:5px;border-radius:99px;background:#EDF1F5;overflow:hidden}
+.exam-score .qbar{flex:0 0 100%;width:64px;height:5px;border-radius:99px;background:#EDF1F5;overflow:hidden}
 .exam-score .qbar i{display:block;height:100%;width:calc(var(--p,0) * 1%);background:linear-gradient(90deg,#D8AD59,#E9C57F)}
 
 /* ---------- النقاط ولوحة الشرف ---------- */
