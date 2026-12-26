@@ -1245,3 +1245,16 @@ html[data-theme="dark"] body[data-page="home"] .login-panel__x{color:#9DB0BF}
 html[data-theme="dark"] body[data-page="home"] .login-panel__x:hover{background:#14293E;color:#F2F6FA}
 html[data-theme="dark"] body[data-page="home"] .login-panel__full{color:#9DB0BF}
 html[data-theme="dark"] body[data-page="home"] .login-panel__msg.is-ok{color:#8FE0C4}
+
+/* ---------- هيدر الموبايل الصغير: الزرار الجديد محتاج مساحة، فالبراند بيقصر ---------- */
+@media(max-width:430px){
+  body[data-page="home"] .site-header{padding-inline:8px;gap:4px}
+  body[data-page="home"] .brand-name{font-size:13px;white-space:nowrap}
+  body[data-page="home"] .brand-sub{display:none}
+  body[data-page="home"] .header-actions{gap:4px}
+  body[data-page="home"] .header-actions .btn{padding:6px 8px;font-size:10.5px;border-radius:9px}
+  body[data-page="home"] .theme-toggle{width:44px;height:25px;padding:2px}
+  body[data-page="home"] .theme-toggle__opt svg{width:12px;height:12px}
+  body[data-page="home"] .menu-toggle{width:32px;height:32px;font-size:15px}
+}
+body[data-page="home"] .stage-num{background:rgba(6,16,26,.82)}
