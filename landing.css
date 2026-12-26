@@ -1109,6 +1109,7 @@ body[data-page="home"] .physicist-card figcaption small{display:block;color:rgba
    الصفحة بتفضل زي ما هي في الوضع النهاري، ودي بس اللي بتتغير.
    ========================================================================== */
 html[data-theme="dark"] body[data-page="home"]{
+  --gold-ink:#F1D9A6;
   --navy:#E9F1F8;
   --navy-2:#173D5D;
   --text:#E7EEF5;
