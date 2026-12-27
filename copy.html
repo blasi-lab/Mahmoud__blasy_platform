@@ -8,31 +8,32 @@
   :root{--ink:#12202e;--muted:#5b6b7c;--gold:#c9a227;--line:#e3e7ec;--ok:#0f8a4d;--bad:#b3261e}
   *{box-sizing:border-box}
   body{margin:0;background:#f6f7f9;color:var(--ink);font-family:"Cairo","Segoe UI",system-ui,-apple-system,sans-serif;
-       display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:22px 20px 26px;
+       display:flex;align-items:center;justify-content:center;min-height:100vh;padding:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:20px 18px 22px;
         box-shadow:0 10px 30px rgba(18,32,46,.06)}
-  h1{font-size:1.35rem;margin:0 0 6px}
-  p{margin:0 0 16px;color:var(--muted);line-height:1.7;font-size:.98rem}
-  .file{background:#f2f4f7;border-radius:12px;padding:12px 14px;font-size:.9rem;color:var(--muted);
-        display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-  .file b{color:var(--ink);font-weight:700}
-  button{width:100%;border:0;border-radius:14px;padding:18px 16px;font-size:1.15rem;font-weight:700;color:#12202e;
+  h1{font-size:1.25rem;margin:0 0 8px;line-height:1.5}
+  p{margin:0 0 14px;color:var(--muted);line-height:1.7;font-size:.95rem}
+  .file{background:#f2f4f7;border-radius:12px;padding:11px 13px;font-size:.88rem;color:var(--muted);
+        display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .file b{color:var(--ink)}
+  button{width:100%;border:0;border-radius:14px;padding:18px 16px;font-size:1.12rem;font-weight:700;color:#12202e;
          background:var(--gold);cursor:pointer;font-family:inherit}
-  button:active{transform:translateY(1px)}
-  button[disabled]{opacity:.55;cursor:default}
-  .status{margin-top:14px;font-size:.95rem;line-height:1.7;min-height:1.6em}
+  button[disabled]{opacity:.55}
+  .status{margin-top:12px;font-size:.93rem;line-height:1.7;min-height:1.5em}
   .ok{color:var(--ok);font-weight:700}
   .bad{color:var(--bad);font-weight:700}
-  .steps{margin:18px 0 0;padding:0 18px 0 0;color:var(--muted);font-size:.9rem;line-height:1.9}
-  textarea{width:100%;height:150px;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px;
-           font-family:ui-monospace,monospace;font-size:.8rem;display:none}
+  .nav{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;font-size:.9rem}
+  .nav a{padding:7px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:#0b63c5}
+  .nav a.here{background:#eef1f5;color:var(--ink);font-weight:700;border-color:#cfd6de}
+  textarea{width:100%;height:140px;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;
+           font-family:ui-monospace,monospace;font-size:.78rem;display:none}
   a{color:#0b63c5}
 </style>
 </head>
 <body>
 <div class="card">
-  <h1>انسخ ملف الإعداد</h1>
-  <p>اضغط الزرار، وبعدها الصق في SQL Editor واضغط Run. مش محتاج تحدد نص أو تنسخ بإيدك.</p>
+  <h1 id="title">انسخ ملف الإعداد</h1>
+  <p>اضغط الزرار، وبعدها الصق في SQL Editor واضغط Run. مش محتاج تحدد نص ولا تنسخ بإيدك.</p>
 
   <div class="file">
     <span>الملف: <b id="fname">…</b></span>
@@ -42,26 +43,33 @@
   <button id="copy" disabled>انسخ الكل</button>
   <div class="status" id="status">بيحمّل الملف…</div>
 
-  <ol class="steps">
-    <li>افتح لوحة Supabase، المشروع، ثم SQL Editor و New query.</li>
-    <li>اضغط «انسخ الكل» هنا، وبعدها الصق في المحرر.</li>
-    <li>اضغط Run، واستنى النتيجة اللي في آخر الملف.</li>
-  </ol>
+  <div class="nav" id="nav"></div>
 
   <textarea id="manual" readonly></textarea>
-  <p style="margin-top:14px;font-size:.85rem">
-    لو الزرار مشتغلش على المتصفح: <a id="raw" href="#">افتح الملف نفسه</a> وحدد الكل وانسخ.
+  <p style="margin-top:12px;font-size:.82rem">
+    لو الزرار مشتغلش: <a id="raw" href="#">افتح الملف نفسه</a> وحدد الكل وانسخ.
   </p>
 </div>
 
 <script>
 (function () {
-  var CANDIDATES = ["iuxyx_setup.sql", "supabase_bootstrap_all.sql"];
+  var TITLES = {
+    "iuxyx_setup_1.sql": "الجزء ١ من ٤ — الجداول والواجهات",
+    "iuxyx_setup_2.sql": "الجزء ٢ من ٤ — الدوال والمشغلات",
+    "iuxyx_setup_3.sql": "الجزء ٣ من ٤ — سياسات الصلاحيات",
+    "iuxyx_setup_4.sql": "الجزء ٤ من ٤ — الصلاحيات والإعدادات ودور المدرس",
+    "supabase_bootstrap_all.sql": "ملف إعداد منصة الأستاذ محمد الصاوي"
+  };
+  var SERIES = ["iuxyx_setup_1.sql", "iuxyx_setup_2.sql", "iuxyx_setup_3.sql", "iuxyx_setup_4.sql"];
+  var FALLBACK = ["iuxyx_setup_1.sql", "supabase_bootstrap_all.sql"];
+
   var qs = new URLSearchParams(location.search);
   var want = qs.get("file");
   var text = "";
   var fnameEl = document.getElementById("fname");
   var metaEl = document.getElementById("fmeta");
+  var titleEl = document.getElementById("title");
+  var navEl = document.getElementById("nav");
   var btn = document.getElementById("copy");
   var statusEl = document.getElementById("status");
   var manual = document.getElementById("manual");
@@ -72,10 +80,15 @@
     statusEl.textContent = msg;
   }
 
-  function tryNext(i) {
-    if (want) { return load(want, true); }
-    if (i >= CANDIDATES.length) { setStatus("مفيش ملف إعداد موجود هنا.", "bad"); return; }
-    load(CANDIDATES[i], false).catch(function () { tryNext(i + 1); });
+  function nav(current) {
+    navEl.innerHTML = "";
+    SERIES.forEach(function (f, i) {
+      var a = document.createElement("a");
+      a.href = "copy.html?file=" + f;
+      a.textContent = ["١", "٢", "٣", "٤"][i];
+      if (f === current) { a.className = "here"; }
+      navEl.appendChild(a);
+    });
   }
 
   function load(name, loud) {
@@ -86,7 +99,10 @@
         text = t;
         fnameEl.textContent = name;
         metaEl.textContent = t.split("\n").length + " سطر · " + (t.length / 1024).toFixed(1) + " كيلوبايت";
+        titleEl.textContent = TITLES[name] || "انسخ ملف الإعداد";
+        document.title = TITLES[name] || "انسخ ملف الإعداد";
         raw.href = name;
+        if (SERIES.indexOf(name) !== -1) { nav(name); } else { navEl.innerHTML = ""; }
         btn.disabled = false;
         setStatus("الملف جاهز. اضغط الزرار.", "");
         return true;
@@ -97,8 +113,13 @@
       });
   }
 
+  function tryNext(i) {
+    if (want) { return load(want, true); }
+    if (i >= FALLBACK.length) { setStatus("مفيش ملف إعداد موجود هنا.", "bad"); return; }
+    load(FALLBACK[i], false).catch(function () { tryNext(i + 1); });
+  }
+
   btn.addEventListener("click", function () {
-    // must stay synchronous for iOS: use the text we already fetched
     if (!text) { setStatus("الملف لسه بيحمّل.", "bad"); return; }
     var done = function () { setStatus("اتنسخ بالكامل ✓ — الصقه في SQL Editor واضغط Run.", "ok"); };
     var fallback = function () {
