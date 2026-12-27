@@ -58,7 +58,11 @@
     "iuxyx_setup_2.sql": "الجزء ٢ من ٤ — الدوال والمشغلات",
     "iuxyx_setup_3.sql": "الجزء ٣ من ٤ — سياسات الصلاحيات",
     "iuxyx_setup_4.sql": "الجزء ٤ من ٤ — الصلاحيات والإعدادات ودور المدرس",
-    "supabase_bootstrap_all.sql": "ملف إعداد منصة الأستاذ محمد الصاوي"
+    "supabase_bootstrap_all.sql": "ملف إعداد منصة الأستاذ محمد الصاوي",
+    "elsawy_setup_1.sql": "الجزء ١ من ٤ — الجداول والواجهات",
+    "elsawy_setup_2.sql": "الجزء ٢ من ٤ — الدوال والمشغلات",
+    "elsawy_setup_3.sql": "الجزء ٣ من ٤ — سياسات الصلاحيات",
+    "elsawy_setup_4.sql": "الجزء ٤ من ٤ — الصلاحيات والإعدادات"
   };
   var SERIES = ["iuxyx_setup_1.sql", "iuxyx_setup_2.sql", "iuxyx_setup_3.sql", "iuxyx_setup_4.sql"];
   var FALLBACK = ["iuxyx_setup_1.sql", "supabase_bootstrap_all.sql"];
@@ -80,9 +84,10 @@
     statusEl.textContent = msg;
   }
 
-  function nav(current) {
+  function nav(current, prefix) {
     navEl.innerHTML = "";
-    SERIES.forEach(function (f, i) {
+    var list = [1, 2, 3, 4].map(function (i) { return prefix + "_setup_" + i + ".sql"; });
+    list.forEach(function (f, i) {
       var a = document.createElement("a");
       a.href = "copy.html?file=" + f;
       a.textContent = ["١", "٢", "٣", "٤"][i];
@@ -102,7 +107,8 @@
         titleEl.textContent = TITLES[name] || "انسخ ملف الإعداد";
         document.title = TITLES[name] || "انسخ ملف الإعداد";
         raw.href = name;
-        if (SERIES.indexOf(name) !== -1) { nav(name); } else { navEl.innerHTML = ""; }
+        var mm = name.match(/^(iuxyx|elsawy)_setup_\d\.sql$/);
+        if (mm) { nav(name, mm[1]); } else { navEl.innerHTML = ""; }
         btn.disabled = false;
         setStatus("الملف جاهز. اضغط الزرار.", "");
         return true;
