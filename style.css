@@ -1330,3 +1330,8 @@ body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *)::after{
 @media(prefers-reduced-motion:reduce){
   body.dashboard-page::before,body.dashboard-page::after{animation:none}
 }
+
+/* ---------- نص الإعلان في الفورم (نفس شكل خانات الفورم) ---------- */
+.form-stack textarea,.inline-form textarea{width:100%;border:1px solid #dfe5e9;border-radius:10px;padding:11px 12px;background:#fff;outline:none;color:var(--ink);font-size:12px;font-family:inherit;line-height:1.9;resize:vertical}
+.form-stack textarea:focus,.inline-form textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d8ad5920}
+body.dashboard-page:is([data-theme="dark"],[data-theme="dark"] *) .inline-form textarea{background:#0A1D2C;border-color:rgba(241,217,166,.16);color:#E9F0F7}

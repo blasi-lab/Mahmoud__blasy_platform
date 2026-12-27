@@ -1431,6 +1431,135 @@ async function initStaff(p, role) {
     });
   }
 
+  /* ---------- امتحانات المجموعات ---------- */
+  S.exams = []; S.scores = []; S.scoreExam = null;
+
+  async function loadExams() {
+    const [ex, sc] = await Promise.all([
+      sb.from("exams").select("id,group_id,title,total,exam_date,published,created_at").order("exam_date", { ascending: false }),
+      sb.from("exam_scores").select("exam_id,student_id,score")
+    ]);
+    if (ex.error) toast(friendlyError(ex.error));
+    S.exams = ex.data || []; S.scores = sc.data || [];
+  }
+
+  const pillOf = (on, yes, no) => on ? '<span class="pill ok">' + esc(yes) + '</span>' : '<span class="pill">' + esc(no) + '</span>';
+
+  function renderExams() {
+    const host = el("exams"); if (!host) return;
+    if (!S.groups.length) {
+      host.innerHTML = '<div class="empty-state">مفيش مجموعات لسه. اعمل مجموعة من تاب المجموعات، وبعدها اعمل لها امتحان.</div>';
+      renderScoreEntry(); return;
+    }
+    if (!S.exams.length) {
+      host.innerHTML = '<div class="empty-state">مفيش امتحانات لسه. اختار المجموعة واكتب العنوان والدرجة الكلية والتاريخ فوق.</div>';
+      renderScoreEntry(); return;
+    }
+    host.innerHTML = table(["الامتحان", "المجموعة", "التاريخ", "من", "الحالة", ""], S.exams.map(x => [
+      esc(x.title),
+      esc(groupName(x.group_id)),
+      esc(formatDate(x.exam_date)),
+      esc(x.total),
+      pillOf(x.published, "منشور", "مسودة"),
+      '<button class="btn btn-ghost btn-sm" data-exam-scores="' + x.id + '">الدرجات</button>' +
+      '<button class="btn btn-ghost btn-sm" data-exam-toggle="' + x.id + '">' + (x.published ? "إلغاء النشر" : "نشر") + '</button>' +
+      '<button class="btn btn-ghost btn-sm" data-exam-del="' + x.id + '">حذف</button>'
+    ]));
+    renderScoreEntry();
+  }
+
+  function renderScoreEntry() {
+    const host = el("score-entry"); if (!host) return;
+    const ex = S.exams.find(x => x.id === S.scoreExam);
+    if (!ex) { host.innerHTML = ""; return; }
+    const head = '<div class="panel-heading"><div><span class="eyebrow">درجات الامتحان</span><h2>' + esc(ex.title) + '</h2></div>' +
+      '<button class="btn btn-ghost btn-sm" type="button" id="t-score-close">إغلاق</button></div>' +
+      '<p class="muted">' + esc(groupName(ex.group_id)) + ' · ' + esc(formatDate(ex.exam_date)) + ' · الدرجة من ' + esc(ex.total) + '. سيب خانة الطالب فاضية لو ما امتحنش.</p>';
+    const rows = S.enrollments.filter(e => e.group_id === ex.group_id);
+    if (!rows.length) {
+      host.innerHTML = head + '<div class="empty-state">المجموعة دي مفيش فيها طلاب لسه. ضيف الطلاب من تاب الطلاب الأول.</div>';
+      el("score-close")?.addEventListener("click", () => { S.scoreExam = null; renderScoreEntry(); });
+      return;
+    }
+    host.innerHTML = head + '<form id="t-score-form">' + table(["الطالب", "الدرجة من " + esc(ex.total)], rows.map(e => {
+      const st = studentOf(e.student_id);
+      const sc = S.scores.find(s => s.exam_id === ex.id && s.student_id === e.student_id);
+      return [esc(st.name || "—"),
+        '<input class="inline-edit" type="number" min="0" max="' + esc(ex.total) + '" step="0.5" inputmode="decimal" data-score-for="' + e.student_id + '" value="' + (sc ? esc(sc.score) : "") + '">'];
+    })) + '<button class="btn btn-gold btn-full" type="submit">حفظ الدرجات</button></form>';
+    el("score-close")?.addEventListener("click", () => { S.scoreExam = null; renderScoreEntry(); });
+    el("score-form")?.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const inputs = $$("#t-score-form input[data-score-for]");
+      const ups = [], dels = []; let bad = null;
+      for (const inp of inputs) {
+        const sid = inp.dataset.scoreFor, raw = inp.value.trim();
+        const had = S.scores.some(s => s.exam_id === ex.id && s.student_id === sid);
+        if (raw === "") { if (had) dels.push(sid); continue; }
+        const v = Number(raw);
+        if (isNaN(v) || v < 0 || v > Number(ex.total)) { bad = inp; break; }
+        ups.push({ exam_id: ex.id, student_id: sid, score: v, updated_by: ctx.user.id });
+      }
+      if (bad) { bad.focus(); toast("الدرجة لازم تكون بين 0 و" + Number(ex.total)); return; }
+      if (ups.length) {
+        const { error } = await sb.from("exam_scores").upsert(ups, { onConflict: "exam_id,student_id" });
+        if (error) { toast(friendlyError(error)); return; }
+      }
+      if (dels.length) {
+        const { error } = await sb.from("exam_scores").delete().eq("exam_id", ex.id).in("student_id", dels);
+        if (error) { toast(friendlyError(error)); return; }
+      }
+      toast("تم حفظ الدرجات");
+      await loadExams(); renderExams();
+    });
+  }
+
+  el("exam-form")?.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const gid = el("exam-group").value;
+    const title = el("exam-title").value.trim();
+    const total = Number(el("exam-total").value);
+    const date = el("exam-date").value;
+    if (!gid) { toast("اختار المجموعة الأول"); return; }
+    if (!title) { toast("اكتب عنوان الامتحان"); return; }
+    if (!total || total <= 0) { toast("اكتب الدرجة الكلية"); return; }
+    if (!date) { toast("اختار تاريخ الامتحان"); return; }
+    const { error } = await sb.from("exams").insert({
+      group_id: gid, title, total, exam_date: date,
+      published: !!el("exam-published").checked, created_by: ctx.user.id
+    });
+    if (error) { toast(friendlyError(error)); return; }
+    el("exam-title").value = ""; el("exam-total").value = ""; el("exam-published").checked = false;
+    toast("تم إضافة الامتحان");
+    await loadExams(); renderExams();
+  });
+
+  el("exams")?.addEventListener("click", async ev => {
+    const btn = ev.target.closest("button"); if (!btn) return;
+    if (btn.dataset.examScores) {
+      S.scoreExam = btn.dataset.examScores;
+      renderScoreEntry();
+      el("score-entry")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (btn.dataset.examToggle) {
+      const ex = S.exams.find(x => x.id === btn.dataset.examToggle); if (!ex) return;
+      const { error } = await sb.from("exams").update({ published: !ex.published }).eq("id", ex.id);
+      if (error) { toast(friendlyError(error)); return; }
+      toast(ex.published ? "الامتحان بقى مسودة" : "الامتحان اتنشر للطلاب");
+      await loadExams(); renderExams();
+      return;
+    }
+    if (btn.dataset.examDel) {
+      if (!confirm("حذف الامتحان ودرجاته؟")) return;
+      const { error } = await sb.from("exams").delete().eq("id", btn.dataset.examDel);
+      if (error) { toast(friendlyError(error)); return; }
+      if (S.scoreExam === btn.dataset.examDel) S.scoreExam = null;
+      toast("تم حذف الامتحان");
+      await loadExams(); renderExams();
+    }
+  });
+
   /* ---------- تحديث الشاشة ---------- */
   function showLoadError(err) {
     const msg = friendlyError(err);
@@ -1446,7 +1575,7 @@ async function initStaff(p, role) {
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
     renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics(); renderNextSessions();
     if (p === "t") {
-      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); renderParents();
+      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); renderParents(); renderExams();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
     } else { renderParents(); renderMyShift(); }
     const tm = el("today-date"); if (tm) tm.textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
@@ -1482,6 +1611,7 @@ async function initStaff(p, role) {
   await loadStaffExtra();
   renderPayAnalytics();
   if (p === "t") { renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); } else { renderMyShift(); }
+  if (p === "t") { const ed = el("exam-date"); if (ed && !ed.value) ed.value = today(); await loadExams(); renderExams(); }
   const d = el("sess-date"); if (d && !d.value) d.value = today();
 }
 

@@ -10,7 +10,7 @@ const SHELL = [
   "./index.html",
   "./login.html",
   "./register.html",
-  "./style.css?v=20261226b",
+  "./style.css?v=20261227c",
   "./landing.css?v=20261227c",
   "./assets/lab.js?v=20261225i",
   "./assets/labs.js?v=20261225i",
