@@ -351,6 +351,10 @@ begin
                            'group', grp.group_name, 'session', sess_id);
 end $$;
 
+drop function if exists public.ensure_profile();
+
+drop function if exists public.get_leaderboard(integer);
+
 create or replace function public.ensure_profile() returns void
 language plpgsql security definer set search_path=public as $$
 declare u auth.users%rowtype;

@@ -116,6 +116,22 @@ alter default privileges in schema public grant all on sequences to service_role
 
 alter default privileges in schema public grant execute on functions to service_role;
 
+grant usage on schema public to anon, authenticated;
+
+grant select, insert, update, delete on all tables in schema public to authenticated;
+
+grant usage, select on all sequences in schema public to authenticated;
+
+grant execute on all functions in schema public to authenticated;
+
+grant select on public.groups to anon;
+
+grant select on public.site_content to anon;
+
+alter default privileges in schema public grant all on tables to authenticated;
+
+alter default privileges in schema public grant usage, select on sequences to authenticated;
+
 update public.settings
    set value = 'الصف الأول الثانوي - العلوم المتكاملة|الصف الثاني الثانوي - الفيزياء|الصف الثالث الثانوي - الفيزياء'
  where key = 'stages'

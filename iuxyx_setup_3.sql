@@ -438,6 +438,16 @@ drop policy if exists "teacher deletes site images" on storage.objects;
 create policy "teacher deletes site images" on storage.objects for delete to authenticated
   using (bucket_id = 'site' and public.is_teacher());
 
+drop policy if exists "teacher reads enrolled profiles" on public.profiles;
+
+drop policy if exists "teacher reads enrolled profiles" on public.profiles;
+
+create policy "teacher reads enrolled profiles" on public.profiles
+  for select to authenticated
+  using (public.is_teacher() and exists (
+    select 1 from public.enrollments e join public.groups g on g.id = e.group_id
+    where e.student_id = profiles.id and g.teacher_id = auth.uid()));
+
 
 -- تحقق: 39 سياسة
 select count(*) as policies from pg_policies where schemaname = 'public';
