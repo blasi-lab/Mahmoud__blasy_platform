@@ -100,6 +100,13 @@ html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy h1 em {
 html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy h1 em::after {
   background:linear-gradient(90deg,transparent,rgba(138,98,32,.50) 16%,rgba(138,98,32,.50) 84%,transparent);
 }
+/* العنوان في البانر كان محدّد بالخط الذهبي المفرّغ، وده مش بيبان على خلفية فاتحة */
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy h1,
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy h1 em {
+  -webkit-text-fill-color:currentColor; -webkit-text-stroke:0; text-shadow:none; background:none!important;
+}
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy h1 { color:#0B2237; }
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy h1 em { color:#8A6220; }
 html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy .hero-lead { color:#5F7181; }
 html:not([data-theme="dark"]) body[data-page="home"] .brand-anim .btn-outline.btn-lg {
   background:#fff; border-color:rgba(15,44,70,.18); color:#0B2237;
