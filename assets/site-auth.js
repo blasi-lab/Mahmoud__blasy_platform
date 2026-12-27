@@ -3,8 +3,8 @@
    نفس Supabase auth اللي login.html بيستخدمه، ونفس الوجهة (app.html)
    ============================================================ */
 (function () {
-  var URL = "https://jszwtpgpzuiuxzjqgecg.supabase.co";
-  var KEY = "sb_publishable_-CedOHBzRb-pzgXdiU0kVQ_2vGKSyUW";
+  var URL = "https://iuxyxgvuhxurdgpididu.supabase.co";
+  var KEY = "sb_publishable_16t6U-DQ0OKGUWeFcMB6Zw_wrBR70hf";
   var PENDING_GROUP_KEY = "blasy_pending_group";
 
   var panel = document.getElementById("login-panel");
