@@ -3,24 +3,52 @@
    القاعدة: مفيش صفحة ولا ستايل قديم بعد أي نشر.
    كل الطلبات بتروح للنت الأول، والكاش بديل بس لما النت يقطع.
    ============================================================ */
-const VERSION = "20261226p";
+const VERSION = "20261227a";
 const CACHE = "blasy-shell-" + VERSION;
+
+/* القشرة: كل صفحة، كل ستايل، كل سكربت، أيقونات التثبيت، وصور الصفحة الرئيسية.
+   لو ملف منهم مش موجود، التثبيت بيكمل والباقي بيتخزن. */
 const SHELL = [
   "./",
   "./index.html",
   "./login.html",
   "./register.html",
-  "./style.css?v=20261226b",
-  "./landing.css?v=20261226d",
-  "./assets/lab.js?v=20261225i",
-  "./assets/labs.js?v=20261225i",
-  "./assets/mini-lab.js?v=20261225i",
-  "./assets/site-auth.js?v=20261225i",
+  "./student.html",
+  "./teacher.html",
+  "./secretary.html",
+  "./parent.html",
+  "./app.html",
+  "./offline.html",
+  "./style.css",
+  "./landing.css",
+  "./student-dash.css",
+  "./student-dash.js",
+  "./app.js",
+  "./assets/site-auth.js",
+  "./assets/lab.js",
+  "./assets/labs.js",
+  "./assets/mini-lab.js",
   "./manifest.webmanifest",
   "./assets/logo-192.png",
   "./assets/logo-512.png",
+  "./assets/logo-180.png",
+  "./assets/logo-maskable-512.png",
   "./assets/logo-tile.svg",
-  "./assets/logo-maskable-512.png"
+  "./assets/favicon-48.png",
+  "./assets/hero-portrait.jpg",
+  "./assets/hall.jpg",
+  "./assets/board-environment.jpg",
+  "./assets/board-shm.jpg",
+  "./assets/board-waves.jpg",
+  "./assets/gallery-integrated.jpg",
+  "./assets/gallery-physics.jpg",
+  "./assets/physics/einstein.webp",
+  "./assets/physics/tesla.webp",
+  "./assets/physics/stage-1.webp",
+  "./assets/physics/stage-2.webp",
+  "./assets/physics/stage-3.webp",
+  "./hero-anim.mp4",
+  "./assets/hero-lesson.mp4"
 ];
 
 self.addEventListener("install", (e) => {
@@ -61,10 +89,13 @@ self.addEventListener("fetch", (e) => {
       if (fresh && fresh.ok) { cache.put(req, fresh.clone()).catch(() => {}); }
       return fresh;
     } catch (err) {
-      const hit = await cache.match(req, { ignoreSearch: !isFresh(url) });
+      /* أي إصدار في الرابط (؟v=) ميفرقش وقت الانقطاع: بنطابق بنفس المسار */
+      const hit = await cache.match(req, { ignoreSearch: true });
       if (hit) return hit;
       if (req.mode === "navigate") {
-        const shell = (await cache.match("./index.html")) || (await cache.match("./"));
+        const offline = await cache.match("./offline.html", { ignoreSearch: true });
+        if (offline) return offline;
+        const shell = (await cache.match("./index.html", { ignoreSearch: true })) || (await cache.match("./", { ignoreSearch: true }));
         if (shell) return shell;
       }
       throw err;
