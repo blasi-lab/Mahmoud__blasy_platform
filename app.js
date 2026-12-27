@@ -1630,6 +1630,80 @@ async function initStaff(p, role) {
     await loadAnnouncements(); renderAnnouncements();
   });
 
+  /* ---------- صندوق أسئلة الطلاب ---------- */
+  S.questions = [];
+  const QST_AR = { new: "جديد", answering: "قيد الرد", answered: "تمت الإجابة" };
+
+  async function loadQuestions() {
+    const { data, error } = await sb.from("questions").select("id,student_id,group_id,body,image_url,answer,status,created_at").order("created_at", { ascending: false }).limit(200);
+    if (error) toast(friendlyError(error));
+    S.questions = data || [];
+  }
+
+  function bindAnswerForms() {
+    $$("#t-questions form[data-answer-for]").forEach(f => {
+      f.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const ta = f.querySelector("textarea");
+        const answer = (ta.value || "").trim();
+        if (!answer) { toast("اكتب الرد الأول"); ta.focus(); return; }
+        const { error } = await sb.from("questions").update({
+          answer, status: "answered", answered_by: ctx.user.id, answered_at: new Date().toISOString()
+        }).eq("id", f.dataset.answerFor);
+        if (error) { toast(friendlyError(error)); return; }
+        toast("تم حفظ الرد");
+        await loadQuestions(); renderQuestions();
+      });
+    });
+    $$("#t-questions [data-q-reopen]").forEach(b => b.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const { error } = await sb.from("questions").update({ status: "answering" }).eq("id", b.dataset.qReopen);
+      if (error) { toast(friendlyError(error)); return; }
+      toast("السؤال رجع لقايمة اللي مستنية رد");
+      await loadQuestions(); renderQuestions();
+    }));
+    $$("#t-questions [data-q-img]").forEach(b => b.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const p = b.dataset.qImg;
+      let url = p;
+      if (!/^https?:/i.test(p)) {
+        const { data, error } = await sb.storage.from("materials").createSignedUrl(p, 3600);
+        if (error || !data) { toast("مش قادر يفتح صورة السؤال"); return; }
+        url = data.signedUrl;
+      }
+      window.open(url, "_blank", "noopener");
+    }));
+  }
+
+  function renderQuestions() {
+    const host = el("questions"); if (!host) return;
+    if (!S.questions.length) {
+      host.innerHTML = '<div class="empty-state">مفيش أسئلة من الطلاب لسه. أي سؤال يبعته طالب من لوحته هيوصل هنا.</div>';
+      return;
+    }
+    const waiting = S.questions.filter(q => q.status !== "answered").length;
+    host.innerHTML = '<p class="muted">' + (waiting ? waiting + " سؤال مستني رد" : "كل الأسئلة اتجاوبت عليها") + '</p>' +
+      S.questions.map(q => {
+        const st = studentOf(q.student_id);
+        const body = (q.body || "").trim();
+        const snippet = body.length > 70 ? body.slice(0, 70) + "…" : body;
+        return '<div class="quiet-item"><button type="button" class="quiet-row" data-expand aria-expanded="false">' +
+          '<span class="quiet-main"><b>' + esc(st.name || "طالب") + '</b><small>' + esc(snippet) + ' · ' + esc(formatDate(q.created_at)) + '</small></span>' +
+          '<span class="quiet-val"><span class="' + (q.status === "answered" ? "pill ok" : "pill") + '">' + esc(QST_AR[q.status] || q.status) + '</span></span>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
+          '<div class="quiet-detail">' +
+          (q.group_id ? '<p class="muted">' + esc(groupName(q.group_id)) + '</p>' : '') +
+          '<p>' + esc(q.body) + '</p>' +
+          (q.image_url ? '<p><button class="btn btn-ghost btn-sm" type="button" data-q-img="' + esc(q.image_url) + '">صورة السؤال ↗</button></p>' : '') +
+          '<form data-answer-for="' + q.id + '"><textarea rows="3" placeholder="اكتب الرد هنا">' + esc(q.answer || "") + '</textarea>' +
+          '<div class="inline-form" style="margin:10px 0 0"><button class="btn btn-gold btn-sm" type="submit">' + (q.answer ? "تعديل الرد" : "حفظ الرد") + '</button>' +
+          (q.status === "answered" ? '<button class="btn btn-ghost btn-sm" type="button" data-q-reopen="' + q.id + '">إرجاع لغير مجاب</button>' : '') +
+          '</div></form></div></div>';
+      }).join("");
+    initQuiet();
+    bindAnswerForms();
+  }
+
   /* ---------- تحديث الشاشة ---------- */
   function showLoadError(err) {
     const msg = friendlyError(err);
@@ -1645,7 +1719,7 @@ async function initStaff(p, role) {
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
     renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics(); renderNextSessions();
     if (p === "t") {
-      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); renderParents(); renderExams(); renderAnnouncements();
+      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); renderParents(); renderExams(); renderAnnouncements(); renderQuestions();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
     } else { renderParents(); renderMyShift(); }
     const tm = el("today-date"); if (tm) tm.textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
@@ -1681,7 +1755,7 @@ async function initStaff(p, role) {
   await loadStaffExtra();
   renderPayAnalytics();
   if (p === "t") { renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); } else { renderMyShift(); }
-  if (p === "t") { const ed = el("exam-date"); if (ed && !ed.value) ed.value = today(); await loadExams(); renderExams(); await loadAnnouncements(); renderAnnouncements(); }
+  if (p === "t") { const ed = el("exam-date"); if (ed && !ed.value) ed.value = today(); await loadExams(); renderExams(); await loadAnnouncements(); renderAnnouncements(); await loadQuestions(); renderQuestions(); }
   const d = el("sess-date"); if (d && !d.value) d.value = today();
 }
 
