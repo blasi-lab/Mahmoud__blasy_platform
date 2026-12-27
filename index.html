@@ -81,6 +81,33 @@ body[data-page="home"] .brand-anim .btn-outline.btn-lg:hover { background:rgba(2
 .brand-anim__fallback { display:none; width:100%; max-width:520px; height:min(74vh,660px); background:var(--ink-navy,#0A1E31) center 46%/cover no-repeat; border-radius:22px; box-shadow:0 30px 64px -26px rgba(2,8,15,.9), 0 0 0 1px rgba(241,217,166,.16); position:relative; }
 .hero-grid { grid-template-columns:1fr; }
 .hero .hero-visual { max-width:980px; margin-inline:auto; }
+/* ---------- الوضع النهاري: البانر كان كحلي في الوضعين، فبقى فاتح فعلاً ---------- */
+html:not([data-theme="dark"]) .brand-anim {
+  background-color:#FBF7EF;
+  background-image:radial-gradient(760px 420px at 86% 6%, rgba(216,173,89,.22), transparent 62%),
+                   radial-gradient(620px 380px at 6% 96%, rgba(23,61,93,.07), transparent 66%);
+  border-bottom:1px solid rgba(15,44,70,.08);
+}
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy { color:#0B2237; }
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy .hero-brand b { color:#0B2237; }
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy .hero-brand-sub { color:#6C7F90; }
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy .hero-brand::before { background:#B4863A; box-shadow:0 0 0 4px rgba(180,134,58,.18); }
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy h1 { color:#0B2237; }
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy h1 em {
+  background:linear-gradient(135deg,#B4863A 0%,#8A6220 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy h1 em::after {
+  background:linear-gradient(90deg,transparent,rgba(138,98,32,.50) 16%,rgba(138,98,32,.50) 84%,transparent);
+}
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim__copy .hero-lead { color:#5F7181; }
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim .btn-outline.btn-lg {
+  background:#fff; border-color:rgba(15,44,70,.18); color:#0B2237;
+}
+html:not([data-theme="dark"]) body[data-page="home"] .brand-anim .btn-outline.btn-lg:hover {
+  background:#fff; border-color:rgba(169,123,46,.55); color:#0B2237;
+}
+
 @media (max-width:900px) {
   .brand-anim { padding:14px 0 26px; }
   .brand-anim__grid { grid-template-columns:1fr; gap:20px; }
