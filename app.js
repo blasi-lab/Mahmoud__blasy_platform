@@ -826,7 +826,7 @@ async function initStaff(p, role) {
 
   /* ---------- الحضور + الباركود ---------- */
   function fillGroupSelects() {
-    ["student-group", "sess-group", "att-group", "grade-group", "pay-group"].forEach(id => {
+    ["student-group", "sess-group", "att-group", "grade-group", "pay-group", "exam-group"].forEach(id => {
       const s = el(id); if (!s) return;
       const keep = s.value;
       s.innerHTML = opt(S.groups, g => g.name, "اختار المجموعة");
