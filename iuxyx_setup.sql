@@ -816,7 +816,7 @@ create table if not exists public.settings (
   updated_at timestamptz not null default now()
 );
 insert into public.settings (key, value) values
-  ('stages', 'أولى ثانوي - العلوم المتكاملة|تانية بكالوريا - الفيزياء|تالتة بكالوريا - الفيزياء'),
+  ('stages', 'الصف الأول الثانوي - العلوم المتكاملة|الصف الثاني الثانوي - الفيزياء|الصف الثالث الثانوي - الفيزياء'),
   ('currency', 'ج.م'),
   ('brand', 'د محمود بلاسي'),
   ('tagline', 'الفيزياء أسهل مما تتخيل')
@@ -1092,6 +1092,15 @@ grant execute on all functions in schema public to service_role;
 alter default privileges in schema public grant all on tables    to service_role;
 alter default privileges in schema public grant all on sequences to service_role;
 alter default privileges in schema public grant execute on functions to service_role;
+
+-- ============================================================
+-- 13ب) تصحيح اسماء الصفوف لو كانت متسجلة بالصيغة القديمة (بكالوريا)
+-- ============================================================
+
+update public.settings
+   set value = 'الصف الأول الثانوي - العلوم المتكاملة|الصف الثاني الثانوي - الفيزياء|الصف الثالث الثانوي - الفيزياء'
+ where key = 'stages'
+   and (value is null or value = '' or value like '%بكالوريا%');
 
 -- ============================================================
 -- 14) دور المدرس لحساب د محمود
