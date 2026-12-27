@@ -1485,7 +1485,7 @@ async function initStaff(p, role) {
       const st = studentOf(e.student_id);
       const sc = S.scores.find(s => s.exam_id === ex.id && s.student_id === e.student_id);
       return [esc(st.name || "—"),
-        '<input class="inline-edit" type="number" min="0" max="' + esc(ex.total) + '" step="0.5" inputmode="decimal" data-score-for="' + e.student_id + '" value="' + (sc ? esc(sc.score) : "") + '">'];
+        '<input class="score-input" type="number" min="0" max="' + esc(ex.total) + '" step="0.5" inputmode="decimal" data-score-for="' + e.student_id + '" value="' + (sc ? esc(sc.score) : "") + '">'];
     })) + '<button class="btn btn-gold btn-full" type="submit">حفظ الدرجات</button></form>';
     el("score-close")?.addEventListener("click", () => { S.scoreExam = null; renderScoreEntry(); });
     el("score-form")?.addEventListener("submit", async ev => {
