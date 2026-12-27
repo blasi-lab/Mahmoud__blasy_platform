@@ -66,6 +66,21 @@ function fmtTime(t) {
   h = h % 12; if (h === 0) h = 12;
   return `${h}:${mm} ${ap}`;
 }
+/* المواعيد: الوقت لازم يبقى معاه ص/م، عشان الطالب ميبقاش مش عارف صباح ولا مساء */
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+function scheduleMarker(text) {
+  const m = String(text || "").trim().match(/(ص|م)$/);
+  return m ? m[1] : "";
+}
+function stripScheduleMarker(text) {
+  return String(text || "").replace(/\s*(?:ص|م|صباح(?:اً|ا)?|مساء(?:ً|ا)?|AM|PM|am|pm)\s*$/i, "").trim();
+}
+function normalizeSchedule(text, marker) {
+  const base = stripScheduleMarker(text);
+  if (!base) return null;
+  const hasTime = /[٠-٩0-9]{1,2}\s*[:.]\s*[٠-٩0-9]{2}/.test(base);
+  return hasTime && marker ? base + " " + marker : base;
+}
 /* الحصة بتعدي بعد ميعادها: التاريخ لوحده مش كفاية (حصة 6:00 م مش "جاية" 7:26 م) */
 function sessionStart(s) {
   const d = String((s && s.date) || "").slice(0, 10);
@@ -302,7 +317,7 @@ async function loadPublicGroups() {
   const host = $("#public-groups"), select = $("#register-group");
   if (error) { if (host) host.innerHTML = '<p class="empty-state">تعذر تحميل المجموعات حالياً.</p>'; return; }
   const groups = data || [];
-  if (host) host.innerHTML = groups.length ? groups.map(g => `<article class="group-card"><h3>${esc(g.name)}</h3><p>${esc(g.grade || "")}</p><p>${esc(g.schedule || "مواعيد تحدد لاحقاً")}</p><div class="group-price">${money(g.price)}</div></article>`).join("") : '<p class="empty-state">سيتم الإعلان عن المجموعات قريباً.</p>';
+  if (host) host.innerHTML = groups.length ? groups.map(g => `<article class="group-card"><h3>${esc(g.name)}</h3>${g.grade ? `<p>${esc(g.grade)}</p>` : ""}<p>${esc(g.schedule || "مواعيد تحدد لاحقاً")}</p><div class="group-price">${money(g.price)}</div></article>`).join("") : '<p class="empty-state">سيتم الإعلان عن المجموعات قريباً.</p>';
   if (select) select.innerHTML = '<option value="">اختار المجموعة (اختياري)</option>' + groups.map(g => `<option value="${g.id}">${esc(g.name)}${g.grade ? ` - ${esc(g.grade)}` : ""}</option>`).join("");
 }
 
@@ -316,7 +331,7 @@ async function initRegister() {
     if (btn) btn.disabled = true;
     try {
       const groupId = f.get("group_id");
-      const { data, error } = await sb.auth.signUp({ email: f.get("email"), password: f.get("password"), options: { data: { name: f.get("name"), phone: f.get("phone") } } });
+      const { data, error } = await sb.auth.signUp({ email: f.get("email"), password: f.get("password"), options: { data: { name: f.get("name"), phone: f.get("phone"), grade: f.get("grade"), parent_phone: f.get("parent_phone") } } });
       if (error) throw error;
       if (groupId) {
         if (data.session) {
@@ -355,7 +370,16 @@ function initLogin() {
     const f = new FormData(e.currentTarget), btn = $('button[type="submit"]', e.currentTarget);
     btn.disabled = true;
     try {
-      const { error } = await sb.auth.signInWithPassword({ email: f.get("email"), password: f.get("password") });
+      /* الدخول بالبريد أو بالموبايل: لو مفيش @ يبقى رقم، ونجيب بريد الحساب من الرقم */
+      const idRaw = String(f.get("email") || "").trim();
+      let email = idRaw;
+      if (idRaw && idRaw.indexOf("@") === -1) {
+        const { data: found, error: lookupError } = await sb.rpc("email_for_phone", { p_phone: idRaw });
+        if (lookupError) throw lookupError;
+        if (!found) throw new Error("مفيش حساب بالرقم ده. جرّب البريد اللي سجلت بيه، أو اعمل حساب جديد.");
+        email = found;
+      }
+      const { error } = await sb.auth.signInWithPassword({ email, password: f.get("password") });
       if (error) throw error;
       const pending = localStorage.getItem(PENDING_GROUP_KEY);
       if (pending) {
@@ -690,7 +714,7 @@ async function initStaff(p, role) {
   async function loadAll() {
     const [g, pe, e, s, gr, pay, lnk, gs, bal] = await Promise.all([
       sb.from("groups").select("id,name,grade,price,schedule,capacity,created_at").order("created_at", { ascending: false }),
-      sb.from("profiles").select("id,name,email,phone,role,qr_code").order("name"),
+      sb.from("profiles").select("id,name,email,phone,role,qr_code,grade,parent_phone").order("name"),
       sb.from("enrollments").select("id,student_id,group_id,created_at").order("created_at", { ascending: false }).limit(1000),
       sb.from("sessions").select("*").order("date", { ascending: false }).limit(500),
       sb.from("grades").select("id,student_id,group_id,title,score,total,created_at").order("created_at", { ascending: false }).limit(1000),
@@ -702,6 +726,11 @@ async function initStaff(p, role) {
     if (g.error) { showLoadError(g.error); return false; }
     S.groups = g.data || [];
     S.people = pe.data || [];
+    /* لو العمودين الجداد لسه مش موجودين في الداتابيز: بنرجع للقراءة القديمة بدل ما اللوحة تقع */
+    if (pe.error) {
+      const retry = await sb.from("profiles").select("id,name,email,phone,role,qr_code").order("name");
+      S.people = retry.data || [];
+    }
     S.students = S.people.filter(x => x.role === "student");
     S.parents = S.people.filter(x => x.role === "parent");
     S.enrollments = e.data || []; S.sessions = s.data || []; S.grades = gr.data || []; S.payments = pay.data || []; S.links = lnk.data || [];
@@ -736,7 +765,8 @@ async function initStaff(p, role) {
         const txt = v > 0 ? "متأخرات " + money(v) : v < 0 ? "مدفوع مقدماً " + money(v) : "مظبوط";
         balCell = `<span class="bal ${cls}">${txt}</span>` + (b.due_date ? `<small class="bal-due-date">الاستحقاق ${formatDate(b.due_date)}</small>` : "");
       }
-      return [inline("profiles", st.id, "name", st.name), inline("profiles", st.id, "phone", st.phone),
+      return [inline("profiles", st.id, "name", st.name) + (st.grade ? `<small class="cell-sub">${esc(st.grade)}</small>` : ""),
+        inline("profiles", st.id, "phone", st.phone) + (st.parent_phone ? `<small class="cell-sub">ولي الأمر: ${esc(st.parent_phone)}</small>` : ""),
         pick("enr", S.groups, e.group_id, g => g.name), balCell, `<code>${esc(st.qr_code || "—")}</code>`,
         `<button class="btn btn-ghost btn-sm" data-qr="${e.student_id}">بطاقة QR</button><button class="btn btn-ghost btn-sm" data-link-parent="${e.student_id}">ولي أمر</button><button class="btn btn-ghost btn-sm" data-drop="${e.id}">إزالة</button>`];
     }));
@@ -803,6 +833,7 @@ async function initStaff(p, role) {
   function resetGroupForm() {
     S.editingGroup = null;
     ["group-name", "group-stage", "group-price", "group-schedule", "group-capacity"].forEach(id => { const e = el(id); if (e) e.value = ""; });
+    const ampm = el("group-ampm"); if (ampm) ampm.value = "م";
     const b = el("group-save"); if (b) b.textContent = "إضافة مجموعة";
     const c = el("group-cancel"); if (c) c.hidden = true;
   }
@@ -813,7 +844,9 @@ async function initStaff(p, role) {
     const capEl = el("group-capacity");
     const capacity = capEl && capEl.value.trim() !== "" ? Number(capEl.value) : null;
     if (capacity !== null && (!Number.isFinite(capacity) || capacity < 1)) { toast("السعة لازم تكون رقم أكبر من صفر، أو سيبها فاضية"); return; }
-    const payload = { name: el("group-name").value.trim(), grade: el("group-stage").value.trim() || null, price: Number(el("group-price").value || 0), schedule: el("group-schedule").value.trim() || null, capacity };
+    const ampmEl = el("group-ampm");
+    const schedule = normalizeSchedule(el("group-schedule").value, ampmEl ? ampmEl.value : "م");
+    const payload = { name: el("group-name").value.trim(), grade: el("group-stage").value.trim() || null, price: Number(el("group-price").value || 0), schedule, capacity };
     if (!payload.name) { toast("اكتب اسم المجموعة"); return; }
     const res = S.editingGroup
       ? await sb.from("groups").update(payload).eq("id", S.editingGroup)
@@ -1318,7 +1351,8 @@ async function initStaff(p, role) {
         const g = S.groups.find(x => x.id === t.dataset.editGroup) || {};
         S.editingGroup = g.id;
         el("group-name").value = g.name || ""; el("group-stage").value = g.grade || "";
-        el("group-price").value = g.price ?? ""; el("group-schedule").value = g.schedule || "";
+        el("group-price").value = g.price ?? ""; el("group-schedule").value = stripScheduleMarker(g.schedule);
+        const apEl = el("group-ampm"); if (apEl) apEl.value = scheduleMarker(g.schedule) || "م";
         const capEl = el("group-capacity"); if (capEl) capEl.value = g.capacity ?? "";
         el("group-save").textContent = "حفظ التعديل"; el("group-cancel").hidden = false;
         window.scrollTo({ top: 0, behavior: "smooth" });

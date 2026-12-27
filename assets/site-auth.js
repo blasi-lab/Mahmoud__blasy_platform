@@ -67,11 +67,17 @@
 
     if (!c) { say("مش قادر أوصل للمنصة دلوقتي. جرّب تحدّث الصفحة."); return; }
     if (!email || !pass) { say("اكتب بريدك وكلمة المرور."); return; }
-    if (email.indexOf("@") === -1) { say("الدخول بالموبايل مش متاح لسه — اكتب البريد اللي سجلت بيه."); return; }
 
     busy(true);
     say("");
     try {
+      /* الدخول بالموبايل: بنجيب بريد الحساب من الرقم الأول */
+      if (email.indexOf("@") === -1) {
+        var look = await c.rpc("email_for_phone", { p_phone: email });
+        if (look.error) throw look.error;
+        if (!look.data) { busy(false); say("مفيش حساب بالرقم ده. جرّب البريد اللي سجلت بيه، أو اعمل حساب جديد."); return; }
+        email = look.data;
+      }
       var res = await c.auth.signInWithPassword({ email: email, password: pass });
       if (res.error) throw res.error;
 
