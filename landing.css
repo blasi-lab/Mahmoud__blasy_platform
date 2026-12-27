@@ -1384,7 +1384,9 @@ html[data-theme="dark"] body[data-page="home"] .feature-card--soon{background:#1
 html.is-shot{overflow:hidden}
 .brand-shot{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:14px;background:rgba(6,17,29,.95)}
 .brand-shot[hidden]{display:none}
-.brand-shot img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:14px;object-fit:contain;box-shadow:0 30px 70px -24px rgba(0,0,0,.8)}
+.brand-shot{display:flex;align-items:center;justify-content:center}
+.brand-shot img{max-width:calc(100vw - 28px);max-height:calc(100vh - 28px);width:auto;height:auto;border-radius:14px;object-fit:contain;box-shadow:0 30px 70px -24px rgba(0,0,0,.8)}
+@supports(height:100dvh){.brand-shot img{max-height:calc(100dvh - 28px)}}
 .brand-shot__x{
   position:absolute;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-end:12px;
   width:42px;height:42px;padding:0;border-radius:50%;border:1px solid rgba(241,217,166,.42);
