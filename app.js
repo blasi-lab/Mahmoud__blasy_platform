@@ -1560,6 +1560,76 @@ async function initStaff(p, role) {
     }
   });
 
+  /* ---------- إعلانات الطلاب ---------- */
+  S.announcements = [];
+  const KIND_AR = { news: "خبر", exam: "امتحان", session: "حصة", material: "ملف", competition: "مسابقة" };
+
+  async function loadAnnouncements() {
+    const { data, error } = await sb.from("announcements").select("id,title,body,kind,published,pinned,created_at").order("pinned", { ascending: false }).order("created_at", { ascending: false });
+    if (error) toast(friendlyError(error));
+    S.announcements = data || [];
+  }
+
+  function renderAnnouncements() {
+    const host = el("announcements"); if (!host) return;
+    if (!S.announcements.length) {
+      host.innerHTML = '<div class="empty-state">مفيش إعلانات لسه. اكتب أول إعلان فوق واختار نوعه، وسيبه مسودة لحد ما تنشره.</div>';
+      return;
+    }
+    host.innerHTML = table(["الإعلان", "النوع", "التاريخ", "الحالة", ""], S.announcements.map(a => {
+      const body = (a.body || "").trim();
+      const short = body.length > 140 ? body.slice(0, 140) + "…" : body;
+      return [
+        '<b>' + esc(a.title) + '</b>' + (short ? '<div class="muted">' + esc(short) + '</div>' : ''),
+        '<span class="pill">' + esc(KIND_AR[a.kind] || a.kind) + '</span>',
+        esc(formatDate(a.created_at)),
+        pillOf(a.published, "منشور", "مسودة") + (a.pinned ? ' <span class="pill ok">مثبت</span>' : ''),
+        '<button class="btn btn-ghost btn-sm" data-ann-toggle="' + a.id + '">' + (a.published ? "إلغاء النشر" : "نشر") + '</button>' +
+        '<button class="btn btn-ghost btn-sm" data-ann-pin="' + a.id + '">' + (a.pinned ? "إلغاء التثبيت" : "تثبيت") + '</button>' +
+        '<button class="btn btn-ghost btn-sm" data-ann-del="' + a.id + '">حذف</button>'
+      ];
+    }));
+  }
+
+  el("ann-form")?.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const title = el("ann-title").value.trim();
+    const body = el("ann-body").value.trim();
+    if (!title) { toast("اكتب عنوان الإعلان"); el("ann-title").focus(); return; }
+    const { error } = await sb.from("announcements").insert({
+      title, body: body || null, kind: el("ann-kind").value,
+      pinned: !!el("ann-pinned").checked, published: !!el("ann-published").checked, created_by: ctx.user.id
+    });
+    if (error) { toast(friendlyError(error)); return; }
+    el("ann-title").value = ""; el("ann-body").value = "";
+    el("ann-pinned").checked = false; el("ann-published").checked = false;
+    toast("تم إضافة الإعلان");
+    await loadAnnouncements(); renderAnnouncements();
+  });
+
+  el("announcements")?.addEventListener("click", async ev => {
+    const btn = ev.target.closest("button"); if (!btn) return;
+    const id = btn.dataset.annToggle || btn.dataset.annPin || btn.dataset.annDel;
+    const item = S.announcements.find(x => x.id === id); if (!item) return;
+    if (btn.dataset.annToggle) {
+      const { error } = await sb.from("announcements").update({ published: !item.published }).eq("id", id);
+      if (error) { toast(friendlyError(error)); return; }
+      toast(item.published ? "الإعلان رجع مسودة" : "الإعلان اتنشر للطلاب");
+    }
+    if (btn.dataset.annPin) {
+      const { error } = await sb.from("announcements").update({ pinned: !item.pinned }).eq("id", id);
+      if (error) { toast(friendlyError(error)); return; }
+      toast(item.pinned ? "اتشال التثبيت" : "الإعلان اتثبت فوق");
+    }
+    if (btn.dataset.annDel) {
+      if (!confirm("حذف الإعلان؟")) return;
+      const { error } = await sb.from("announcements").delete().eq("id", id);
+      if (error) { toast(friendlyError(error)); return; }
+      toast("تم حذف الإعلان");
+    }
+    await loadAnnouncements(); renderAnnouncements();
+  });
+
   /* ---------- تحديث الشاشة ---------- */
   function showLoadError(err) {
     const msg = friendlyError(err);
@@ -1575,7 +1645,7 @@ async function initStaff(p, role) {
     fillGroupSelects(); renderStudents(el("student-search") ? el("student-search").value : "");
     renderGroups(); renderGrades(); renderPayments(); renderPayAnalytics(); renderNextSessions();
     if (p === "t") {
-      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); renderParents(); renderExams();
+      renderAccounts(); renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); renderParents(); renderExams(); renderAnnouncements();
       const m = el("target-month"); if (m && !m.value) m.value = currentMonth();
     } else { renderParents(); renderMyShift(); }
     const tm = el("today-date"); if (tm) tm.textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
@@ -1611,7 +1681,7 @@ async function initStaff(p, role) {
   await loadStaffExtra();
   renderPayAnalytics();
   if (p === "t") { renderStaffStats(); renderShifts(); renderSettings(); renderLog(); renderSite(); renderSiteQuick(); } else { renderMyShift(); }
-  if (p === "t") { const ed = el("exam-date"); if (ed && !ed.value) ed.value = today(); await loadExams(); renderExams(); }
+  if (p === "t") { const ed = el("exam-date"); if (ed && !ed.value) ed.value = today(); await loadExams(); renderExams(); await loadAnnouncements(); renderAnnouncements(); }
   const d = el("sess-date"); if (d && !d.value) d.value = today();
 }
 
