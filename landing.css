@@ -988,11 +988,14 @@ body[data-page="home"] .install-prompt__x{border:0;background:transparent;color:
 
 /* ---------- موبايل ---------- */
 @media (max-width:900px){
-  /* إطار الصورة بقى بنسبة الصورة نفسها (4:5) بدل شريط 196px، فالمشهد كله يبان */
+  /* إطار الصورة بنسبة الصورة نفسها بالظبط (4:5) وارتفاعه من عرضه مش من الشاشة،
+     فالصورة كلها بتبان من غير قص — كان max-height بيقصّر الإطار فتتقص من فوق */
   body[data-page="home"] .brand-anim video,
-  body[data-page="home"] .brand-anim__fallback{height:auto;aspect-ratio:4/5;max-height:min(48vh,430px);object-position:center bottom;background-position:center bottom;background-size:auto 118%;border-radius:18px}
-  /* قص ٢٠٪ من فوق: الصورة تتقرّب من تحت ونفس إطار ٤:٥ */
-  body[data-page="home"] .brand-anim video{transform:scale(1.13);transform-origin:50% 100%}
+  body[data-page="home"] .brand-anim__fallback{
+    height:auto;aspect-ratio:4/5;max-height:none;
+    object-fit:cover;object-position:center;background-position:center;background-size:cover;border-radius:18px;
+  }
+  body[data-page="home"] .brand-anim video{transform:none}
   body[data-page="home"] .brand-anim__media{overflow:hidden;border-radius:18px}
   body[data-page="home"] .mini-lab{padding:10px 12px 9px}
   body[data-page="home"] .mini-lab__svg{height:84px}
