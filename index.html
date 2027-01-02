@@ -1007,6 +1007,88 @@ html[data-theme="dark"] body[data-page="home"] .brand--footer .brand-name{
     </div>
   </section>
 
+  <!-- ============ المعمل ============ -->
+  <style>
+  body[data-page="home"] .lab3-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  @media(max-width:900px){body[data-page="home"] .lab3-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
+  body[data-page="home"] .lab3-card{position:relative;display:flex;flex-direction:column;gap:7px;padding:16px 14px;border-radius:16px;
+    background:var(--cream);border:1px solid var(--hair);text-decoration:none;color:var(--text);
+    transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  body[data-page="home"] .lab3-card:hover{transform:translateY(-3px);border-color:rgba(216,173,89,.55);box-shadow:0 14px 26px -18px rgba(10,30,49,.6)}
+  body[data-page="home"] .lab3-num{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:15px;font-weight:900;
+    color:#3a2a06;background:linear-gradient(150deg,var(--gold-2),var(--gold));box-shadow:0 8px 18px -12px rgba(169,123,46,.8)}
+  body[data-page="home"] .lab3-card h3{margin:2px 0 0;font-size:14px;line-height:1.55;font-weight:800}
+  body[data-page="home"] .lab3-card small{font-size:10.5px;color:var(--muted-2);font-weight:700}
+  body[data-page="home"] .lab3-go{margin-top:auto;padding-top:6px;font-size:11.5px;font-weight:800;color:var(--gold-deep);display:flex;align-items:center;gap:5px}
+  body[data-page="home"] .lab3-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:24px}
+  body[data-page="home"] .lab3-lib{font-size:12.5px;font-weight:800;color:var(--gold-deep);text-decoration:none;border-bottom:1px solid rgba(169,123,46,.35);padding-bottom:2px}
+  @media(max-width:520px){body[data-page="home"] .lab3-card h3{font-size:12.5px} body[data-page="home"] .lab3-card small{font-size:9.5px}}
+  </style>
+  <section id="physics-lab" class="section lab3-section" aria-labelledby="plab-title">
+    <div class="container">
+      <div class="section-heading" data-reveal>
+        <span class="eyebrow">المعمل</span>
+        <h2 id="plab-title">مختبر الفيزياء <em>التفاعلي</em></h2>
+        <p>8 تجارب ثلاثية الأبعاد تتحرك بإيدك. دوس على أي فصل وافتح تجربته على موبايلك، وشوف القوانين وهي شغالة قدامك — وتقدر تفتحها من غير إنترنت بعد أول مرة.</p>
+        <span class="divider" aria-hidden="true"></span>
+      </div>
+      <div class="lab3-grid">
+        <a class="lab3-card" href="https://blasi-lab.github.io/Physics-lab-/exp-1.html" target="_blank" rel="noopener">
+          <span class="lab3-num">١</span>
+          <h3>التيار الكهربي وقانون أوم وقانونا كيرتشوف</h3>
+          <small>الوحدة الأولى · الترم الأول</small>
+          <span class="lab3-go">افتح التجربة ‹</span>
+        </a>
+        <a class="lab3-card" href="https://blasi-lab.github.io/Physics-lab-/exp-2.html" target="_blank" rel="noopener">
+          <span class="lab3-num">٢</span>
+          <h3>التأثير المغناطيسي للتيار الكهربي وأجهزة القياس</h3>
+          <small>الوحدة الأولى · الترم الأول</small>
+          <span class="lab3-go">افتح التجربة ‹</span>
+        </a>
+        <a class="lab3-card" href="https://blasi-lab.github.io/Physics-lab-/exp-3.html" target="_blank" rel="noopener">
+          <span class="lab3-num">٣</span>
+          <h3>الحث الكهرومغناطيسي</h3>
+          <small>الوحدة الأولى · الترم الأول</small>
+          <span class="lab3-go">افتح التجربة ‹</span>
+        </a>
+        <a class="lab3-card" href="https://blasi-lab.github.io/Physics-lab-/exp-4.html" target="_blank" rel="noopener">
+          <span class="lab3-num">٤</span>
+          <h3>دوائر التيار المتردد</h3>
+          <small>الوحدة الأولى · الترم الأول</small>
+          <span class="lab3-go">افتح التجربة ‹</span>
+        </a>
+        <a class="lab3-card" href="https://blasi-lab.github.io/Physics-lab-/exp-5.html" target="_blank" rel="noopener">
+          <span class="lab3-num">٥</span>
+          <h3>ازدواجية الموجة والجسيم</h3>
+          <small>الوحدة الثانية · الترم الثاني</small>
+          <span class="lab3-go">افتح التجربة ‹</span>
+        </a>
+        <a class="lab3-card" href="https://blasi-lab.github.io/Physics-lab-/exp-6.html" target="_blank" rel="noopener">
+          <span class="lab3-num">٦</span>
+          <h3>الأطياف الذرية</h3>
+          <small>الوحدة الثانية · الترم الثاني</small>
+          <span class="lab3-go">افتح التجربة ‹</span>
+        </a>
+        <a class="lab3-card" href="https://blasi-lab.github.io/Physics-lab-/exp-7.html" target="_blank" rel="noopener">
+          <span class="lab3-num">٧</span>
+          <h3>الليزر</h3>
+          <small>الوحدة الثانية · الترم الثاني</small>
+          <span class="lab3-go">افتح التجربة ‹</span>
+        </a>
+        <a class="lab3-card" href="https://blasi-lab.github.io/Physics-lab-/exp-8.html" target="_blank" rel="noopener">
+          <span class="lab3-num">٨</span>
+          <h3>الإلكترونيات الحديثة</h3>
+          <small>الوحدة الثانية · الترم الثاني</small>
+          <span class="lab3-go">افتح التجربة ‹</span>
+        </a>
+      </div>
+      <div class="lab3-actions">
+        <a class="btn btn-gold" href="https://blasi-lab.github.io/Physics-lab-/" target="_blank" rel="noopener">افتح المعمل كامل</a>
+        <a class="lab3-lib" href="https://blasi-lab.github.io/Physics-lab-/library/" target="_blank" rel="noopener">المكتبة — كل الشغل في مكان واحد</a>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ CTA ============ -->
   <section class="cta-section">
     <div class="container cta-inner" data-reveal>
